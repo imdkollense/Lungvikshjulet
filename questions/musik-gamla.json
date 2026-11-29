@@ -1,0 +1,11 @@
+[
+  {"id": "mgamla-0001", "difficulty": "latt", "song": "Hey Jude", "artist": "The Beatles", "year": 1968, "spotifyId": null},
+  {"id": "mgamla-0002", "difficulty": "latt", "song": "I Want to Hold Your Hand", "artist": "The Beatles", "year": 1963, "spotifyId": null},
+  {"id": "mgamla-0003", "difficulty": "latt", "song": "Respect", "artist": "Aretha Franklin", "year": 1967, "spotifyId": null},
+  {"id": "mgamla-0004", "difficulty": "medel", "song": "(I Can't Get No) Satisfaction", "artist": "The Rolling Stones", "year": 1965, "spotifyId": null},
+  {"id": "mgamla-0005", "difficulty": "medel", "song": "Purple Rain", "artist": "Prince", "year": 1984, "spotifyId": null},
+  {"id": "mgamla-0006", "difficulty": "medel", "song": "Jailhouse Rock", "artist": "Elvis Presley", "year": 1957, "spotifyId": null},
+  {"id": "mgamla-0007", "difficulty": "svar", "song": "Good Vibrations", "artist": "The Beach Boys", "year": 1966, "spotifyId": null},
+  {"id": "mgamla-0008", "difficulty": "svar", "song": "Imagine", "artist": "John Lennon", "year": 1971, "spotifyId": null},
+  {"id": "mgamla-0009", "difficulty": "svar", "song": "Wuthering Heights", "artist": "Kate Bush", "year": 1978, "spotifyId": null}
+]

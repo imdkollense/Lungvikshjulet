@@ -5,7 +5,7 @@ const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const { loadQuestions } = require('./src/questions');
 const { Game } = require('./src/game');
-const { CATEGORIES, DIFFICULTIES } = require('./src/categories');
+const { CATEGORIES, DIFFICULTIES, MODES, ALL_CATEGORIES } = require('./src/categories');
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O som lätt förväxlas
 const GAME_MAX_IDLE_MS = 4 * 60 * 60 * 1000;
@@ -26,6 +26,8 @@ function createServer({ bank = loadQuestions(), timing } = {}) {
     const counts = Object.fromEntries(Object.entries(bank).map(([k, list]) => [k, list.length]));
     res.json({
       categories: CATEGORIES,
+      allCategories: ALL_CATEGORIES,
+      modes: MODES,
       difficulties: DIFFICULTIES,
       questionCounts: counts,
       spotifyClientId: process.env.SPOTIFY_CLIENT_ID || null,
@@ -74,9 +76,11 @@ function createServer({ bank = loadQuestions(), timing } = {}) {
       for (const room of socket.rooms) if (room.startsWith('host:')) socket.leave(room);
     };
 
-    socket.on('host:create', (_, ack) => {
+    socket.on('host:create', (opts, ack) => {
+      if (typeof opts === 'function') [opts, ack] = [undefined, opts];
       leaveHostRooms();
       const game = createGame();
+      if (opts && opts.mode) game.setMode(opts.mode);
       socket.data = { role: 'host', code: game.code };
       socket.join(`host:${game.code}`);
       reply(ack, { ok: true, code: game.code, hostToken: game.hostToken });
@@ -99,6 +103,7 @@ function createServer({ bank = loadQuestions(), timing } = {}) {
       'host:spin': (g) => g.spinWheel(),
       'host:next': (g) => g.next(),
       'host:playAgain': (g) => g.playAgain(),
+      'host:setMode': (g, { mode } = {}) => g.setMode(mode),
       'host:kick': (g, { playerId } = {}) => {
         const p = g.players.get(playerId);
         if (p) io.to(`player:${p.id}`).emit('kicked');
@@ -185,6 +190,7 @@ if (require.main === module) {
   const timing = {};
   if (process.env.ROUNDS) timing.totalRounds = Number(process.env.ROUNDS);
   if (process.env.QUESTION_SECONDS) timing.questionMs = Number(process.env.QUESTION_SECONDS) * 1000;
+  if (process.env.REVEAL_SECONDS) timing.revealMs = Number(process.env.REVEAL_SECONDS) * 1000;
   const { server } = createServer({ timing });
   const port = Number(process.env.PORT) || 3000;
   server.listen(port, () => {

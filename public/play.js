@@ -14,8 +14,11 @@
   let timerEnd = 0;
   let timerTotal = 1;
   let lastQuestionKey = null;
+  let resultRound = null;
+  let nextAt = 0;
 
-  const catOf = (key) => meta.categories.find((c) => c.key === key) || { key, name: key, emoji: '' };
+  const catOf = (key) => (meta.allCategories || meta.categories).find((c) => c.key === key) || { key, name: key, emoji: '' };
+  const modeCategories = () => (meta.modes && state && meta.modes[state.mode] ? meta.modes[state.mode].categories : meta.categories);
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
   function saved() {
@@ -140,7 +143,7 @@
       pickedDiff = v ? v.difficulty : null;
       voteDirty = false;
     }
-    $('vote-cats').innerHTML = meta.categories
+    $('vote-cats').innerHTML = modeCategories()
       .map((c) => `<button type="button" class="vote-tile ${pickedCats.has(c.key) ? 'on' : ''}" data-cat="${c.key}"><span class="e">${c.emoji}</span>${esc(c.name)}</button>`)
       .join('');
     $('vote-diff').innerHTML = meta.difficulties
@@ -213,6 +216,11 @@
   function tick() {
     const left = Math.max(0, timerEnd - performance.now());
     $('a-timer').style.width = `${(left / timerTotal) * 100}%`;
+    if (state && state.phase === 'reveal') {
+      const secs = Math.ceil(Math.max(0, nextAt - performance.now()) / 1000);
+      const text = state.reveal.last ? `Vinnaren visas om ${secs} s` : `Nästa omgång om ${secs} s`;
+      if ($('r-next').textContent !== text) $('r-next').textContent = text;
+    }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
@@ -246,6 +254,10 @@
       $('r-text').textContent = `Rätt svar: ${question.options[reveal.correct]}`;
     }
     $('r-rank').textContent = rankText();
+    if (state.round !== resultRound) {
+      resultRound = state.round;
+      nextAt = performance.now() + reveal.msLeft;
+    }
   }
 
   function renderFinal() {

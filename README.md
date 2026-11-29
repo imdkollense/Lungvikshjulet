@@ -8,16 +8,23 @@ Ett frågesportspel för sällskap. Tv:n (en dator kopplad till tv:n) är värds
 2. Spelarna skannar QR-koden (eller går till **`/spela`**), skriver koden och sitt namn.
 3. **Omröstning:** varje spelare väljer upp till fyra kategorier och en svårighetsgrad (lätt, medel, svår eller varierande). De fyra kategorierna med flest röster är med i spelet. Lika röster lottas.
 4. **Tio omgångar:** värden snurrar hjulet, som slumpar fram en av de fyra kategorierna. Frågan visas på tv:n och alla svarar på mobilen bland fyra alternativ. Rätt svar ger 500–1000 poäng, mer ju snabbare man svarar.
-5. Efter varje fråga visas rätt svar och vem som leder.
+5. Efter varje fråga visas rätt svar och vem som leder i 20 sekunder. Sedan snurrar hjulet av sig självt för nästa omgång (värden kan också gå vidare direkt).
 6. Efter tionde omgången utses vinnaren med fanfar och fyrverkerier.
 
 Värden styr med knapparna på skärmen eller med **mellanslag**.
+
+## Spellägen
+
+- **Frågesport** (`/vard`): blandade kategorier, se nedan.
+- **Musikquiz** (`/vard?lage=musik`): bara musikfrågor där man gissar året låten släpptes. Kategorierna är Pop, Hårdrock, 70-tal, 80-tal, 90-tal, 2000-tal, Nya superhits (2010 och framåt) och Gamla superhits (före 2010). Samma låt kommer aldrig två gånger i ett spel, även om den finns i flera kategorier.
+
+Läget kan också bytas i lobbyn innan omröstningen.
 
 ## Kategorier
 
 Musik, Historia, Vetenskap, Nöje, Aktuella nyheter, Företagslogotyper, Kända personer och Sport.
 
-Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori:
+Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori. Musikquizets kategorier heter `musik-pop.json`, `musik-hardrock.json`, `musik-70.json` och så vidare.
 
 ```json
 { "id": "hist-0001", "difficulty": "latt", "question": "…", "options": ["Rätt", "Fel", "Fel", "Fel"], "answer": 0 }
@@ -48,7 +55,7 @@ npm start        # http://localhost:3000
 npm test
 ```
 
-För att testa snabbare: `ROUNDS=3 QUESTION_SECONDS=8 npm start`.
+För att testa snabbare: `ROUNDS=3 QUESTION_SECONDS=8 REVEAL_SECONDS=5 npm start`.
 
 Mobilerna måste nå datorn, så använd datorns IP-adress (t.ex. `http://192.168.1.20:3000`) om du testar hemma i samma wifi.
 

@@ -1,0 +1,11 @@
+[
+  {"id": "mhardrock-0001", "difficulty": "latt", "song": "The Final Countdown", "artist": "Europe", "year": 1986, "spotifyId": null},
+  {"id": "mhardrock-0002", "difficulty": "latt", "song": "Livin' on a Prayer", "artist": "Bon Jovi", "year": 1986, "spotifyId": null},
+  {"id": "mhardrock-0003", "difficulty": "latt", "song": "Enter Sandman", "artist": "Metallica", "year": 1991, "spotifyId": null},
+  {"id": "mhardrock-0004", "difficulty": "medel", "song": "Highway to Hell", "artist": "AC/DC", "year": 1979, "spotifyId": null},
+  {"id": "mhardrock-0005", "difficulty": "medel", "song": "Thunderstruck", "artist": "AC/DC", "year": 1990, "spotifyId": null},
+  {"id": "mhardrock-0006", "difficulty": "medel", "song": "Kickstart My Heart", "artist": "Mötley Crüe", "year": 1989, "spotifyId": null},
+  {"id": "mhardrock-0007", "difficulty": "svar", "song": "Run to the Hills", "artist": "Iron Maiden", "year": 1982, "spotifyId": null},
+  {"id": "mhardrock-0008", "difficulty": "svar", "song": "Ace of Spades", "artist": "Motörhead", "year": 1980, "spotifyId": null},
+  {"id": "mhardrock-0009", "difficulty": "svar", "song": "Rock You Like a Hurricane", "artist": "Scorpions", "year": 1984, "spotifyId": null}
+]

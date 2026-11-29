@@ -12,6 +12,29 @@ const CATEGORIES = [
 
 const CATEGORY_KEYS = CATEGORIES.map((c) => c.key);
 
+// Kategorierna i spelläget Musikquiz. Alla frågor är "vilket år släpptes låten?".
+const MUSIC_CATEGORIES = [
+  { key: 'musik-pop', name: 'Pop', emoji: '🎤', color: '#e84393' },
+  { key: 'musik-hardrock', name: 'Hårdrock', emoji: '🤘', color: '#57606f' },
+  { key: 'musik-70', name: '70-tal', emoji: '🕺', color: '#e17055' },
+  { key: 'musik-80', name: '80-tal', emoji: '📼', color: '#6c5ce7' },
+  { key: 'musik-90', name: '90-tal', emoji: '💿', color: '#0984e3' },
+  { key: 'musik-00', name: '2000-tal', emoji: '📱', color: '#00b894' },
+  { key: 'musik-nya', name: 'Nya superhits', emoji: '🔥', color: '#d63031' },
+  { key: 'musik-gamla', name: 'Gamla superhits', emoji: '📻', color: '#b9770e' },
+];
+
+const MODES = {
+  fragesport: { key: 'fragesport', name: 'Frågesport', categories: CATEGORIES },
+  musik: { key: 'musik', name: 'Musikquiz', categories: MUSIC_CATEGORIES },
+};
+
+const ALL_CATEGORIES = [...CATEGORIES, ...MUSIC_CATEGORIES];
+const ALL_CATEGORY_KEYS = ALL_CATEGORIES.map((c) => c.key);
+
+const categoryKeysFor = (mode) => (MODES[mode] || MODES.fragesport).categories.map((c) => c.key);
+const isMusicCategory = (key) => key === 'musik' || key.startsWith('musik-');
+
 // Svårighetsgrader för en fråga. "varierande" är bara ett val inför spelet.
 const QUESTION_DIFFICULTIES = ['latt', 'medel', 'svar'];
 
@@ -27,6 +50,12 @@ const DIFFICULTY_KEYS = DIFFICULTIES.map((d) => d.key);
 module.exports = {
   CATEGORIES,
   CATEGORY_KEYS,
+  MUSIC_CATEGORIES,
+  MODES,
+  ALL_CATEGORIES,
+  ALL_CATEGORY_KEYS,
+  categoryKeysFor,
+  isMusicCategory,
   QUESTION_DIFFICULTIES,
   DIFFICULTIES,
   DIFFICULTY_KEYS,

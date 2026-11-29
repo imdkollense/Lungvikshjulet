@@ -13,7 +13,7 @@
   <canvas id="fireworks"></canvas>
   <div class="host">
     <header>
-      <div class="title">Lungviks<span>hjulet</span></div>
+      <div class="title">Lungviks<span>hjulet</span> <span class="mode-name" id="mode-name"></span></div>
       <div id="round-badge" class="badge hidden"></div>
       <div style="display:flex;gap:0.6em;align-items:center">
         <div id="spotify-badge" class="badge spotify-badge hidden"></div>
@@ -35,6 +35,10 @@
             <div class="code" id="join-code"></div>
           </div>
           <div>
+            <div class="mode-switch" id="mode-switch">
+              <button type="button" data-mode="fragesport">🎡 Frågesport</button>
+              <button type="button" data-mode="musik">🎵 Musikquiz</button>
+            </div>
             <h2>Väntar på spelare…</h2>
             <p class="muted">Skanna QR-koden med mobilkameran eller skriv in adressen.</p>
             <div class="player-chips" id="lobby-players"></div>

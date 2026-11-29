@@ -1,0 +1,11 @@
+[
+  {"id": "mpop-0001", "difficulty": "latt", "song": "Dancing Queen", "artist": "ABBA", "year": 1976, "spotifyId": null},
+  {"id": "mpop-0002", "difficulty": "latt", "song": "Like a Prayer", "artist": "Madonna", "year": 1989, "spotifyId": null},
+  {"id": "mpop-0003", "difficulty": "latt", "song": "...Baby One More Time", "artist": "Britney Spears", "year": 1998, "spotifyId": null},
+  {"id": "mpop-0004", "difficulty": "medel", "song": "Shape of You", "artist": "Ed Sheeran", "year": 2017, "spotifyId": null},
+  {"id": "mpop-0005", "difficulty": "medel", "song": "Bad Romance", "artist": "Lady Gaga", "year": 2009, "spotifyId": null},
+  {"id": "mpop-0006", "difficulty": "medel", "song": "Umbrella", "artist": "Rihanna", "year": 2007, "spotifyId": null},
+  {"id": "mpop-0007", "difficulty": "svar", "song": "Wannabe", "artist": "Spice Girls", "year": 1996, "spotifyId": null},
+  {"id": "mpop-0008", "difficulty": "svar", "song": "Dancing On My Own", "artist": "Robyn", "year": 2010, "spotifyId": null},
+  {"id": "mpop-0009", "difficulty": "svar", "song": "Can't Get You Out of My Head", "artist": "Kylie Minogue", "year": 2001, "spotifyId": null}
+]

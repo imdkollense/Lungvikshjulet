@@ -1,0 +1,11 @@
+[
+  {"id": "m80-0001", "difficulty": "latt", "song": "Like a Virgin", "artist": "Madonna", "year": 1984, "spotifyId": null},
+  {"id": "m80-0002", "difficulty": "latt", "song": "Girls Just Want to Have Fun", "artist": "Cyndi Lauper", "year": 1983, "spotifyId": null},
+  {"id": "m80-0003", "difficulty": "latt", "song": "Sweet Dreams (Are Made of This)", "artist": "Eurythmics", "year": 1983, "spotifyId": null},
+  {"id": "m80-0004", "difficulty": "medel", "song": "Don't You Want Me", "artist": "The Human League", "year": 1981, "spotifyId": null},
+  {"id": "m80-0005", "difficulty": "medel", "song": "The Look", "artist": "Roxette", "year": 1989, "spotifyId": null},
+  {"id": "m80-0006", "difficulty": "medel", "song": "Wake Me Up Before You Go-Go", "artist": "Wham!", "year": 1984, "spotifyId": null},
+  {"id": "m80-0007", "difficulty": "svar", "song": "Tainted Love", "artist": "Soft Cell", "year": 1981, "spotifyId": null},
+  {"id": "m80-0008", "difficulty": "svar", "song": "Never Gonna Give You Up", "artist": "Rick Astley", "year": 1987, "spotifyId": null},
+  {"id": "m80-0009", "difficulty": "svar", "song": "Here Comes the Rain Again", "artist": "Eurythmics", "year": 1984, "spotifyId": null}
+]

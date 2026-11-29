@@ -151,3 +151,77 @@ test('tiden tar slut och facit visas automatiskt', async () => {
   assert.equal(game.phase, 'reveal');
   game.destroy();
 });
+
+test('nästa omgång startar av sig själv efter facit, och sista leder till finalen', async () => {
+  const game = new Game({ code: 'AUTO', bank, timing: { spinMs: 5, questionMs: 1000, revealMs: 30, totalRounds: 2 } });
+  const a = game.join('A').player;
+  game.startVoting();
+  game.endVoting();
+  game.spinWheel();
+  await new Promise((r) => setTimeout(r, 20));
+  game.answer(a.id, 0);
+  assert.equal(game.phase, 'reveal');
+  assert.ok(game.playerView(a.id).reveal.msLeft > 0);
+  assert.equal(game.playerView(a.id).reveal.last, false);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(game.round, 2, 'omgång 2 har startat utan att värden tryckt');
+  await new Promise((r) => setTimeout(r, 20));
+  game.answer(a.id, 0);
+  assert.equal(game.playerView(a.id).reveal.last, true);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(game.phase, 'final');
+  game.destroy();
+});
+
+test('värden kan gå vidare direkt utan att vänta', () => {
+  const { game } = makeGame();
+  const a = game.join('A').player;
+  game.startVoting();
+  game.endVoting();
+  game.spinWheel();
+  game.startQuestion();
+  game.answer(a.id, 0);
+  assert.equal(game.phase, 'reveal');
+  game.next();
+  assert.equal(game.phase, 'spinning');
+  assert.equal(game.round, 2);
+  game.destroy();
+});
+
+test('musikquiz: egna kategorier, bara årtalsfrågor och ingen låt två gånger', () => {
+  const { game, clock } = makeGame();
+  const a = game.join('A').player;
+  assert.match(game.setMode('okänt').error, /Okänt/);
+  assert.ok(game.setMode('musik').ok);
+  assert.equal(game.playerView(a.id).mode, 'musik');
+  game.startVoting();
+  assert.match(game.setMode('fragesport').error, /lobbyn/);
+  assert.match(game.vote(a.id, { categories: ['historia'], difficulty: 'latt' }).error, /kategorier/);
+  assert.ok(game.vote(a.id, { categories: ['musik-pop', 'musik-70', 'musik-gamla', 'musik-80'], difficulty: 'varierande' }).ok);
+  game.endVoting();
+  assert.deepEqual([...game.activeCategories].sort(), ['musik-70', 'musik-80', 'musik-gamla', 'musik-pop']);
+  const songs = new Set();
+  for (let round = 1; round <= 10; round += 1) {
+    if (round === 1) game.spinWheel();
+    else game.next();
+    game.startQuestion();
+    const q = game.current;
+    assert.ok(q.music, 'alla frågor är musikfrågor');
+    assert.equal(q.text, 'Vilket år släpptes låten?');
+    const key = `${q.music.artist}/${q.music.song}`;
+    assert.ok(!songs.has(key), `${key} kom två gånger`);
+    songs.add(key);
+    clock.advance(10);
+    game.answer(a.id, q.correct);
+  }
+  game.destroy();
+});
+
+test('frågesport är förvalt läge', () => {
+  const { game } = makeGame();
+  assert.equal(game.mode, 'fragesport');
+  const a = game.join('A').player;
+  game.startVoting();
+  assert.match(game.vote(a.id, { categories: ['musik-pop'], difficulty: 'latt' }).error, /kategorier/);
+  game.destroy();
+});

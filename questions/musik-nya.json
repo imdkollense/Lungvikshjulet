@@ -1,0 +1,11 @@
+[
+  {"id": "mnya-0001", "difficulty": "latt", "song": "Rolling in the Deep", "artist": "Adele", "year": 2010, "spotifyId": null},
+  {"id": "mnya-0002", "difficulty": "latt", "song": "Happy", "artist": "Pharrell Williams", "year": 2013, "spotifyId": null},
+  {"id": "mnya-0003", "difficulty": "latt", "song": "Uptown Funk", "artist": "Mark Ronson", "year": 2014, "spotifyId": null},
+  {"id": "mnya-0004", "difficulty": "medel", "song": "Blinding Lights", "artist": "The Weeknd", "year": 2019, "spotifyId": null},
+  {"id": "mnya-0005", "difficulty": "medel", "song": "Wake Me Up", "artist": "Avicii", "year": 2013, "spotifyId": null},
+  {"id": "mnya-0006", "difficulty": "medel", "song": "Despacito", "artist": "Luis Fonsi", "year": 2017, "spotifyId": null},
+  {"id": "mnya-0007", "difficulty": "svar", "song": "As It Was", "artist": "Harry Styles", "year": 2022, "spotifyId": null},
+  {"id": "mnya-0008", "difficulty": "svar", "song": "Flowers", "artist": "Miley Cyrus", "year": 2023, "spotifyId": null},
+  {"id": "mnya-0009", "difficulty": "svar", "song": "Levitating", "artist": "Dua Lipa", "year": 2020, "spotifyId": null}
+]

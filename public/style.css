@@ -285,6 +285,10 @@ input:focus { outline: none; border-color: var(--accent); }
 .standing .who-answer { display: inline-block; vertical-align: middle; margin-left: 0.3em; }
 .play section > button { width: 100%; }
 
+.mode-switch { display: inline-flex; gap: 0.4em; background: var(--panel); padding: 0.3em; border-radius: 999px; margin-bottom: 1em; }
+.mode-switch button { font-size: 0.85em; padding: 0.5em 1.2em; background: transparent; color: var(--text); box-shadow: none; }
+.mode-switch button.on { background: var(--accent); color: #1d1040; }
+.host header .title .mode-name { font-size: 0.55em; color: var(--muted); font-weight: 800; }
 .spotify-box { margin-top: 1.5em; display: flex; align-items: center; gap: 1em; flex-wrap: wrap; background: var(--panel); border-radius: var(--radius); padding: 0.8em 1.2em; }
 .spotify-box button { font-size: 0.8em; padding: 0.6em 1.2em; }
 .spotify-badge { font-size: 0.75em; }
