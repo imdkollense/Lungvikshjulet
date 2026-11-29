@@ -187,3 +187,41 @@ test('värden kan gå vidare direkt utan att vänta', () => {
   assert.equal(game.round, 2);
   game.destroy();
 });
+
+test('musikquiz: egna kategorier, bara årtalsfrågor och ingen låt två gånger', () => {
+  const { game, clock } = makeGame();
+  const a = game.join('A').player;
+  assert.match(game.setMode('okänt').error, /Okänt/);
+  assert.ok(game.setMode('musik').ok);
+  assert.equal(game.playerView(a.id).mode, 'musik');
+  game.startVoting();
+  assert.match(game.setMode('fragesport').error, /lobbyn/);
+  assert.match(game.vote(a.id, { categories: ['historia'], difficulty: 'latt' }).error, /kategorier/);
+  assert.ok(game.vote(a.id, { categories: ['musik-pop', 'musik-70', 'musik-gamla', 'musik-80'], difficulty: 'varierande' }).ok);
+  game.endVoting();
+  assert.deepEqual([...game.activeCategories].sort(), ['musik-70', 'musik-80', 'musik-gamla', 'musik-pop']);
+  const songs = new Set();
+  for (let round = 1; round <= 10; round += 1) {
+    if (round === 1) game.spinWheel();
+    else game.next();
+    game.startQuestion();
+    const q = game.current;
+    assert.ok(q.music, 'alla frågor är musikfrågor');
+    assert.equal(q.text, 'Vilket år släpptes låten?');
+    const key = `${q.music.artist}/${q.music.song}`;
+    assert.ok(!songs.has(key), `${key} kom två gånger`);
+    songs.add(key);
+    clock.advance(10);
+    game.answer(a.id, q.correct);
+  }
+  game.destroy();
+});
+
+test('frågesport är förvalt läge', () => {
+  const { game } = makeGame();
+  assert.equal(game.mode, 'fragesport');
+  const a = game.join('A').player;
+  game.startVoting();
+  assert.match(game.vote(a.id, { categories: ['musik-pop'], difficulty: 'latt' }).error, /kategorier/);
+  game.destroy();
+});

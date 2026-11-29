@@ -15,7 +15,10 @@
   let timerTotal = 1;
   let wheelSegments = [];
 
-  const catOf = (key) => meta.categories.find((c) => c.key === key) || { key, name: key, emoji: '', color: '#888' };
+  const catOf = (key) => (meta.allCategories || meta.categories).find((c) => c.key === key) || { key, name: key, emoji: '', color: '#888' };
+  const modeCategories = () => (meta.modes && state && meta.modes[state.mode] ? meta.modes[state.mode].categories : meta.categories);
+  // /vard?lage=musik startar direkt i Musikquiz.
+  const startMode = new URLSearchParams(location.search).get('lage') === 'musik' ? 'musik' : 'fragesport';
   const diffName = (key) => (meta.difficulties.find((d) => d.key === key) || { name: key || '' }).name;
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
@@ -29,8 +32,8 @@
     try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignorera */ }
   }
 
-  function createGame() {
-    socket.emit('host:create', null, (res) => {
+  function createGame(mode = startMode) {
+    socket.emit('host:create', { mode }, (res) => {
       if (res && res.ok) saveSession({ code: res.code, hostToken: res.hostToken });
     });
   }
@@ -91,6 +94,7 @@
 
     $('code-badge').classList.toggle('hidden', !s.code);
     $('code-badge').textContent = `Kod: ${s.code}`;
+    $('mode-name').textContent = s.mode === 'musik' ? '· Musikquiz' : '';
     $('round-badge').classList.toggle('hidden', s.round < 1 || s.phase === 'final');
     $('round-badge').textContent = `Omgång ${s.round} av ${s.totalRounds}`;
     $('hint').classList.toggle('hidden', ['spinning', 'question'].includes(s.phase));
@@ -116,6 +120,7 @@
 
   function renderLobby() {
     show('s-lobby');
+    for (const b of $('mode-switch').querySelectorAll('[data-mode]')) b.classList.toggle('on', b.dataset.mode === state.mode);
     fireworks.stop();
     const url = `${location.origin}/spela`;
     $('join-url').textContent = url.replace(/^https?:\/\//, '');
@@ -130,7 +135,7 @@
     show('s-voting');
     const t = state.tally;
     const maxCat = Math.max(1, ...Object.values(t.categories));
-    $('tally-cats').innerHTML = meta.categories
+    $('tally-cats').innerHTML = modeCategories()
       .map((c) => {
         const n = t.categories[c.key] || 0;
         return `<div class="tally-row"><span>${c.emoji}</span><span>${esc(c.name)}</span><b>${n}</b>
@@ -288,8 +293,12 @@
   $('btn-new').onclick = () => {
     fireworks.stop();
     clearSession();
-    createGame();
+    createGame(state ? state.mode : startMode);
   };
+  $('mode-switch').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mode]');
+    if (b) socket.emit('host:setMode', { mode: b.dataset.mode });
+  });
 
   // Mellanslag eller Enter trycker på den knapp som syns.
   document.addEventListener('keydown', (e) => {

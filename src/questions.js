@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { CATEGORY_KEYS, QUESTION_DIFFICULTIES } = require('./categories');
+const { ALL_CATEGORY_KEYS, QUESTION_DIFFICULTIES, isMusicCategory } = require('./categories');
 
 const QUESTIONS_DIR = path.join(__dirname, '..', 'questions');
 
@@ -14,7 +14,7 @@ function validateQuestion(category, q) {
     errors.push(`${where}: ogiltig svårighetsgrad "${q.difficulty}"`);
   }
 
-  if (category === 'musik') {
+  if (isMusicCategory(category)) {
     if (typeof q.song !== 'string' || !q.song) errors.push(`${where}: saknar song`);
     if (typeof q.artist !== 'string' || !q.artist) errors.push(`${where}: saknar artist`);
     if (!Number.isInteger(q.year) || q.year < 1900 || q.year > 2100) {
@@ -44,7 +44,7 @@ function validateQuestion(category, q) {
 function loadQuestions(dir = QUESTIONS_DIR) {
   const bank = {};
   const errors = [];
-  for (const category of CATEGORY_KEYS) {
+  for (const category of ALL_CATEGORY_KEYS) {
     const file = path.join(dir, `${category}.json`);
     if (!fs.existsSync(file)) {
       errors.push(`${category}: filen ${file} saknas`);

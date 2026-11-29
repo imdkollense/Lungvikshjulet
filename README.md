@@ -13,11 +13,18 @@ Ett frågesportspel för sällskap. Tv:n (en dator kopplad till tv:n) är värds
 
 Värden styr med knapparna på skärmen eller med **mellanslag**.
 
+## Spellägen
+
+- **Frågesport** (`/vard`): blandade kategorier, se nedan.
+- **Musikquiz** (`/vard?lage=musik`): bara musikfrågor där man gissar året låten släpptes. Kategorierna är Pop, Hårdrock, 70-tal, 80-tal, 90-tal, 2000-tal, Nya superhits (2010 och framåt) och Gamla superhits (före 2010). Samma låt kommer aldrig två gånger i ett spel, även om den finns i flera kategorier.
+
+Läget kan också bytas i lobbyn innan omröstningen.
+
 ## Kategorier
 
 Musik, Historia, Vetenskap, Nöje, Aktuella nyheter, Företagslogotyper, Kända personer och Sport.
 
-Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori:
+Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori. Musikquizets kategorier heter `musik-pop.json`, `musik-hardrock.json`, `musik-70.json` och så vidare.
 
 ```json
 { "id": "hist-0001", "difficulty": "latt", "question": "…", "options": ["Rätt", "Fel", "Fel", "Fel"], "answer": 0 }

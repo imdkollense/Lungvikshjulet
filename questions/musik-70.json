@@ -1,0 +1,11 @@
+[
+  {"id": "m70-0001", "difficulty": "latt", "song": "Waterloo", "artist": "ABBA", "year": 1974, "spotifyId": null},
+  {"id": "m70-0002", "difficulty": "latt", "song": "Stayin' Alive", "artist": "Bee Gees", "year": 1977, "spotifyId": null},
+  {"id": "m70-0003", "difficulty": "latt", "song": "Bohemian Rhapsody", "artist": "Queen", "year": 1975, "spotifyId": null},
+  {"id": "m70-0004", "difficulty": "medel", "song": "Le Freak", "artist": "Chic", "year": 1978, "spotifyId": null},
+  {"id": "m70-0005", "difficulty": "medel", "song": "Y.M.C.A.", "artist": "Village People", "year": 1978, "spotifyId": null},
+  {"id": "m70-0006", "difficulty": "medel", "song": "Heart of Glass", "artist": "Blondie", "year": 1979, "spotifyId": null},
+  {"id": "m70-0007", "difficulty": "svar", "song": "Rivers of Babylon", "artist": "Boney M.", "year": 1978, "spotifyId": null},
+  {"id": "m70-0008", "difficulty": "svar", "song": "Mamma Mia", "artist": "ABBA", "year": 1975, "spotifyId": null},
+  {"id": "m70-0009", "difficulty": "svar", "song": "I Will Survive", "artist": "Gloria Gaynor", "year": 1978, "spotifyId": null}
+]

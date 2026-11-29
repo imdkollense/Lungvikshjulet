@@ -1,0 +1,11 @@
+[
+  {"id": "m00-0001", "difficulty": "latt", "song": "Crazy in Love", "artist": "Beyoncé", "year": 2003, "spotifyId": null},
+  {"id": "m00-0002", "difficulty": "latt", "song": "Hey Ya!", "artist": "OutKast", "year": 2003, "spotifyId": null},
+  {"id": "m00-0003", "difficulty": "latt", "song": "Hips Don't Lie", "artist": "Shakira", "year": 2006, "spotifyId": null},
+  {"id": "m00-0004", "difficulty": "medel", "song": "Hollaback Girl", "artist": "Gwen Stefani", "year": 2005, "spotifyId": null},
+  {"id": "m00-0005", "difficulty": "medel", "song": "Poker Face", "artist": "Lady Gaga", "year": 2008, "spotifyId": null},
+  {"id": "m00-0006", "difficulty": "medel", "song": "Crazy", "artist": "Gnarls Barkley", "year": 2006, "spotifyId": null},
+  {"id": "m00-0007", "difficulty": "svar", "song": "Seven Nation Army", "artist": "The White Stripes", "year": 2003, "spotifyId": null},
+  {"id": "m00-0008", "difficulty": "svar", "song": "Hung Up", "artist": "Madonna", "year": 2005, "spotifyId": null},
+  {"id": "m00-0009", "difficulty": "svar", "song": "Since U Been Gone", "artist": "Kelly Clarkson", "year": 2004, "spotifyId": null}
+]

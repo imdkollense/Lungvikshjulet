@@ -17,7 +17,8 @@
   let resultRound = null;
   let nextAt = 0;
 
-  const catOf = (key) => meta.categories.find((c) => c.key === key) || { key, name: key, emoji: '' };
+  const catOf = (key) => (meta.allCategories || meta.categories).find((c) => c.key === key) || { key, name: key, emoji: '' };
+  const modeCategories = () => (meta.modes && state && meta.modes[state.mode] ? meta.modes[state.mode].categories : meta.categories);
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
   function saved() {
@@ -142,7 +143,7 @@
       pickedDiff = v ? v.difficulty : null;
       voteDirty = false;
     }
-    $('vote-cats').innerHTML = meta.categories
+    $('vote-cats').innerHTML = modeCategories()
       .map((c) => `<button type="button" class="vote-tile ${pickedCats.has(c.key) ? 'on' : ''}" data-cat="${c.key}"><span class="e">${c.emoji}</span>${esc(c.name)}</button>`)
       .join('');
     $('vote-diff').innerHTML = meta.difficulties

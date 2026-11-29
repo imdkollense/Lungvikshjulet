@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { CATEGORIES, CATEGORY_KEYS, DIFFICULTY_KEYS } = require('./categories');
+const { CATEGORIES, MODES, DIFFICULTY_KEYS, categoryKeysFor, isMusicCategory } = require('./categories');
 
 const DEFAULT_TIMING = {
   totalRounds: 10,
@@ -37,6 +37,7 @@ class Game {
     this.players = new Map(); // id -> spelare
     this.timer = null;
     this.lastActivity = now();
+    this.mode = 'fragesport';
     this.resetForNewGame();
   }
 
@@ -136,6 +137,20 @@ class Game {
     this.changed();
   }
 
+  // ---------- Spelläge ----------
+
+  setMode(mode) {
+    if (this.phase !== 'lobby') return { error: 'Spelläget kan bara ändras i lobbyn.' };
+    if (!MODES[mode]) return { error: 'Okänt spelläge.' };
+    this.mode = mode;
+    this.changed();
+    return { ok: true };
+  }
+
+  categoryKeys() {
+    return categoryKeysFor(this.mode);
+  }
+
   // ---------- Omröstning ----------
 
   startVoting() {
@@ -151,7 +166,7 @@ class Game {
     if (this.phase !== 'voting') return { error: 'Omröstningen är stängd.' };
     if (!this.players.has(playerId)) return { error: 'Okänd spelare.' };
     if (!Array.isArray(categories)) return { error: 'Välj kategorier.' };
-    const unique = [...new Set(categories)].filter((c) => CATEGORY_KEYS.includes(c));
+    const unique = [...new Set(categories)].filter((c) => this.categoryKeys().includes(c));
     if (unique.length < 1 || unique.length > 4) return { error: 'Välj mellan en och fyra kategorier.' };
     if (!DIFFICULTY_KEYS.includes(difficulty)) return { error: 'Välj svårighetsgrad.' };
     this.votes.set(playerId, { categories: unique, difficulty });
@@ -160,7 +175,7 @@ class Game {
   }
 
   tally() {
-    const categories = Object.fromEntries(CATEGORY_KEYS.map((k) => [k, 0]));
+    const categories = Object.fromEntries(this.categoryKeys().map((k) => [k, 0]));
     const difficulties = Object.fromEntries(DIFFICULTY_KEYS.map((k) => [k, 0]));
     for (const v of this.votes.values()) {
       v.categories.forEach((c) => (categories[c] += 1));
@@ -212,14 +227,21 @@ class Game {
     return { ok: true };
   }
 
+  // Samma låt kan ligga i flera musikkategorier (t.ex. Pop och 70-tal) men ska bara komma en gång per spel.
+  usedKey(category, q) {
+    if (isMusicCategory(category)) return `låt/${q.artist}/${q.song}`.toLocaleLowerCase('sv');
+    return `${category}/${q.id}`;
+  }
+
   pickFromBank(category) {
     const all = this.bank[category] || [];
     const wanted = this.difficulty && this.difficulty !== 'varierande' ? this.difficulty : null;
-    let pool = all.filter((q) => !this.used.has(`${category}/${q.id}`) && (!wanted || q.difficulty === wanted));
-    if (!pool.length) pool = all.filter((q) => !this.used.has(`${category}/${q.id}`));
+    const fresh = (q) => !this.used.has(this.usedKey(category, q));
+    let pool = all.filter((q) => fresh(q) && (!wanted || q.difficulty === wanted));
+    if (!pool.length) pool = all.filter(fresh);
     if (!pool.length) pool = all;
     const q = pool[Math.floor(this.random() * pool.length)];
-    this.used.add(`${category}/${q.id}`);
+    this.used.add(this.usedKey(category, q));
     return q;
   }
 
@@ -244,7 +266,7 @@ class Game {
 
   buildQuestion(category) {
     const q = this.pickFromBank(category);
-    if (category === 'musik') {
+    if (isMusicCategory(category)) {
       const { options, correct } = this.yearOptions(q.year, q.difficulty);
       return {
         id: q.id,
@@ -364,6 +386,7 @@ class Game {
   baseView() {
     const view = {
       code: this.code,
+      mode: this.mode,
       phase: this.phase,
       round: this.round,
       totalRounds: this.timing.totalRounds,
