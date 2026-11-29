@@ -8,7 +8,7 @@ Ett frågesportspel för sällskap. Tv:n (en dator kopplad till tv:n) är värds
 2. Spelarna skannar QR-koden (eller går till **`/spela`**), skriver koden och sitt namn.
 3. **Omröstning:** varje spelare väljer upp till fyra kategorier och en svårighetsgrad (lätt, medel, svår eller varierande). De fyra kategorierna med flest röster är med i spelet. Lika röster lottas.
 4. **Tio omgångar:** värden snurrar hjulet, som slumpar fram en av de fyra kategorierna. Frågan visas på tv:n och alla svarar på mobilen bland fyra alternativ. Rätt svar ger 500–1000 poäng, mer ju snabbare man svarar.
-5. Efter varje fråga visas rätt svar och vem som leder.
+5. Efter varje fråga visas rätt svar och vem som leder i 20 sekunder. Sedan snurrar hjulet av sig självt för nästa omgång (värden kan också gå vidare direkt).
 6. Efter tionde omgången utses vinnaren med fanfar och fyrverkerier.
 
 Värden styr med knapparna på skärmen eller med **mellanslag**.
@@ -48,7 +48,7 @@ npm start        # http://localhost:3000
 npm test
 ```
 
-För att testa snabbare: `ROUNDS=3 QUESTION_SECONDS=8 npm start`.
+För att testa snabbare: `ROUNDS=3 QUESTION_SECONDS=8 REVEAL_SECONDS=5 npm start`.
 
 Mobilerna måste nå datorn, så använd datorns IP-adress (t.ex. `http://192.168.1.20:3000`) om du testar hemma i samma wifi.
 

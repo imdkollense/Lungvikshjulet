@@ -5,6 +5,7 @@ const DEFAULT_TIMING = {
   totalRounds: 10,
   spinMs: 5500, // hur länge hjulet snurrar
   questionMs: 20000, // tid att svara
+  revealMs: 20000, // hur länge facit och ställning visas innan nästa omgång startar av sig själv
 };
 
 const MAX_POINTS = 1000;
@@ -318,6 +319,8 @@ class Game {
     }
     this.lastResult = { counts };
     this.phase = 'reveal';
+    this.revealEndsAt = this.now() + this.timing.revealMs;
+    this.schedule(this.timing.revealMs, () => this.next());
     this.changed();
   }
 
@@ -383,7 +386,12 @@ class Game {
       };
     }
     if (this.phase === 'reveal') {
-      view.reveal = { correct: this.current.correct, counts: this.lastResult.counts };
+      view.reveal = {
+        correct: this.current.correct,
+        counts: this.lastResult.counts,
+        msLeft: this.remaining(this.revealEndsAt),
+        last: this.round >= this.timing.totalRounds,
+      };
     }
     return view;
   }

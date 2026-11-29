@@ -185,6 +185,7 @@ if (require.main === module) {
   const timing = {};
   if (process.env.ROUNDS) timing.totalRounds = Number(process.env.ROUNDS);
   if (process.env.QUESTION_SECONDS) timing.questionMs = Number(process.env.QUESTION_SECONDS) * 1000;
+  if (process.env.REVEAL_SECONDS) timing.revealMs = Number(process.env.REVEAL_SECONDS) * 1000;
   const { server } = createServer({ timing });
   const port = Number(process.env.PORT) || 3000;
   server.listen(port, () => {

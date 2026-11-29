@@ -70,9 +70,17 @@
     timerTotal = total;
   }
 
+  let nextAt = 0; // när nästa omgång startar av sig själv
+
   function tickTimer() {
     const left = Math.max(0, timerEnd - performance.now());
     $('q-timer').style.width = `${(left / timerTotal) * 100}%`;
+    if (state && state.phase === 'reveal') {
+      const secs = Math.ceil(Math.max(0, nextAt - performance.now()) / 1000);
+      const label = state.reveal.last ? 'Visa vinnaren 🏆' : 'Nästa omgång';
+      const text = `${label} (${secs})`;
+      if ($('btn-next').textContent !== text) $('btn-next').textContent = text;
+    }
     requestAnimationFrame(tickTimer);
   }
   requestAnimationFrame(tickTimer);
@@ -220,7 +228,6 @@
     $('q-layout').className = revealed ? 'reveal-grid' : '';
     $('q-side').classList.toggle('hidden', !revealed);
     $('btn-next').classList.toggle('hidden', !revealed);
-    $('btn-next').textContent = state.round >= state.totalRounds ? 'Visa vinnaren 🏆' : 'Nästa omgång';
 
     if (revealed) renderStandings();
 
@@ -229,7 +236,10 @@
         setTimer(q.msLeft, q.questionMs);
         if (q.music) spotify.playSong(q.music);
       }
-      if (revealed) sounds.correct();
+      if (revealed) {
+        sounds.correct();
+        nextAt = performance.now() + state.reveal.msLeft;
+      }
     }
   }
 

@@ -151,3 +151,39 @@ test('tiden tar slut och facit visas automatiskt', async () => {
   assert.equal(game.phase, 'reveal');
   game.destroy();
 });
+
+test('nästa omgång startar av sig själv efter facit, och sista leder till finalen', async () => {
+  const game = new Game({ code: 'AUTO', bank, timing: { spinMs: 5, questionMs: 1000, revealMs: 30, totalRounds: 2 } });
+  const a = game.join('A').player;
+  game.startVoting();
+  game.endVoting();
+  game.spinWheel();
+  await new Promise((r) => setTimeout(r, 20));
+  game.answer(a.id, 0);
+  assert.equal(game.phase, 'reveal');
+  assert.ok(game.playerView(a.id).reveal.msLeft > 0);
+  assert.equal(game.playerView(a.id).reveal.last, false);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(game.round, 2, 'omgång 2 har startat utan att värden tryckt');
+  await new Promise((r) => setTimeout(r, 20));
+  game.answer(a.id, 0);
+  assert.equal(game.playerView(a.id).reveal.last, true);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(game.phase, 'final');
+  game.destroy();
+});
+
+test('värden kan gå vidare direkt utan att vänta', () => {
+  const { game } = makeGame();
+  const a = game.join('A').player;
+  game.startVoting();
+  game.endVoting();
+  game.spinWheel();
+  game.startQuestion();
+  game.answer(a.id, 0);
+  assert.equal(game.phase, 'reveal');
+  game.next();
+  assert.equal(game.phase, 'spinning');
+  assert.equal(game.round, 2);
+  game.destroy();
+});
