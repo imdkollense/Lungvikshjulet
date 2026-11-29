@@ -215,7 +215,13 @@
       // Med Spotify hålls låttiteln hemlig tills facit visas.
       const secret = spotify.isReady() && !revealed;
       $('q-music').classList.toggle('listening', secret);
-      $('q-music').textContent = secret ? '🎵 Lyssna…' : `🎵 ${q.music.song} – ${q.music.artist}`;
+      // Utan Spotify visas bara det som inte är svaret (årtalet visas aldrig före facit).
+      const m = q.music;
+      let label = `${m.song} – ${m.artist}`;
+      if (!revealed && m.ask === 'artist') label = `”${m.song}”`;
+      if (!revealed && m.ask === 'song') label = `${m.artist} (${m.year})`;
+      if (revealed) label += ` (${m.year})`;
+      $('q-music').textContent = secret ? '🎵 Lyssna…' : `🎵 ${label}`;
     }
 
     const counts = revealed ? state.reveal.counts : null;

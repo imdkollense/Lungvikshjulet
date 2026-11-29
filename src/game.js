@@ -280,20 +280,66 @@ class Game {
     return { options: years.map(String), correct: pos };
   }
 
+  // Huvudartisten, så att "Avicii" och "Avicii feat. Aloe Blacc" räknas som samma.
+  static mainArtist(artist) {
+    return artist.toLocaleLowerCase('sv').split(/\s+(?:feat\.|&|med|och|vs\.|x)\s+|,\s*/)[0].trim();
+  }
+
+  // Tre felaktiga alternativ ur samma kategori, helst låtar från ungefär samma tid.
+  musicDistractors(category, q, field) {
+    const key = (v) => (field === 'artist' ? Game.mainArtist(v) : v.toLocaleLowerCase('sv'));
+    const taken = new Set([key(q[field])]);
+    if (field === 'song') taken.add('låt:' + Game.mainArtist(q.artist)); // inte en annan låt av samma artist
+    const near = { latt: 25, medel: 10, svar: 5 }[q.difficulty] || 10;
+    const candidates = this.shuffle(this.bank[category] || []).sort(
+      (a, b) => (Math.abs(a.year - q.year) <= near ? 0 : 1) - (Math.abs(b.year - q.year) <= near ? 0 : 1),
+    );
+    const out = [];
+    for (const c of candidates) {
+      const k = key(c[field]);
+      if (taken.has(k)) continue;
+      if (field === 'song' && taken.has('låt:' + Game.mainArtist(c.artist))) continue;
+      if (field === 'artist' && k === Game.mainArtist(q.artist)) continue;
+      taken.add(k);
+      out.push(c[field]);
+      if (out.length === 3) break;
+    }
+    return out.length === 3 ? out : null;
+  }
+
+  buildMusicQuestion(category, q) {
+    const kinds = this.shuffle(['year', 'artist', 'song']);
+    let kind = 'year';
+    let options;
+    let correct;
+    for (const k of kinds) {
+      if (k === 'year') {
+        ({ options, correct } = this.yearOptions(q.year, q.difficulty, yearRangeFor(category)));
+        kind = k;
+        break;
+      }
+      const wrong = this.musicDistractors(category, q, k);
+      if (!wrong) continue;
+      options = this.shuffle([q[k], ...wrong]);
+      correct = options.indexOf(q[k]);
+      kind = k;
+      break;
+    }
+    const text = { year: 'Vilket år släpptes låten?', artist: 'Vem är artisten?', song: 'Vad heter låten?' }[kind];
+    return {
+      id: q.id,
+      category,
+      difficulty: q.difficulty,
+      text,
+      options,
+      correct,
+      music: { ask: kind, song: q.song, artist: q.artist, year: q.year, spotifyId: q.spotifyId || null },
+    };
+  }
+
   buildQuestion(category) {
     const q = this.pickFromBank(category);
-    if (isMusicCategory(category)) {
-      const { options, correct } = this.yearOptions(q.year, q.difficulty, yearRangeFor(category));
-      return {
-        id: q.id,
-        category,
-        difficulty: q.difficulty,
-        text: 'Vilket år släpptes låten?',
-        options,
-        correct,
-        music: { song: q.song, artist: q.artist, spotifyId: q.spotifyId || null },
-      };
-    }
+    if (isMusicCategory(category)) return this.buildMusicQuestion(category, q);
     const order = this.shuffle([0, 1, 2, 3]);
     return {
       id: q.id,
@@ -421,7 +467,7 @@ class Game {
         difficulty: this.current.difficulty,
         text: this.current.text,
         options: this.current.options,
-        music: this.current.music,
+        music: this.current.music ? { ask: this.current.music.ask } : null,
         logo: this.current.logo || null,
         portrait: this.current.portrait || null,
         msLeft: this.phase === 'question' ? this.remaining(this.current.endsAt) : 0,
@@ -441,6 +487,7 @@ class Game {
 
   hostView() {
     const view = this.baseView();
+    if (view.question && this.current.music) view.question.music = this.current.music;
     view.players = [...this.players.values()].map((p) => ({
       id: p.id,
       name: p.name,

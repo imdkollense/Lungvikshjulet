@@ -188,7 +188,7 @@ test('värden kan gå vidare direkt utan att vänta', () => {
   game.destroy();
 });
 
-test('musikquiz: egna kategorier, bara årtalsfrågor och ingen låt två gånger', () => {
+test('musikquiz: egna kategorier, musikfrågor och ingen låt två gånger', () => {
   const { game, clock } = makeGame();
   const a = game.join('A').player;
   assert.match(game.setMode('okänt').error, /Okänt/);
@@ -207,7 +207,7 @@ test('musikquiz: egna kategorier, bara årtalsfrågor och ingen låt två gånge
     game.startQuestion();
     const q = game.current;
     assert.ok(q.music, 'alla frågor är musikfrågor');
-    assert.equal(q.text, 'Vilket år släpptes låten?');
+    assert.ok(['Vilket år släpptes låten?', 'Vem är artisten?', 'Vad heter låten?'].includes(q.text), q.text);
     const key = `${q.music.artist}/${q.music.song}`;
     assert.ok(!songs.has(key), `${key} kom två gånger`);
     songs.add(key);
@@ -293,5 +293,42 @@ test('kända personer visas som bild, och personer utan bild hoppas över', () =
   assert.equal(view.question.text, 'Vem är det här?');
   assert.equal(view.question.portrait, bank.kandisar[0].id);
   assert.ok(!JSON.stringify(view.question).includes(bank.kandisar[0].person), 'Wikipedia-titeln (namnet) skickas inte till mobilerna');
+  game.destroy();
+});
+
+test('musikfrågor varierar mellan årtal, artist och låttitel utan att avslöja svaret för mobilerna', () => {
+  const { game } = makeGame();
+  const a = game.join('A').player;
+  const seen = { year: 0, artist: 0, song: 0 };
+  for (const cat of ['musik-70', 'musik-80', 'musik-nya', 'musik-hardrock']) {
+    for (let i = 0; i < 60; i += 1) {
+      const q = game.buildQuestion(cat);
+      const src = bank[cat].find((x) => x.id === q.id);
+      seen[q.music.ask] += 1;
+      assert.equal(new Set(q.options).size, 4);
+      if (q.music.ask === 'artist') {
+        assert.equal(q.text, 'Vem är artisten?');
+        assert.equal(q.options[q.correct], src.artist);
+        const mains = q.options.map((o) => Game.mainArtist(o));
+        assert.equal(new Set(mains).size, 4, `samma artist två gånger: ${q.options}`);
+      } else if (q.music.ask === 'song') {
+        assert.equal(q.text, 'Vad heter låten?');
+        assert.equal(q.options[q.correct], src.song);
+      } else {
+        assert.equal(q.options[q.correct], String(src.year));
+      }
+    }
+  }
+  for (const k of Object.keys(seen)) assert.ok(seen[k] > 20, `för få ${k}-frågor: ${JSON.stringify(seen)}`);
+
+  game.startVoting();
+  game.vote(a.id, { categories: ['musik'], difficulty: 'latt' });
+  game.endVoting();
+  game.activeCategories = ['musik'];
+  game.spinWheel();
+  game.startQuestion();
+  const pm = game.playerView(a.id).question.music;
+  assert.deepEqual(Object.keys(pm), ['ask'], 'mobilen får inte låt, artist eller år');
+  assert.equal(game.hostView().question.music.song, game.current.music.song, 'tv:n får hela låten');
   game.destroy();
 });

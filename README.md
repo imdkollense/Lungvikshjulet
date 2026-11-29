@@ -34,7 +34,7 @@ Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori. Mus
 - Kända personer har `person` (artikelns titel på engelska Wikipedia, t.ex. `"Greta_Thunberg"`) i stället för `question`. Tv:n visar artikelns huvudbild och frågar "Vem är det här?". Servern hämtar bilderna från Wikipedia när den startar och hoppar över personer som saknar bild. Se vilka som saknas på `/api/bilder`.
 - `difficulty` är `latt`, `medel` eller `svar`.
 - `answer` är index (0–3) för rätt alternativ. Alternativen blandas när frågan visas.
-- Musikfrågor har i stället `song`, `artist`, `year` och `spotifyId`. Spelet räknar själv fram fyra årtal; ju svårare fråga, desto närmare varandra ligger de.
+- Musikfrågor har i stället `song`, `artist`, `year` och `spotifyId`. Spelet frågar slumpvis om årtalet, artisten eller låttiteln. Vid årtal räknar spelet själv fram fyra årtal (ju svårare fråga, desto närmare varandra). Vid artist och låttitel hämtas de felaktiga alternativen från andra låtar i samma kategori, helst från ungefär samma tid.
 
 I årtiondeskategorierna (70-tal, 80-tal osv.) ligger alla fyra svarsalternativ inom årtiondet, och låtens år måste ligga där. Frågor som redan visats kommer inte igen när man trycker **Spela igen**.
 
