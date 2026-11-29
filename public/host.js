@@ -301,13 +301,20 @@
     $('spotify-box').classList.toggle('hidden', !configured);
     $('spotify-badge').classList.toggle('hidden', !configured);
     $('spotify-badge').className = `badge spotify-badge ${st.state} ${configured ? '' : 'hidden'}`;
-    $('spotify-badge').textContent = st.state === 'ready' ? `🎵 ${st.text}` : '🎵 Ingen Spotify';
+    const canLogin = ['off', 'error'].includes(st.state);
+    $('spotify-badge').textContent = st.state === 'ready' ? `🎵 ${st.text}` : canLogin ? '🎵 Logga in på Spotify' : '🎵 Ansluter…';
+    $('spotify-badge').classList.toggle('clickable', canLogin);
+    $('spotify-badge').title = canLogin ? st.text : '';
     $('spotify-text').textContent = st.state === 'ready' ? `${st.text}. Låtarna spelas här.` : `${st.text}. Utan Spotify visas låten som text.`;
     const loggedIn = ['ready', 'connecting'].includes(st.state);
     $('btn-spotify').classList.toggle('hidden', loggedIn);
     $('btn-spotify-out').classList.toggle('hidden', !loggedIn);
   });
   $('btn-spotify').onclick = () => spotify.login();
+  // Märket uppe till höger loggar också in, så att det går mitt i ett spel. Spelet återupptas efter inloggningen.
+  $('spotify-badge').onclick = () => {
+    if ($('spotify-badge').classList.contains('clickable')) spotify.login();
+  };
   $('btn-spotify-out').onclick = () => spotify.logout();
 
   fetch('/api/meta')
