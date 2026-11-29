@@ -284,3 +284,11 @@ input:focus { outline: none; border-color: var(--accent); }
 
 .standing .who-answer { display: inline-block; vertical-align: middle; margin-left: 0.3em; }
 .play section > button { width: 100%; }
+
+.spotify-box { margin-top: 1.5em; display: flex; align-items: center; gap: 1em; flex-wrap: wrap; background: var(--panel); border-radius: var(--radius); padding: 0.8em 1.2em; }
+.spotify-box button { font-size: 0.8em; padding: 0.6em 1.2em; }
+.spotify-badge { font-size: 0.75em; }
+.spotify-badge.ready { background: #1db954; color: #04140a; }
+.spotify-badge.error { background: var(--bad); }
+.q-music.listening { animation: pulse 1.2s infinite alternate; }
+@keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
