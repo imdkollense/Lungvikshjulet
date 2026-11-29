@@ -4,6 +4,7 @@ const express = require('express');
 const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const { loadQuestions } = require('./src/questions');
+const { logoSvg } = require('./src/logos');
 const { Game } = require('./src/game');
 const { CATEGORIES, DIFFICULTIES, MODES, ALL_CATEGORIES } = require('./src/categories');
 
@@ -21,6 +22,11 @@ function createServer({ bank = loadQuestions(), timing } = {}) {
   app.use(express.static(publicDir, { extensions: ['html'] }));
   app.get('/vard', (req, res) => res.sendFile(path.join(publicDir, 'host.html')));
   app.get('/spela', (req, res) => res.sendFile(path.join(publicDir, 'play.html')));
+  app.get('/logo/:slug.svg', (req, res) => {
+    const svg = logoSvg(req.params.slug);
+    if (!svg) return res.status(404).end();
+    res.set('Cache-Control', 'public, max-age=86400').type('image/svg+xml').send(svg);
+  });
   app.get('/healthz', (req, res) => res.json({ ok: true, games: games.size }));
   app.get('/api/meta', (req, res) => {
     const counts = Object.fromEntries(Object.entries(bank).map(([k, list]) => [k, list.length]));

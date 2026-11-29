@@ -192,7 +192,7 @@
     }
     const c = catOf(q.category);
     $('a-cat').textContent = `${c.emoji} ${c.name} · omgång ${state.round} av ${state.totalRounds}`;
-    $('a-text').textContent = q.music ? `${q.text} 🎵` : q.text;
+    $('a-text').textContent = q.music ? `${q.text} 🎵` : q.logo ? `${q.text} 👀 Titta på tv:n!` : q.text;
     const mine = state.me.answer;
     $('a-grid').classList.toggle('locked', mine != null);
     $('a-grid').innerHTML = q.options

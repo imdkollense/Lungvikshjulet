@@ -16,12 +16,13 @@ const CATEGORY_KEYS = CATEGORIES.map((c) => c.key);
 const MUSIC_CATEGORIES = [
   { key: 'musik-pop', name: 'Pop', emoji: '🎤', color: '#e84393' },
   { key: 'musik-hardrock', name: 'Hårdrock', emoji: '🤘', color: '#57606f' },
-  { key: 'musik-70', name: '70-tal', emoji: '🕺', color: '#e17055' },
-  { key: 'musik-80', name: '80-tal', emoji: '📼', color: '#6c5ce7' },
-  { key: 'musik-90', name: '90-tal', emoji: '💿', color: '#0984e3' },
-  { key: 'musik-00', name: '2000-tal', emoji: '📱', color: '#00b894' },
-  { key: 'musik-nya', name: 'Nya superhits', emoji: '🔥', color: '#d63031' },
-  { key: 'musik-gamla', name: 'Gamla superhits', emoji: '📻', color: '#b9770e' },
+  // years: alla svarsalternativ (och det rätta året) ligger inom dessa år.
+  { key: 'musik-70', name: '70-tal', emoji: '🕺', color: '#e17055', years: [1970, 1979] },
+  { key: 'musik-80', name: '80-tal', emoji: '📼', color: '#6c5ce7', years: [1980, 1989] },
+  { key: 'musik-90', name: '90-tal', emoji: '💿', color: '#0984e3', years: [1990, 1999] },
+  { key: 'musik-00', name: '2000-tal', emoji: '📱', color: '#00b894', years: [2000, 2009] },
+  { key: 'musik-nya', name: 'Nya superhits', emoji: '🔥', color: '#d63031', years: [2010, null] },
+  { key: 'musik-gamla', name: 'Gamla superhits', emoji: '📻', color: '#b9770e', years: [null, 2009] },
 ];
 
 const MODES = {
@@ -34,6 +35,10 @@ const ALL_CATEGORY_KEYS = ALL_CATEGORIES.map((c) => c.key);
 
 const categoryKeysFor = (mode) => (MODES[mode] || MODES.fragesport).categories.map((c) => c.key);
 const isMusicCategory = (key) => key === 'musik' || key.startsWith('musik-');
+const yearRangeFor = (key) => {
+  const c = ALL_CATEGORIES.find((x) => x.key === key);
+  return c && c.years ? c.years : [null, null];
+};
 
 // Svårighetsgrader för en fråga. "varierande" är bara ett val inför spelet.
 const QUESTION_DIFFICULTIES = ['latt', 'medel', 'svar'];
@@ -56,6 +61,7 @@ module.exports = {
   ALL_CATEGORY_KEYS,
   categoryKeysFor,
   isMusicCategory,
+  yearRangeFor,
   QUESTION_DIFFICULTIES,
   DIFFICULTIES,
   DIFFICULTY_KEYS,

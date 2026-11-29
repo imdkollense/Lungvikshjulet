@@ -3,6 +3,7 @@ const path = require('path');
 const { ALL_CATEGORY_KEYS, QUESTION_DIFFICULTIES, isMusicCategory } = require('./categories');
 
 const QUESTIONS_DIR = path.join(__dirname, '..', 'questions');
+const { logoExists } = require('./logos');
 
 // Kontrollerar en fråga och returnerar en lista med fel (tom lista = ok).
 function validateQuestion(category, q) {
@@ -24,7 +25,11 @@ function validateQuestion(category, q) {
       errors.push(`${where}: spotifyId måste vara text`);
     }
   } else {
-    if (typeof q.question !== 'string' || !q.question) errors.push(`${where}: saknar question`);
+    if (q.logo != null) {
+      if (!logoExists(q.logo)) errors.push(`${where}: logotypen "${q.logo}" finns inte`);
+    } else if (typeof q.question !== 'string' || !q.question) {
+      errors.push(`${where}: saknar question`);
+    }
     if (!Array.isArray(q.options) || q.options.length !== 4) {
       errors.push(`${where}: måste ha exakt fyra svarsalternativ`);
     } else {

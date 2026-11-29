@@ -206,6 +206,8 @@
     $('q-cat').style.background = c.color;
     $('q-diff').textContent = diffName(q.difficulty);
     $('q-text').textContent = q.text;
+    $('q-logo-box').classList.toggle('hidden', !q.logo);
+    if (q.logo && $('q-logo').getAttribute('src') !== `/logo/${q.logo}.svg`) $('q-logo').src = `/logo/${q.logo}.svg`;
     $('q-music').classList.toggle('hidden', !q.music);
     if (q.music) {
       // Med Spotify hålls låttiteln hemlig tills facit visas.

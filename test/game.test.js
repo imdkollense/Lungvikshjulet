@@ -6,7 +6,7 @@ const { loadQuestions } = require('../src/questions');
 const bank = loadQuestions();
 
 function makeGame(opts = {}) {
-  let t = 1_000_000;
+  let t = Date.UTC(2026, 10, 29);
   const clock = { now: () => t, advance: (ms) => (t += ms) };
   const game = new Game({ code: 'TEST', bank, now: clock.now, timing: { spinMs: 10, questionMs: 1000, ...opts.timing } });
   return { game, clock };
@@ -224,4 +224,56 @@ test('frågesport är förvalt läge', () => {
   game.startVoting();
   assert.match(game.vote(a.id, { categories: ['musik-pop'], difficulty: 'latt' }).error, /kategorier/);
   game.destroy();
+});
+
+test('årtiondeskategorier: alla svarsalternativ ligger inom årtiondet', () => {
+  const { game } = makeGame();
+  const { yearRangeFor, MUSIC_CATEGORIES } = require('../src/categories');
+  for (const c of MUSIC_CATEGORIES) {
+    const [lo, hi] = yearRangeFor(c.key);
+    for (const q of bank[c.key]) {
+      if (lo != null) assert.ok(q.year >= lo, `${c.key}/${q.id} ${q.song} ${q.year} är före ${lo}`);
+      if (hi != null) assert.ok(q.year <= hi, `${c.key}/${q.id} ${q.song} ${q.year} är efter ${hi}`);
+      for (const diff of ['latt', 'medel', 'svar']) {
+        for (let i = 0; i < 20; i += 1) {
+          const { options, correct } = game.yearOptions(q.year, diff, [lo, hi]);
+          assert.equal(new Set(options).size, 4);
+          assert.equal(options[correct], String(q.year));
+          for (const y of options.map(Number)) {
+            if (lo != null) assert.ok(y >= lo, `${c.key}: ${y} < ${lo}`);
+            if (hi != null) assert.ok(y <= hi, `${c.key}: ${y} > ${hi}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('spela igen ger nya frågor', () => {
+  const { game, clock } = makeGame({ timing: { totalRounds: 3 } });
+  const a = game.join('A').player;
+  const seen = new Set();
+  for (let match = 0; match < 2; match += 1) {
+    game.startVoting();
+    game.vote(a.id, { categories: ['historia', 'sport', 'vetenskap', 'noje'], difficulty: 'varierande' });
+    game.endVoting();
+    for (let r = 1; r <= 3; r += 1) {
+      if (r === 1) game.spinWheel();
+      else game.next();
+      game.startQuestion();
+      const key = `${game.current.category}/${game.current.id}`;
+      assert.ok(!seen.has(key), `${key} kom igen`);
+      seen.add(key);
+      clock.advance(10);
+      game.answer(a.id, 0);
+    }
+    game.next();
+    game.playAgain();
+  }
+  game.destroy();
+});
+
+test('logotypfrågor har en bild och inga logotyper saknas', () => {
+  const { logoExists } = require('../src/logos');
+  for (const q of bank.logotyper) assert.ok(q.logo && logoExists(q.logo), q.id);
 });
