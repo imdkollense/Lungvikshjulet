@@ -1,0 +1,11 @@
+[
+  { "id": "logo-0001", "difficulty": "latt", "question": "Vilket företag har ett äpple med ett tugg i som logotyp?", "options": ["Apple", "Samsung", "Nokia", "Sony"], "answer": 0 },
+  { "id": "logo-0002", "difficulty": "latt", "question": "Vilket sportmärke har en \"swoosh\" som logotyp?", "options": ["Nike", "Adidas", "Puma", "Reebok"], "answer": 0 },
+  { "id": "logo-0003", "difficulty": "latt", "question": "Vilken hamburgerkedja har ett gult M som symbol?", "options": ["McDonald's", "Burger King", "Max", "Subway"], "answer": 0 },
+  { "id": "logo-0004", "difficulty": "medel", "question": "Vilken kaffekedja har en grön sjöjungfru i logotypen?", "options": ["Starbucks", "Costa Coffee", "Espresso House", "Löfbergs"], "answer": 0 },
+  { "id": "logo-0005", "difficulty": "medel", "question": "Vilket bilmärke har fyra sammanflätade ringar som logotyp?", "options": ["Audi", "Volkswagen", "Opel", "Toyota"], "answer": 0 },
+  { "id": "logo-0006", "difficulty": "medel", "question": "Vilket svenskt företag har en blå logotyp med en gul oval och namnet i blått?", "options": ["IKEA", "Volvo", "SAS", "Ericsson"], "answer": 0 },
+  { "id": "logo-0007", "difficulty": "svar", "question": "Vilket bilmärke har en stegrande svart häst på gul bakgrund som symbol?", "options": ["Ferrari", "Alfa Romeo", "Lamborghini", "Maserati"], "answer": 0 },
+  { "id": "logo-0008", "difficulty": "svar", "question": "Vilket företags logotyp har en dold pil mellan bokstäverna E och x?", "options": ["FedEx", "DHL", "UPS", "Amazon"], "answer": 0 },
+  { "id": "logo-0009", "difficulty": "svar", "question": "Vilket bilmärkes logotyp föreställer stjärnhopen Plejaderna?", "options": ["Subaru", "Mitsubishi", "Mazda", "Suzuki"], "answer": 0 }
+]

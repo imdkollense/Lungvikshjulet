@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12082b">
+  <title>Lungvikshjulet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="play">
+    <header>
+      <div class="name" id="me-name">Lungvikshjulet</div>
+      <div class="badge hidden" id="me-score"></div>
+    </header>
+
+    <main>
+      <!-- Gå med -->
+      <section id="s-join" class="center hidden">
+        <div class="big">Gå med i spelet</div>
+        <form id="join-form" autocomplete="off">
+          <label for="code">Spelkod</label>
+          <input id="code" class="code" maxlength="4" inputmode="text" autocapitalize="characters" required>
+          <label for="name">Ditt namn</label>
+          <input id="name" maxlength="16" required>
+          <button type="submit">Gå med</button>
+          <div class="error" id="join-error"></div>
+        </form>
+      </section>
+
+      <!-- Väntar -->
+      <section id="s-wait" class="center hidden">
+        <div class="huge" id="wait-emoji">⏳</div>
+        <div class="big" id="wait-title"></div>
+        <div class="muted" id="wait-text"></div>
+        <div class="player-chips" id="wait-players" style="justify-content:center"></div>
+      </section>
+
+      <!-- Omröstning -->
+      <section id="s-vote" class="hidden">
+        <div class="big">Välj upp till fyra kategorier</div>
+        <div class="vote-grid" id="vote-cats"></div>
+        <div class="big" style="font-size:1.2rem">Svårighetsgrad</div>
+        <div class="diff-row" id="vote-diff"></div>
+        <button id="btn-vote" disabled>Skicka min röst</button>
+        <div class="muted" id="vote-status" style="text-align:center"></div>
+        <div class="error" id="vote-error"></div>
+      </section>
+
+      <!-- Svara -->
+      <section id="s-answer" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:0.8rem">
+        <div class="mini-timer"><div id="a-timer"></div></div>
+        <div class="muted" id="a-cat"></div>
+        <div style="font-weight:800" id="a-text"></div>
+        <div class="answer-grid" id="a-grid"></div>
+        <div class="muted" id="a-status" style="text-align:center"></div>
+      </section>
+
+      <!-- Resultat -->
+      <section id="s-result" class="center hidden">
+        <div class="result" id="r-box">
+          <div class="huge" id="r-emoji"></div>
+          <div class="big" id="r-title"></div>
+          <div id="r-text"></div>
+        </div>
+        <div class="big" id="r-rank"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/play.js"></script>
+</body>
+</html>

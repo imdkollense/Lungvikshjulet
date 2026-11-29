@@ -1,0 +1,153 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { Game, cleanName } = require('../src/game');
+const { loadQuestions } = require('../src/questions');
+
+const bank = loadQuestions();
+
+function makeGame(opts = {}) {
+  let t = 1_000_000;
+  const clock = { now: () => t, advance: (ms) => (t += ms) };
+  const game = new Game({ code: 'TEST', bank, now: clock.now, timing: { spinMs: 10, questionMs: 1000, ...opts.timing } });
+  return { game, clock };
+}
+
+test('frågebanken läses in och alla kategorier har frågor', () => {
+  for (const [cat, list] of Object.entries(bank)) assert.ok(list.length > 0, cat);
+});
+
+test('namn tvättas och dubbletter nekas', () => {
+  assert.equal(cleanName('  <b>Anna</b>  '), 'bAnna/b');
+  const { game } = makeGame();
+  assert.ok(game.join('Anna').player);
+  assert.match(game.join('anna').error, /upptaget/);
+  assert.match(game.join('   ').error, /namn/);
+});
+
+test('återanslutning med token ger samma spelare', () => {
+  const { game } = makeGame();
+  const { player } = game.join('Bo');
+  game.setConnected(player.id, false);
+  const again = game.join('Vad som helst', player.token);
+  assert.equal(again.player.id, player.id);
+  assert.equal(again.player.connected, true);
+});
+
+test('de fyra kategorierna med flest röster aktiveras', () => {
+  const { game } = makeGame();
+  const a = game.join('A').player;
+  const b = game.join('B').player;
+  const c = game.join('C').player;
+  game.startVoting();
+  assert.ok(game.vote(a.id, { categories: ['sport', 'musik', 'historia', 'noje'], difficulty: 'latt' }).ok);
+  assert.ok(game.vote(b.id, { categories: ['sport', 'musik', 'historia', 'vetenskap'], difficulty: 'latt' }).ok);
+  assert.ok(game.vote(c.id, { categories: ['sport', 'musik', 'vetenskap'], difficulty: 'svar' }).ok);
+  assert.match(game.vote(c.id, { categories: ['sport', 'musik', 'vetenskap', 'noje', 'kandisar'], difficulty: 'svar' }).error, /fyra/);
+  game.endVoting();
+  assert.deepEqual([...game.activeCategories].sort(), ['historia', 'musik', 'sport', 'vetenskap']);
+  assert.equal(game.difficulty, 'latt');
+  assert.equal(game.phase, 'wheel');
+});
+
+test('utan röster blir det fyra slumpade kategorier och varierande', () => {
+  const { game } = makeGame();
+  game.join('A');
+  game.startVoting();
+  game.endVoting();
+  assert.equal(game.activeCategories.length, 4);
+  assert.equal(game.difficulty, 'varierande');
+});
+
+test('en hel match: tio omgångar, poäng och final', async () => {
+  const { game, clock } = makeGame();
+  const a = game.join('A').player;
+  const b = game.join('B').player;
+  game.startVoting();
+  game.vote(a.id, { categories: ['historia', 'sport', 'musik', 'noje'], difficulty: 'varierande' });
+  game.endVoting();
+
+  for (let round = 1; round <= 10; round += 1) {
+    const res = round === 1 ? game.spinWheel() : game.next();
+    assert.ok(res.ok, `omgång ${round}`);
+    assert.equal(game.phase, 'spinning');
+    game.startQuestion(); // hoppa över väntan på hjulet
+    assert.equal(game.phase, 'question');
+    const view = game.playerView(a.id);
+    assert.equal(view.reveal, undefined, 'rätt svar får inte skickas innan facit');
+    assert.equal(view.question.options.length, 4);
+
+    clock.advance(100);
+    game.answer(a.id, game.current.correct); // A svarar rätt
+    assert.equal(game.phase, 'question');
+    game.answer(b.id, (game.current.correct + 1) % 4); // B svarar fel
+    assert.equal(game.phase, 'reveal', 'facit visas när alla svarat');
+    assert.ok(a.lastGain >= 500 && a.lastGain <= 1000);
+    assert.equal(b.lastGain, 0);
+  }
+  assert.match(game.spinWheel().error, /omgångar/);
+  game.next();
+  assert.equal(game.phase, 'final');
+  const standings = game.standings();
+  assert.equal(standings[0].name, 'A');
+  assert.equal(standings[0].rank, 1);
+  assert.equal(game.used.size, 10, 'ingen fråga upprepas');
+
+  game.playAgain();
+  assert.equal(game.phase, 'lobby');
+  assert.equal(game.players.get(a.id).score, 0);
+  game.destroy();
+});
+
+test('snabbare rätt svar ger mer poäng', () => {
+  const { game, clock } = makeGame();
+  const a = game.join('A').player;
+  const b = game.join('B').player;
+  game.startVoting();
+  game.endVoting();
+  game.spinWheel();
+  game.startQuestion();
+  clock.advance(50);
+  game.answer(a.id, game.current.correct);
+  clock.advance(800);
+  game.answer(b.id, game.current.correct);
+  assert.ok(a.lastGain > b.lastGain);
+  game.destroy();
+});
+
+test('frånkopplad spelare håller inte uppe frågan', () => {
+  const { game } = makeGame();
+  const a = game.join('A').player;
+  const b = game.join('B').player;
+  game.startVoting();
+  game.endVoting();
+  game.spinWheel();
+  game.startQuestion();
+  game.answer(a.id, 0);
+  game.setConnected(b.id, false);
+  assert.equal(game.phase, 'reveal');
+  game.destroy();
+});
+
+test('musikfrågor får fyra olika årtal varav ett rätt och inga i framtiden', () => {
+  const { game } = makeGame();
+  for (let i = 0; i < 200; i += 1) {
+    const year = 2020 + (i % 7);
+    const diff = ['latt', 'medel', 'svar'][i % 3];
+    const { options, correct } = game.yearOptions(year, diff);
+    assert.equal(new Set(options).size, 4);
+    assert.equal(options[correct], String(year));
+    const max = new Date(game.now()).getFullYear();
+    assert.ok(options.every((y) => Number(y) <= Math.max(max, year)));
+  }
+});
+
+test('tiden tar slut och facit visas automatiskt', async () => {
+  const game = new Game({ code: 'TIME', bank, timing: { spinMs: 5, questionMs: 30 } });
+  game.join('A');
+  game.startVoting();
+  game.endVoting();
+  game.spinWheel();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(game.phase, 'reveal');
+  game.destroy();
+});

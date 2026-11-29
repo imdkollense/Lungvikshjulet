@@ -1,0 +1,11 @@
+[
+  { "id": "musik-0001", "difficulty": "latt", "song": "Dancing Queen", "artist": "ABBA", "year": 1976, "spotifyId": null },
+  { "id": "musik-0002", "difficulty": "latt", "song": "The Final Countdown", "artist": "Europe", "year": 1986, "spotifyId": null },
+  { "id": "musik-0003", "difficulty": "latt", "song": "Bohemian Rhapsody", "artist": "Queen", "year": 1975, "spotifyId": null },
+  { "id": "musik-0004", "difficulty": "medel", "song": "Smells Like Teen Spirit", "artist": "Nirvana", "year": 1991, "spotifyId": null },
+  { "id": "musik-0005", "difficulty": "medel", "song": "Wonderwall", "artist": "Oasis", "year": 1995, "spotifyId": null },
+  { "id": "musik-0006", "difficulty": "medel", "song": "Euphoria", "artist": "Loreen", "year": 2012, "spotifyId": null },
+  { "id": "musik-0007", "difficulty": "svar", "song": "Levels", "artist": "Avicii", "year": 2011, "spotifyId": null },
+  { "id": "musik-0008", "difficulty": "svar", "song": "The Look", "artist": "Roxette", "year": 1989, "spotifyId": null },
+  { "id": "musik-0009", "difficulty": "svar", "song": "Hey Jude", "artist": "The Beatles", "year": 1968, "spotifyId": null }
+]
