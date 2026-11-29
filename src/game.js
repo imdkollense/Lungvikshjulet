@@ -297,7 +297,7 @@ class Game {
       id: q.id,
       category,
       difficulty: q.difficulty,
-      text: q.question || 'Vilket företag har den här logotypen?',
+      text: q.question || 'Vilket företag eller varumärke har logotypen?',
       options: order.map((i) => q.options[i]),
       correct: order.indexOf(q.answer),
       music: null,
