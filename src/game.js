@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { CATEGORIES, MODES, DIFFICULTY_KEYS, categoryKeysFor, isMusicCategory } = require('./categories');
+const { CATEGORIES, MODES, DIFFICULTY_KEYS, categoryKeysFor, isMusicCategory, yearRangeFor } = require('./categories');
 
 const DEFAULT_TIMING = {
   totalRounds: 10,
@@ -38,6 +38,8 @@ class Game {
     this.timer = null;
     this.lastActivity = now();
     this.mode = 'fragesport';
+    // Frågor som redan visats. Nollställs inte vid "Spela igen", så nästa match får nya frågor.
+    this.used = new Set();
     this.resetForNewGame();
   }
 
@@ -48,7 +50,6 @@ class Game {
     this.activeCategories = [];
     this.difficulty = null;
     this.votes = new Map(); // playerId -> { categories, difficulty }
-    this.used = new Set();
     this.current = null;
     this.spin = null;
     this.lastResult = null;
@@ -254,12 +255,25 @@ class Game {
     return a;
   }
 
-  yearOptions(year, difficulty) {
-    const step = YEAR_STEP[difficulty] || YEAR_STEP.medel;
-    const maxYear = new Date(this.now()).getFullYear();
-    let pos = Math.floor(this.random() * 4); // var bland de fyra det rätta året hamnar
-    // Inga årtal i framtiden: flytta det rätta året längre åt höger vid behov.
-    while (pos < 3 && year + (3 - pos) * step > maxYear) pos += 1;
+  // Fyra årtal varav ett rätt. range = [första, sista] år som alternativen får ligga inom (t.ex. ett årtionde).
+  yearOptions(year, difficulty, range = [null, null]) {
+    const thisYear = new Date(this.now()).getFullYear();
+    const min = range[0] != null ? range[0] : 1900;
+    // Det rätta året ska alltid rymmas, även om frågefilen skulle ha ett år utanför intervallet.
+    const max = Math.max(Math.min(range[1] != null ? range[1] : thisYear, thisYear), year);
+    const lo = Math.min(min, year);
+    let step = YEAR_STEP[difficulty] || YEAR_STEP.medel;
+    // I ett årtionde får fyra alternativ med 6 års mellanrum inte plats, så krymp steget vid behov.
+    step = Math.max(1, Math.min(step, Math.floor((max - lo) / 3)));
+    const fits = (pos) => year - pos * step >= lo && year + (3 - pos) * step <= max;
+    let positions = [0, 1, 2, 3].filter(fits);
+    if (!positions.length) {
+      // Året ligger nära kanten av ett smalt intervall: använd ettårssteg.
+      step = 1;
+      positions = [0, 1, 2, 3].filter(fits);
+    }
+    if (!positions.length) positions = [0]; // nödfall, ska inte hända med giltiga frågor
+    const pos = positions[Math.floor(this.random() * positions.length)];
     const years = [0, 1, 2, 3].map((i) => year + (i - pos) * step);
     return { options: years.map(String), correct: pos };
   }
@@ -267,7 +281,7 @@ class Game {
   buildQuestion(category) {
     const q = this.pickFromBank(category);
     if (isMusicCategory(category)) {
-      const { options, correct } = this.yearOptions(q.year, q.difficulty);
+      const { options, correct } = this.yearOptions(q.year, q.difficulty, yearRangeFor(category));
       return {
         id: q.id,
         category,
@@ -283,10 +297,11 @@ class Game {
       id: q.id,
       category,
       difficulty: q.difficulty,
-      text: q.question,
+      text: q.question || 'Vilket företag har den här logotypen?',
       options: order.map((i) => q.options[i]),
       correct: order.indexOf(q.answer),
       music: null,
+      logo: q.logo || null,
     };
   }
 
@@ -404,6 +419,7 @@ class Game {
         text: this.current.text,
         options: this.current.options,
         music: this.current.music,
+        logo: this.current.logo || null,
         msLeft: this.phase === 'question' ? this.remaining(this.current.endsAt) : 0,
         questionMs: this.timing.questionMs,
       };

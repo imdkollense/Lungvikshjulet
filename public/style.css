@@ -171,6 +171,9 @@ input:focus { outline: none; border-color: var(--accent); }
 .timer div { height: 100%; background: var(--accent); width: 100%; }
 .q-text { font-size: 2.2em; font-weight: 900; text-align: center; margin: 0.6em 0 0.8em; }
 .q-music { text-align: center; font-size: 1.3em; font-weight: 800; color: var(--accent); }
+.q-logo { display: flex; justify-content: center; margin: 0 0 1em; }
+.q-logo img { width: min(24vh, 260px); height: min(24vh, 260px); background: #fff; border-radius: var(--radius); padding: 1.2em; box-shadow: 0 0.4em 1.5em rgba(0, 0, 0, 0.35); }
+.reveal-grid .q-logo img { width: min(16vh, 170px); height: min(16vh, 170px); }
 .q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
 .q-option {
   border-radius: var(--radius);

@@ -30,9 +30,12 @@ Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori. Mus
 { "id": "hist-0001", "difficulty": "latt", "question": "…", "options": ["Rätt", "Fel", "Fel", "Fel"], "answer": 0 }
 ```
 
+- Logotypfrågor har `logo` (ett namn från [Simple Icons](https://simpleicons.org), t.ex. `"apple"`) i stället för `question`. Logotypen visas som bild på tv:n. Välj logotyper där företagsnamnet inte syns i bilden.
 - `difficulty` är `latt`, `medel` eller `svar`.
 - `answer` är index (0–3) för rätt alternativ. Alternativen blandas när frågan visas.
 - Musikfrågor har i stället `song`, `artist`, `year` och `spotifyId`. Spelet räknar själv fram fyra årtal; ju svårare fråga, desto närmare varandra ligger de.
+
+I årtiondeskategorierna (70-tal, 80-tal osv.) ligger alla fyra svarsalternativ inom årtiondet, och låtens år måste ligga där. Frågor som redan visats kommer inte igen när man trycker **Spela igen**.
 
 Servern kontrollerar alla frågor när den startar och vägrar starta om något är fel.
 
