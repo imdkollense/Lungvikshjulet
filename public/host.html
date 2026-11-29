@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lungvikshjulet – värdskärm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <div class="host">
+    <header>
+      <div class="title">Lungviks<span>hjulet</span></div>
+      <div id="round-badge" class="badge hidden"></div>
+      <div id="code-badge" class="badge hidden"></div>
+    </header>
+
+    <main>
+      <p id="connecting" class="muted" style="text-align:center">Ansluter…</p>
+
+      <!-- Lobby -->
+      <section id="s-lobby" class="hidden">
+        <div class="lobby-grid">
+          <div class="join-card">
+            <img id="qr" alt="QR-kod för att gå med">
+            <div>Gå in på</div>
+            <div class="url" id="join-url"></div>
+            <div>och ange koden</div>
+            <div class="code" id="join-code"></div>
+          </div>
+          <div>
+            <h2>Väntar på spelare…</h2>
+            <p class="muted">Skanna QR-koden med mobilkameran eller skriv in adressen.</p>
+            <div class="player-chips" id="lobby-players"></div>
+          </div>
+        </div>
+        <div class="actions"><button id="btn-start-voting" disabled>Starta omröstningen</button></div>
+      </section>
+
+      <!-- Omröstning -->
+      <section id="s-voting" class="hidden">
+        <h2 style="text-align:center">Rösta på mobilen! 🗳️</h2>
+        <p class="muted" style="text-align:center">Välj upp till fyra kategorier och en svårighetsgrad. De fyra med flest röster är med i spelet.</p>
+        <div class="tally" id="tally-cats"></div>
+        <div class="tally" id="tally-diff" style="grid-template-columns:repeat(4,1fr)"></div>
+        <p class="answered-line" id="voted-line"></p>
+        <div class="player-chips" id="voting-players" style="justify-content:center"></div>
+        <div class="actions"><button id="btn-end-voting">Avsluta omröstningen</button></div>
+      </section>
+
+      <!-- Hjulet -->
+      <section id="s-wheel" class="hidden">
+        <div class="wheel-wrap">
+          <div class="wheel-box">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheel"></canvas>
+          </div>
+          <div>
+            <div class="muted" id="wheel-sub">Kategorier i spelet</div>
+            <div class="wheel-result" id="wheel-result"></div>
+            <div class="cat-list" id="cat-list"></div>
+            <p><span class="badge" id="diff-badge"></span></p>
+            <div class="actions" style="justify-content:flex-start"><button id="btn-spin">Snurra hjulet</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fråga och facit -->
+      <section id="s-question" class="hidden">
+        <div class="q-top">
+          <span class="badge" id="q-cat"></span>
+          <span class="badge" id="q-diff"></span>
+        </div>
+        <div class="timer" id="q-timer-wrap"><div id="q-timer"></div></div>
+        <div id="q-layout">
+          <div id="q-main">
+            <div class="q-music hidden" id="q-music"></div>
+            <div class="q-text" id="q-text"></div>
+            <div class="q-options" id="q-options"></div>
+            <p class="answered-line" id="answered-line"></p>
+          </div>
+          <div id="q-side" class="hidden">
+            <h3 style="margin-bottom:0.5em">Ställning</h3>
+            <div class="standings" id="standings"></div>
+          </div>
+        </div>
+        <div class="actions"><button id="btn-next" class="hidden">Nästa omgång</button></div>
+      </section>
+
+      <!-- Final -->
+      <section id="s-final" class="hidden">
+        <div class="final">
+          <div class="winner-label" id="winner-label">Och vinnaren är…</div>
+          <div class="winner-name" id="winner-name"></div>
+          <div class="winner-score" id="winner-score"></div>
+          <div class="podium" id="podium"></div>
+          <div class="actions">
+            <button id="btn-again">Spela igen</button>
+            <button id="btn-new" class="secondary">Nytt spel med ny kod</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="hint" id="hint">Tryck mellanslag för att gå vidare.</p>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/effects.js"></script>
+  <script src="/host.js"></script>
+</body>
+</html>

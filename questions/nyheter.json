@@ -1,0 +1,11 @@
+[
+  { "id": "nyh-0001", "difficulty": "latt", "question": "Vilket land blev Natos 32:a medlem i mars 2024?", "options": ["Sverige", "Finland", "Ukraina", "Österrike"], "answer": 0 },
+  { "id": "nyh-0002", "difficulty": "latt", "question": "Vem tillträdde som USA:s president i januari 2025?", "options": ["Donald Trump", "Joe Biden", "Kamala Harris", "JD Vance"], "answer": 0 },
+  { "id": "nyh-0003", "difficulty": "latt", "question": "Vilken stad arrangerade sommar-OS 2024?", "options": ["Paris", "Los Angeles", "Tokyo", "London"], "answer": 0 },
+  { "id": "nyh-0004", "difficulty": "medel", "question": "Vem valdes till ny påve i maj 2025?", "options": ["Leo XIV", "Franciskus II", "Pius XIII", "Johannes XXIV"], "answer": 0 },
+  { "id": "nyh-0005", "difficulty": "medel", "question": "Vilka länder var gemensamma värdar för herrarnas fotbolls-VM 2026?", "options": ["USA, Kanada och Mexiko", "USA och Mexiko", "Kanada och USA", "Brasilien, Argentina och Chile"], "answer": 0 },
+  { "id": "nyh-0006", "difficulty": "medel", "question": "I vilket land hölls vinter-OS 2026?", "options": ["Italien", "Frankrike", "Schweiz", "Österrike"], "answer": 0 },
+  { "id": "nyh-0007", "difficulty": "svar", "question": "Vem blev Tysklands förbundskansler i maj 2025?", "options": ["Friedrich Merz", "Olaf Scholz", "Markus Söder", "Robert Habeck"], "answer": 0 },
+  { "id": "nyh-0008", "difficulty": "svar", "question": "Vilket land vann Eurovision 2025?", "options": ["Österrike", "Israel", "Sverige", "Schweiz"], "answer": 0 },
+  { "id": "nyh-0009", "difficulty": "svar", "question": "Vem efterträdde Justin Trudeau som Kanadas premiärminister i mars 2025?", "options": ["Mark Carney", "Pierre Poilievre", "Chrystia Freeland", "Jagmeet Singh"], "answer": 0 }
+]

@@ -1,0 +1,11 @@
+[
+  { "id": "vet-0001", "difficulty": "latt", "question": "Vilken planet kallas den röda planeten?", "options": ["Mars", "Venus", "Jupiter", "Merkurius"], "answer": 0 },
+  { "id": "vet-0002", "difficulty": "latt", "question": "Vad är den kemiska formeln för vatten?", "options": ["H2O", "CO2", "O2", "HO2"], "answer": 0 },
+  { "id": "vet-0003", "difficulty": "latt", "question": "Hur många ben har en spindel?", "options": ["8", "6", "10", "12"], "answer": 0 },
+  { "id": "vet-0004", "difficulty": "medel", "question": "Vilket grundämne har den kemiska beteckningen Fe?", "options": ["Järn", "Fluor", "Fosfor", "Bly"], "answer": 0 },
+  { "id": "vet-0005", "difficulty": "medel", "question": "Vilket är människokroppens största organ?", "options": ["Huden", "Levern", "Lungorna", "Hjärnan"], "answer": 0 },
+  { "id": "vet-0006", "difficulty": "medel", "question": "Ungefär hur lång tid tar det för solljuset att nå jorden?", "options": ["8 minuter", "8 sekunder", "1 timme", "1 minut"], "answer": 0 },
+  { "id": "vet-0007", "difficulty": "svar", "question": "Vilken svensk kemist upptäckte syre på 1770-talet, oberoende av andra?", "options": ["Carl Wilhelm Scheele", "Jöns Jacob Berzelius", "Anders Celsius", "Svante Arrhenius"], "answer": 0 },
+  { "id": "vet-0008", "difficulty": "svar", "question": "Vilken metall är flytande vid rumstemperatur?", "options": ["Kvicksilver", "Gallium", "Cesium", "Tenn"], "answer": 0 },
+  { "id": "vet-0009", "difficulty": "svar", "question": "Hur många kromosomer finns normalt i en mänsklig kroppscell?", "options": ["46", "23", "44", "48"], "answer": 0 }
+]

@@ -1,0 +1,11 @@
+[
+  { "id": "sport-0001", "difficulty": "latt", "question": "Hur många spelare har ett fotbollslag på planen samtidigt?", "options": ["11", "10", "9", "12"], "answer": 0 },
+  { "id": "sport-0002", "difficulty": "latt", "question": "I vilken sport spelar man om Stanley Cup?", "options": ["Ishockey", "Basket", "Amerikansk fotboll", "Baseboll"], "answer": 0 },
+  { "id": "sport-0003", "difficulty": "latt", "question": "Vilken svensk tennisspelare vann Wimbledon fem år i rad 1976–1980?", "options": ["Björn Borg", "Mats Wilander", "Stefan Edberg", "Robin Söderling"], "answer": 0 },
+  { "id": "sport-0004", "difficulty": "medel", "question": "Vilket land vann herrarnas fotbolls-VM 2022?", "options": ["Argentina", "Frankrike", "Brasilien", "Kroatien"], "answer": 0 },
+  { "id": "sport-0005", "difficulty": "medel", "question": "Hur långt är ett maratonlopp?", "options": ["42,195 km", "40 km", "41,195 km", "43,2 km"], "answer": 0 },
+  { "id": "sport-0006", "difficulty": "medel", "question": "Vilken svensk stavhoppare har slagit världsrekordet flest gånger?", "options": ["Armand Duplantis", "Sergej Bubka", "Renaud Lavillenie", "Patrik Sjöberg"], "answer": 0 },
+  { "id": "sport-0007", "difficulty": "svar", "question": "Vilket år arrangerade Stockholm sommar-OS?", "options": ["1912", "1908", "1920", "1936"], "answer": 0 },
+  { "id": "sport-0008", "difficulty": "svar", "question": "Vilket år vann Sverige sitt första VM-guld i ishockey för herrar?", "options": ["1953", "1957", "1962", "1987"], "answer": 0 },
+  { "id": "sport-0009", "difficulty": "svar", "question": "Hur många poäng ger en touchdown i amerikansk fotboll, utan extrapoäng?", "options": ["6", "7", "3", "5"], "answer": 0 }
+]

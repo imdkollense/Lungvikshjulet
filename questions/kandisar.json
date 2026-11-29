@@ -1,0 +1,11 @@
+[
+  { "id": "kand-0001", "difficulty": "latt", "question": "Vem målade Mona Lisa?", "options": ["Leonardo da Vinci", "Michelangelo", "Rafael", "Rembrandt"], "answer": 0 },
+  { "id": "kand-0002", "difficulty": "latt", "question": "Vilken svensk klimataktivist började skolstrejka för klimatet 2018?", "options": ["Greta Thunberg", "Isabella Lövin", "Zara Larsson", "Annie Lööf"], "answer": 0 },
+  { "id": "kand-0003", "difficulty": "latt", "question": "Vem grundade Microsoft tillsammans med Paul Allen?", "options": ["Bill Gates", "Steve Jobs", "Elon Musk", "Mark Zuckerberg"], "answer": 0 },
+  { "id": "kand-0004", "difficulty": "medel", "question": "Vilken uppfinning är Alfred Nobel mest känd för?", "options": ["Dynamiten", "Telefonen", "Glödlampan", "Kullagret"], "answer": 0 },
+  { "id": "kand-0005", "difficulty": "medel", "question": "Vem var den första människan som gick på månen?", "options": ["Neil Armstrong", "Buzz Aldrin", "Jurij Gagarin", "Michael Collins"], "answer": 0 },
+  { "id": "kand-0006", "difficulty": "medel", "question": "Vilken artist kallas ofta \"Queen of Pop\"?", "options": ["Madonna", "Beyoncé", "Britney Spears", "Lady Gaga"], "answer": 0 },
+  { "id": "kand-0007", "difficulty": "svar", "question": "Vilken svensk naturforskare skapade systemet med tvådelade artnamn?", "options": ["Carl von Linné", "Anders Celsius", "Emanuel Swedenborg", "Olof Rudbeck"], "answer": 0 },
+  { "id": "kand-0008", "difficulty": "svar", "question": "Vilken FN-generalsekreterare omkom i en flygolycka 1961?", "options": ["Dag Hammarskjöld", "Kofi Annan", "U Thant", "Trygve Lie"], "answer": 0 },
+  { "id": "kand-0009", "difficulty": "svar", "question": "Vem var först med att få Nobelpris i två olika vetenskaper?", "options": ["Marie Curie", "Lise Meitner", "Rosalind Franklin", "Dorothy Hodgkin"], "answer": 0 }
+]

@@ -1,0 +1,190 @@
+const path = require('path');
+const http = require('http');
+const express = require('express');
+const QRCode = require('qrcode');
+const { Server } = require('socket.io');
+const { loadQuestions } = require('./src/questions');
+const { Game } = require('./src/game');
+const { CATEGORIES, DIFFICULTIES } = require('./src/categories');
+
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O som lätt förväxlas
+const GAME_MAX_IDLE_MS = 4 * 60 * 60 * 1000;
+
+function createServer({ bank = loadQuestions(), timing } = {}) {
+  const app = express();
+  app.set('trust proxy', true);
+  const server = http.createServer(app);
+  const io = new Server(server);
+  const games = new Map();
+
+  const publicDir = path.join(__dirname, 'public');
+  app.use(express.static(publicDir, { extensions: ['html'] }));
+  app.get('/vard', (req, res) => res.sendFile(path.join(publicDir, 'host.html')));
+  app.get('/spela', (req, res) => res.sendFile(path.join(publicDir, 'play.html')));
+  app.get('/healthz', (req, res) => res.json({ ok: true, games: games.size }));
+  app.get('/api/meta', (req, res) => {
+    const counts = Object.fromEntries(Object.entries(bank).map(([k, list]) => [k, list.length]));
+    res.json({ categories: CATEGORIES, difficulties: DIFFICULTIES, questionCounts: counts });
+  });
+  app.get('/qr/:code.svg', async (req, res) => {
+    const code = String(req.params.code).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    const url = `${req.protocol}://${req.get('host')}/spela?kod=${code}`;
+    const svg = await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#111111', light: '#ffffff' } });
+    res.type('image/svg+xml').send(svg);
+  });
+
+  function newCode() {
+    for (;;) {
+      let code = '';
+      for (let i = 0; i < 4; i += 1) code += CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)];
+      if (!games.has(code)) return code;
+    }
+  }
+
+  function broadcast(game) {
+    io.to(`host:${game.code}`).emit('state', game.hostView());
+    for (const p of game.players.values()) {
+      io.to(`player:${p.id}`).emit('state', game.playerView(p.id));
+    }
+  }
+
+  function createGame() {
+    const code = newCode();
+    const game = new Game({ code, bank, timing, onChange: broadcast });
+    games.set(code, game);
+    return game;
+  }
+
+  function findGame(code) {
+    return games.get(String(code || '').toUpperCase().trim());
+  }
+
+  const reply = (ack, payload) => {
+    if (typeof ack === 'function') ack(payload);
+  };
+
+  io.on('connection', (socket) => {
+    // ----- Värdskärmen -----
+    const leaveHostRooms = () => {
+      for (const room of socket.rooms) if (room.startsWith('host:')) socket.leave(room);
+    };
+
+    socket.on('host:create', (_, ack) => {
+      leaveHostRooms();
+      const game = createGame();
+      socket.data = { role: 'host', code: game.code };
+      socket.join(`host:${game.code}`);
+      reply(ack, { ok: true, code: game.code, hostToken: game.hostToken });
+      socket.emit('state', game.hostView());
+    });
+
+    socket.on('host:resume', ({ code, hostToken } = {}, ack) => {
+      const game = findGame(code);
+      if (!game || game.hostToken !== hostToken) return reply(ack, { error: 'Spelet finns inte längre.' });
+      leaveHostRooms();
+      socket.data = { role: 'host', code: game.code };
+      socket.join(`host:${game.code}`);
+      reply(ack, { ok: true, code: game.code, hostToken: game.hostToken });
+      socket.emit('state', game.hostView());
+    });
+
+    const hostActions = {
+      'host:startVoting': (g) => g.startVoting(),
+      'host:endVoting': (g) => g.endVoting(),
+      'host:spin': (g) => g.spinWheel(),
+      'host:next': (g) => g.next(),
+      'host:playAgain': (g) => g.playAgain(),
+      'host:kick': (g, { playerId } = {}) => {
+        const p = g.players.get(playerId);
+        if (p) io.to(`player:${p.id}`).emit('kicked');
+        g.removePlayer(playerId);
+        return { ok: true };
+      },
+    };
+    for (const [event, action] of Object.entries(hostActions)) {
+      socket.on(event, (payload, ack) => {
+        if (typeof payload === 'function') [payload, ack] = [undefined, payload];
+        const game = socket.data && socket.data.role === 'host' && findGame(socket.data.code);
+        if (!game) return reply(ack, { error: 'Ingen värdskärm kopplad.' });
+        reply(ack, action(game, payload) || { ok: true });
+      });
+    }
+
+    // ----- Spelarnas mobiler -----
+    socket.on('player:join', ({ code, name, token } = {}, ack) => {
+      const game = findGame(code);
+      if (!game) return reply(ack, { error: 'Hittar inget spel med den koden.' });
+      const result = game.join(name, token);
+      if (result.error) return reply(ack, result);
+      const { player } = result;
+      for (const room of socket.rooms) if (room.startsWith('player:')) socket.leave(room);
+      socket.data = { role: 'player', code: game.code, playerId: player.id };
+      socket.join(`player:${player.id}`);
+      reply(ack, { ok: true, code: game.code, token: player.token, playerId: player.id, name: player.name });
+      socket.emit('state', game.playerView(player.id));
+    });
+
+    const playerGame = () => {
+      const d = socket.data;
+      if (!d || d.role !== 'player') return null;
+      const game = findGame(d.code);
+      return game && game.players.has(d.playerId) ? game : null;
+    };
+
+    socket.on('player:vote', (payload, ack) => {
+      const game = playerGame();
+      if (!game) return reply(ack, { error: 'Du är inte med i något spel.' });
+      reply(ack, game.vote(socket.data.playerId, payload));
+    });
+
+    socket.on('player:answer', ({ index } = {}, ack) => {
+      const game = playerGame();
+      if (!game) return reply(ack, { error: 'Du är inte med i något spel.' });
+      reply(ack, game.answer(socket.data.playerId, index));
+    });
+
+    socket.on('player:leave', (_, ack) => {
+      const game = playerGame();
+      if (game) game.removePlayer(socket.data.playerId);
+      socket.data = {};
+      reply(ack, { ok: true });
+    });
+
+    socket.on('disconnect', async () => {
+      const d = socket.data;
+      if (!d || d.role !== 'player') return;
+      const game = findGame(d.code);
+      if (!game) return;
+      // Spelaren kan ha flera flikar öppna. Markera bara som frånkopplad om ingen finns kvar.
+      const left = await io.in(`player:${d.playerId}`).fetchSockets();
+      if (left.length === 0) game.setConnected(d.playerId, false);
+    });
+  });
+
+  const cleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [code, game] of games) {
+      if (now - game.lastActivity > GAME_MAX_IDLE_MS) {
+        game.destroy();
+        games.delete(code);
+      }
+    }
+  }, 10 * 60 * 1000);
+  cleanup.unref();
+
+  return { app, server, io, games };
+}
+
+if (require.main === module) {
+  // Valfria miljövariabler för att testa snabbare, t.ex. ROUNDS=3 QUESTION_SECONDS=8
+  const timing = {};
+  if (process.env.ROUNDS) timing.totalRounds = Number(process.env.ROUNDS);
+  if (process.env.QUESTION_SECONDS) timing.questionMs = Number(process.env.QUESTION_SECONDS) * 1000;
+  const { server } = createServer({ timing });
+  const port = Number(process.env.PORT) || 3000;
+  server.listen(port, () => {
+    console.log(`Lungvikshjulet kör på http://localhost:${port}`);
+  });
+}
+
+module.exports = { createServer };

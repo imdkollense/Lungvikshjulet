@@ -1,0 +1,12 @@
+[
+  { "id": "noje-0001", "difficulty": "latt", "question": "Vilken svensk grupp vann Eurovision 1974 med \"Waterloo\"?", "options": ["ABBA", "Roxette", "Europe", "Ace of Base"], "answer": 0 },
+  { "id": "noje-0002", "difficulty": "latt", "question": "Vad heter världens starkaste björn i den svenska serietidningen?", "options": ["Bamse", "Paddington", "Baloo", "Nalle Puh"], "answer": 0 },
+  { "id": "noje-0003", "difficulty": "latt", "question": "Vilken film med Leonardo DiCaprio handlar om ett fartyg som kolliderar med ett isberg?", "options": ["Titanic", "Poseidon", "Avatar", "Inception"], "answer": 0 },
+  { "id": "noje-0004", "difficulty": "medel", "question": "Vem regisserade filmen \"Jurassic Park\" från 1993?", "options": ["Steven Spielberg", "James Cameron", "George Lucas", "Ridley Scott"], "answer": 0 },
+  { "id": "noje-0005", "difficulty": "medel", "question": "I vilken tv-serie strider släkterna Stark och Lannister om makten?", "options": ["Game of Thrones", "The Witcher", "Vikings", "The Crown"], "answer": 0 },
+  { "id": "noje-0006", "difficulty": "medel", "question": "Vilken svensk artist vann Eurovision både 2012 och 2023?", "options": ["Loreen", "Måns Zelmerlöw", "Carola", "Charlotte Perrelli"], "answer": 0 },
+  { "id": "noje-0007", "difficulty": "medel", "question": "Vem skrev Millenniumtrilogin?", "options": ["Stieg Larsson", "Henning Mankell", "Camilla Läckberg", "Jens Lapidus"], "answer": 0 },
+  { "id": "noje-0008", "difficulty": "svar", "question": "Vilken film blev 2020 den första icke-engelskspråkiga att vinna Oscar för bästa film?", "options": ["Parasit", "1917", "Joker", "Roma"], "answer": 0 },
+  { "id": "noje-0009", "difficulty": "svar", "question": "Vem regisserade \"Det sjunde inseglet\" från 1957?", "options": ["Ingmar Bergman", "Bo Widerberg", "Jan Troell", "Lasse Hallström"], "answer": 0 },
+  { "id": "noje-0010", "difficulty": "svar", "question": "Vilket år hölls den första svenska Melodifestivalen?", "options": ["1959", "1965", "1974", "1952"], "answer": 0 }
+]

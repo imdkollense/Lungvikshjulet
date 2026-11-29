@@ -1,0 +1,11 @@
+[
+  { "id": "hist-0001", "difficulty": "latt", "question": "Vilket år landade människan för första gången på månen?", "options": ["1969", "1965", "1972", "1959"], "answer": 0 },
+  { "id": "hist-0002", "difficulty": "latt", "question": "Vilken svensk kung stupade vid Lützen 1632?", "options": ["Gustav II Adolf", "Karl XII", "Gustav Vasa", "Karl XI"], "answer": 0 },
+  { "id": "hist-0003", "difficulty": "latt", "question": "Vilken stad var delad av en mur mellan 1961 och 1989?", "options": ["Berlin", "Wien", "Prag", "Warszawa"], "answer": 0 },
+  { "id": "hist-0004", "difficulty": "medel", "question": "Vilket år blev Sverige medlem i EU?", "options": ["1995", "1991", "1999", "2001"], "answer": 0 },
+  { "id": "hist-0005", "difficulty": "medel", "question": "Vilket regalskepp sjönk på sin jungfrufärd i Stockholm 1628?", "options": ["Vasa", "Kronan", "Svärdet", "Mars"], "answer": 0 },
+  { "id": "hist-0006", "difficulty": "medel", "question": "Vilket folk byggde Machu Picchu?", "options": ["Inkafolket", "Mayafolket", "Aztekerna", "Olmekerna"], "answer": 0 },
+  { "id": "hist-0007", "difficulty": "svar", "question": "Vilket år inträffade Stockholms blodbad?", "options": ["1520", "1523", "1497", "1611"], "answer": 0 },
+  { "id": "hist-0008", "difficulty": "svar", "question": "Vilken romersk kejsare lät bygga en mur tvärs över norra England?", "options": ["Hadrianus", "Augustus", "Nero", "Trajanus"], "answer": 0 },
+  { "id": "hist-0009", "difficulty": "svar", "question": "Vilket år lades den svenska värnplikten vilande, innan den återaktiverades?", "options": ["2010", "2005", "2014", "1999"], "answer": 0 }
+]
