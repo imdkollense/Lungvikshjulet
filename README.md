@@ -6,8 +6,8 @@ Ett frågesportspel för sällskap. Tv:n (en dator kopplad till tv:n) är värds
 
 1. Öppna **`/vard`** på datorn som är kopplad till tv:n. Ett nytt spel skapas med en fyrbokstavskod och en QR-kod.
 2. Spelarna skannar QR-koden (eller går till **`/spela`**), skriver koden och sitt namn.
-3. **Omröstning:** varje spelare väljer upp till fyra kategorier och en svårighetsgrad (lätt, medel, svår eller varierande). De fyra kategorierna med flest röster är med i spelet. Lika röster lottas.
-4. **Tio omgångar:** värden snurrar hjulet, som slumpar fram en av de fyra kategorierna. Frågan visas på tv:n och alla svarar på mobilen bland fyra alternativ. Rätt svar ger 500–1000 poäng, mer ju snabbare man svarar.
+3. **Omröstning:** varje spelare väljer upp till fem kategorier och en svårighetsgrad (lätt, medel, svår eller varierande). De fem kategorierna med flest röster är med i spelet. Lika röster lottas.
+4. **Tio omgångar:** värden snurrar hjulet, som slumpar fram en av de fem kategorierna. Frågan visas på tv:n och alla svarar på mobilen bland fyra alternativ. Rätt svar ger 500–1000 poäng, mer ju snabbare man svarar.
 5. Efter varje fråga visas rätt svar och vem som leder i 20 sekunder. Sedan snurrar hjulet av sig självt för nästa omgång (värden kan också gå vidare direkt).
 6. Efter tionde omgången utses vinnaren med fanfar och fyrverkerier.
 
@@ -31,6 +31,7 @@ Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori. Mus
 ```
 
 - Logotypfrågor har `logo` (ett namn från [Simple Icons](https://simpleicons.org), t.ex. `"apple"`) i stället för `question`. Logotypen visas som bild på tv:n. Välj logotyper där företagsnamnet inte syns i bilden.
+- Kända personer har `person` (artikelns titel på engelska Wikipedia, t.ex. `"Greta_Thunberg"`) i stället för `question`. Tv:n visar artikelns huvudbild och frågar "Vem är det här?". Servern hämtar bilderna från Wikipedia när den startar och hoppar över personer som saknar bild. Se vilka som saknas på `/api/bilder`.
 - `difficulty` är `latt`, `medel` eller `svar`.
 - `answer` är index (0–3) för rätt alternativ. Alternativen blandas när frågan visas.
 - Musikfrågor har i stället `song`, `artist`, `year` och `spotifyId`. Spelet räknar själv fram fyra årtal; ju svårare fråga, desto närmare varandra ligger de.

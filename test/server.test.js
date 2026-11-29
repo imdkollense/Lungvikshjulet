@@ -77,3 +77,41 @@ test('värd och två mobiler spelar igenom en omgång via websockets', async () 
     server.close();
   }
 });
+
+test('porträtt hämtas från Wikipedia via servern och saknade bilder ger 404', async () => {
+  const { createPortraits } = require('../src/portraits');
+  const calls = [];
+  const fakeFetch = async (url) => {
+    calls.push(url);
+    if (url.includes('api.php')) {
+      const has = !url.includes('Ingen_Bild');
+      return { ok: true, json: async () => ({ query: { pages: { 1: has ? { thumbnail: { source: 'https://upload.example/bild.jpg' } } : {} } } }) };
+    }
+    return { ok: true, headers: { get: () => 'image/jpeg' }, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+  };
+  const bank = require('../src/questions').loadQuestions();
+  bank.kandisar = [
+    { id: 'kand-1', difficulty: 'latt', person: 'Greta_Thunberg', options: ['a', 'b', 'c', 'd'], answer: 0 },
+    { id: 'kand-2', difficulty: 'latt', person: 'Ingen_Bild', options: ['a', 'b', 'c', 'd'], answer: 0 },
+  ];
+  const portraits = createPortraits({ fetchImpl: fakeFetch });
+  const { server, io, prefetchPortraits } = createServer({ bank, portraits });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await prefetchPortraits();
+    const ok = await fetch(`${base}/person/kand-1.jpg`);
+    assert.equal(ok.status, 200);
+    assert.deepEqual([...new Uint8Array(await ok.arrayBuffer())], [1, 2, 3]);
+    assert.equal((await fetch(`${base}/person/kand-2.jpg`)).status, 404);
+    assert.equal((await fetch(`${base}/person/okand.jpg`)).status, 404);
+    const status = await (await fetch(`${base}/api/bilder`)).json();
+    assert.equal(status.ok, 1);
+    assert.deepEqual(status.missing, ['Ingen_Bild']);
+    assert.ok(portraits.usable('Greta_Thunberg'));
+    assert.ok(!portraits.usable('Ingen_Bild'));
+  } finally {
+    io.close();
+    server.close();
+  }
+});
