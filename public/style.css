@@ -173,6 +173,10 @@ input:focus { outline: none; border-color: var(--accent); }
 .q-music { text-align: center; font-size: 1.3em; font-weight: 800; color: var(--accent); }
 .q-logo { display: flex; justify-content: center; margin: 0 0 1em; }
 .q-logo img { width: min(24vh, 260px); height: min(24vh, 260px); background: #fff; border-radius: var(--radius); padding: 1.2em; box-shadow: 0 0.4em 1.5em rgba(0, 0, 0, 0.35); }
+.q-portrait { display: flex; flex-direction: column; align-items: center; margin: 0 0 1em; }
+.q-portrait img { height: min(26vh, 300px); max-width: min(60vw, 520px); object-fit: cover; border-radius: var(--radius); box-shadow: 0 0.4em 1.5em rgba(0, 0, 0, 0.35); background: #222; }
+.q-portrait figcaption { font-size: 0.7rem; opacity: 0.6; margin-top: 0.3em; }
+.reveal-grid .q-portrait img { height: min(22vh, 240px); }
 .reveal-grid .q-logo img { width: min(16vh, 170px); height: min(16vh, 170px); }
 .q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
 .q-option {

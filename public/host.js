@@ -208,6 +208,8 @@
     $('q-text').textContent = q.text;
     $('q-logo-box').classList.toggle('hidden', !q.logo);
     if (q.logo && $('q-logo').getAttribute('src') !== `/logo/${q.logo}.svg`) $('q-logo').src = `/logo/${q.logo}.svg`;
+    $('q-portrait-box').classList.toggle('hidden', !q.portrait);
+    if (q.portrait && $('q-portrait').getAttribute('src') !== `/person/${q.portrait}.jpg`) $('q-portrait').src = `/person/${q.portrait}.jpg`;
     $('q-music').classList.toggle('hidden', !q.music);
     if (q.music) {
       // Med Spotify hålls låttiteln hemlig tills facit visas.

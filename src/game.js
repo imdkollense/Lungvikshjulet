@@ -26,7 +26,8 @@ function cleanName(raw) {
 }
 
 class Game {
-  constructor({ code, bank, onChange = () => {}, timing = {}, random = Math.random, now = Date.now }) {
+  constructor({ code, bank, onChange = () => {}, timing = {}, random = Math.random, now = Date.now, usable = () => true }) {
+    this.usable = usable; // false för frågor vars bild inte går att visa
     this.code = code;
     this.bank = bank;
     this.onChange = onChange;
@@ -168,7 +169,7 @@ class Game {
     if (!this.players.has(playerId)) return { error: 'Okänd spelare.' };
     if (!Array.isArray(categories)) return { error: 'Välj kategorier.' };
     const unique = [...new Set(categories)].filter((c) => this.categoryKeys().includes(c));
-    if (unique.length < 1 || unique.length > 4) return { error: 'Välj mellan en och fyra kategorier.' };
+    if (unique.length < 1 || unique.length > 5) return { error: 'Välj mellan en och fem kategorier.' };
     if (!DIFFICULTY_KEYS.includes(difficulty)) return { error: 'Välj svårighetsgrad.' };
     this.votes.set(playerId, { categories: unique, difficulty });
     this.changed();
@@ -196,7 +197,7 @@ class Game {
   endVoting() {
     if (this.phase !== 'voting') return { error: 'Ingen omröstning pågår.' };
     const { categories, difficulties } = this.tally();
-    this.activeCategories = this.rankWithRandomTies(categories).slice(0, 4);
+    this.activeCategories = this.rankWithRandomTies(categories).slice(0, 5);
 
     const best = Math.max(...Object.values(difficulties));
     const leaders = DIFFICULTY_KEYS.filter((k) => difficulties[k] === best);
@@ -237,9 +238,10 @@ class Game {
   pickFromBank(category) {
     const all = this.bank[category] || [];
     const wanted = this.difficulty && this.difficulty !== 'varierande' ? this.difficulty : null;
-    const fresh = (q) => !this.used.has(this.usedKey(category, q));
+    const fresh = (q) => !this.used.has(this.usedKey(category, q)) && this.usable(q);
     let pool = all.filter((q) => fresh(q) && (!wanted || q.difficulty === wanted));
     if (!pool.length) pool = all.filter(fresh);
+    if (!pool.length) pool = all.filter((q) => this.usable(q));
     if (!pool.length) pool = all;
     const q = pool[Math.floor(this.random() * pool.length)];
     this.used.add(this.usedKey(category, q));
@@ -297,11 +299,12 @@ class Game {
       id: q.id,
       category,
       difficulty: q.difficulty,
-      text: q.question || 'Vilket företag eller varumärke har logotypen?',
+      text: q.question || (q.person ? 'Vem är det här?' : 'Vilket företag eller varumärke har logotypen?'),
       options: order.map((i) => q.options[i]),
       correct: order.indexOf(q.answer),
       music: null,
       logo: q.logo || null,
+      portrait: q.person ? q.id : null,
     };
   }
 
@@ -420,6 +423,7 @@ class Game {
         options: this.current.options,
         music: this.current.music,
         logo: this.current.logo || null,
+        portrait: this.current.portrait || null,
         msLeft: this.phase === 'question' ? this.remaining(this.current.endsAt) : 0,
         questionMs: this.timing.questionMs,
       };

@@ -33,28 +33,28 @@ test('återanslutning med token ger samma spelare', () => {
   assert.equal(again.player.connected, true);
 });
 
-test('de fyra kategorierna med flest röster aktiveras', () => {
+test('de fem kategorierna med flest röster aktiveras', () => {
   const { game } = makeGame();
   const a = game.join('A').player;
   const b = game.join('B').player;
   const c = game.join('C').player;
   game.startVoting();
   assert.ok(game.vote(a.id, { categories: ['sport', 'musik', 'historia', 'noje'], difficulty: 'latt' }).ok);
-  assert.ok(game.vote(b.id, { categories: ['sport', 'musik', 'historia', 'vetenskap'], difficulty: 'latt' }).ok);
-  assert.ok(game.vote(c.id, { categories: ['sport', 'musik', 'vetenskap'], difficulty: 'svar' }).ok);
-  assert.match(game.vote(c.id, { categories: ['sport', 'musik', 'vetenskap', 'noje', 'kandisar'], difficulty: 'svar' }).error, /fyra/);
+  assert.ok(game.vote(b.id, { categories: ['sport', 'musik', 'historia', 'vetenskap', 'kandisar'], difficulty: 'latt' }).ok);
+  assert.ok(game.vote(c.id, { categories: ['sport', 'musik', 'vetenskap', 'kandisar'], difficulty: 'svar' }).ok);
+  assert.match(game.vote(c.id, { categories: ['sport', 'musik', 'vetenskap', 'noje', 'kandisar', 'nyheter'], difficulty: 'svar' }).error, /fem/);
   game.endVoting();
-  assert.deepEqual([...game.activeCategories].sort(), ['historia', 'musik', 'sport', 'vetenskap']);
+  assert.deepEqual([...game.activeCategories].sort(), ['historia', 'kandisar', 'musik', 'sport', 'vetenskap']);
   assert.equal(game.difficulty, 'latt');
   assert.equal(game.phase, 'wheel');
 });
 
-test('utan röster blir det fyra slumpade kategorier och varierande', () => {
+test('utan röster blir det fem slumpade kategorier och varierande', () => {
   const { game } = makeGame();
   game.join('A');
   game.startVoting();
   game.endVoting();
-  assert.equal(game.activeCategories.length, 4);
+  assert.equal(game.activeCategories.length, 5);
   assert.equal(game.difficulty, 'varierande');
 });
 
@@ -197,9 +197,9 @@ test('musikquiz: egna kategorier, bara årtalsfrågor och ingen låt två gånge
   game.startVoting();
   assert.match(game.setMode('fragesport').error, /lobbyn/);
   assert.match(game.vote(a.id, { categories: ['historia'], difficulty: 'latt' }).error, /kategorier/);
-  assert.ok(game.vote(a.id, { categories: ['musik-pop', 'musik-70', 'musik-gamla', 'musik-80'], difficulty: 'varierande' }).ok);
+  assert.ok(game.vote(a.id, { categories: ['musik-pop', 'musik-70', 'musik-gamla', 'musik-80', 'musik-hardrock'], difficulty: 'varierande' }).ok);
   game.endVoting();
-  assert.deepEqual([...game.activeCategories].sort(), ['musik-70', 'musik-80', 'musik-gamla', 'musik-pop']);
+  assert.deepEqual([...game.activeCategories].sort(), ['musik-70', 'musik-80', 'musik-gamla', 'musik-hardrock', 'musik-pop']);
   const songs = new Set();
   for (let round = 1; round <= 10; round += 1) {
     if (round === 1) game.spinWheel();
@@ -276,4 +276,22 @@ test('spela igen ger nya frågor', () => {
 test('logotypfrågor har en bild och inga logotyper saknas', () => {
   const { logoExists } = require('../src/logos');
   for (const q of bank.logotyper) assert.ok(q.logo && logoExists(q.logo), q.id);
+});
+
+test('kända personer visas som bild, och personer utan bild hoppas över', () => {
+  const missing = new Set(bank.kandisar.slice(1).map((q) => q.person));
+  const game = new Game({ code: 'BILD', bank, now: () => Date.UTC(2026, 10, 29), timing: { spinMs: 10 }, usable: (q) => !missing.has(q.person) });
+  const a = game.join('A').player;
+  game.startVoting();
+  game.vote(a.id, { categories: ['kandisar'], difficulty: 'svar' });
+  game.endVoting();
+  game.activeCategories = ['kandisar'];
+  game.spinWheel();
+  game.startQuestion();
+  assert.equal(game.current.id, bank.kandisar[0].id, 'bara frågan med bild får väljas');
+  const view = game.playerView(a.id);
+  assert.equal(view.question.text, 'Vem är det här?');
+  assert.equal(view.question.portrait, bank.kandisar[0].id);
+  assert.ok(!JSON.stringify(view.question).includes(bank.kandisar[0].person), 'Wikipedia-titeln (namnet) skickas inte till mobilerna');
+  game.destroy();
 });

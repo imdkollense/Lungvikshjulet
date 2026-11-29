@@ -5,13 +5,17 @@ const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const { loadQuestions } = require('./src/questions');
 const { logoSvg } = require('./src/logos');
+const { createPortraits } = require('./src/portraits');
 const { Game } = require('./src/game');
 const { CATEGORIES, DIFFICULTIES, MODES, ALL_CATEGORIES } = require('./src/categories');
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O som lätt förväxlas
 const GAME_MAX_IDLE_MS = 4 * 60 * 60 * 1000;
 
-function createServer({ bank = loadQuestions(), timing } = {}) {
+function createServer({ bank = loadQuestions(), timing, portraits = createPortraits({ log: console.warn }) } = {}) {
+  const personById = new Map();
+  for (const list of Object.values(bank)) for (const q of list) if (q.person) personById.set(q.id, q.person);
+  const usable = (q) => !q.person || portraits.usable(q.person);
   const app = express();
   app.set('trust proxy', true);
   const server = http.createServer(app);
@@ -27,6 +31,13 @@ function createServer({ bank = loadQuestions(), timing } = {}) {
     if (!svg) return res.status(404).end();
     res.set('Cache-Control', 'public, max-age=86400').type('image/svg+xml').send(svg);
   });
+  app.get('/person/:id.jpg', async (req, res) => {
+    const title = personById.get(req.params.id);
+    const img = title && (await portraits.get(title));
+    if (!img) return res.status(404).end();
+    res.set('Cache-Control', 'public, max-age=86400').type(img.type).send(img.body);
+  });
+  app.get('/api/bilder', (req, res) => res.json(portraits.status()));
   app.get('/healthz', (req, res) => res.json({ ok: true, games: games.size }));
   app.get('/api/meta', (req, res) => {
     const counts = Object.fromEntries(Object.entries(bank).map(([k, list]) => [k, list.length]));
@@ -63,7 +74,7 @@ function createServer({ bank = loadQuestions(), timing } = {}) {
 
   function createGame() {
     const code = newCode();
-    const game = new Game({ code, bank, timing, onChange: broadcast });
+    const game = new Game({ code, bank, timing, usable, onChange: broadcast });
     games.set(code, game);
     return game;
   }
@@ -188,7 +199,8 @@ function createServer({ bank = loadQuestions(), timing } = {}) {
   }, 10 * 60 * 1000);
   cleanup.unref();
 
-  return { app, server, io, games };
+  const prefetchPortraits = () => portraits.prefetch([...personById.values()]);
+  return { app, server, io, games, prefetchPortraits };
 }
 
 if (require.main === module) {
@@ -197,10 +209,11 @@ if (require.main === module) {
   if (process.env.ROUNDS) timing.totalRounds = Number(process.env.ROUNDS);
   if (process.env.QUESTION_SECONDS) timing.questionMs = Number(process.env.QUESTION_SECONDS) * 1000;
   if (process.env.REVEAL_SECONDS) timing.revealMs = Number(process.env.REVEAL_SECONDS) * 1000;
-  const { server } = createServer({ timing });
+  const { server, prefetchPortraits } = createServer({ timing });
   const port = Number(process.env.PORT) || 3000;
   server.listen(port, () => {
     console.log(`Lungvikshjulet kör på http://localhost:${port}`);
+    prefetchPortraits().then(() => console.log('Porträttbilder hämtade'));
   });
 }
 

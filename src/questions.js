@@ -25,7 +25,9 @@ function validateQuestion(category, q) {
       errors.push(`${where}: spotifyId måste vara text`);
     }
   } else {
-    if (q.logo != null) {
+    if (q.person != null) {
+      if (typeof q.person !== 'string' || !q.person) errors.push(`${where}: person måste vara en Wikipedia-titel`);
+    } else if (q.logo != null) {
       if (!logoExists(q.logo)) errors.push(`${where}: logotypen "${q.logo}" finns inte`);
     } else if (typeof q.question !== 'string' || !q.question) {
       errors.push(`${where}: saknar question`);

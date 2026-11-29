@@ -152,7 +152,7 @@
     const ready = pickedCats.size >= 1 && pickedDiff;
     $('btn-vote').disabled = !ready || (state.me.vote && !voteDirty);
     $('btn-vote').textContent = state.me.vote ? 'Ändra min röst' : 'Skicka min röst';
-    $('vote-status').textContent = state.me.vote && !voteDirty ? '✅ Din röst är registrerad. Du kan ändra den tills omröstningen stängs.' : `${pickedCats.size} av 4 valda`;
+    $('vote-status').textContent = state.me.vote && !voteDirty ? '✅ Din röst är registrerad. Du kan ändra den tills omröstningen stängs.' : `${pickedCats.size} av 5 valda`;
   }
 
   $('vote-cats').addEventListener('click', (e) => {
@@ -160,7 +160,7 @@
     if (!b) return;
     const k = b.dataset.cat;
     if (pickedCats.has(k)) pickedCats.delete(k);
-    else if (pickedCats.size < 4) pickedCats.add(k);
+    else if (pickedCats.size < 5) pickedCats.add(k);
     voteDirty = true;
     renderVote(false);
   });
@@ -192,7 +192,7 @@
     }
     const c = catOf(q.category);
     $('a-cat').textContent = `${c.emoji} ${c.name} · omgång ${state.round} av ${state.totalRounds}`;
-    $('a-text').textContent = q.music ? `${q.text} 🎵` : q.logo ? `${q.text} 👀 Titta på tv:n!` : q.text;
+    $('a-text').textContent = q.music ? `${q.text} 🎵` : q.logo || q.portrait ? `${q.text} 👀 Titta på tv:n!` : q.text;
     const mine = state.me.answer;
     $('a-grid').classList.toggle('locked', mine != null);
     $('a-grid').innerHTML = q.options
