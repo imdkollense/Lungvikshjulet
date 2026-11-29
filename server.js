@@ -24,7 +24,12 @@ function createServer({ bank = loadQuestions(), timing } = {}) {
   app.get('/healthz', (req, res) => res.json({ ok: true, games: games.size }));
   app.get('/api/meta', (req, res) => {
     const counts = Object.fromEntries(Object.entries(bank).map(([k, list]) => [k, list.length]));
-    res.json({ categories: CATEGORIES, difficulties: DIFFICULTIES, questionCounts: counts });
+    res.json({
+      categories: CATEGORIES,
+      difficulties: DIFFICULTIES,
+      questionCounts: counts,
+      spotifyClientId: process.env.SPOTIFY_CLIENT_ID || null,
+    });
   });
   app.get('/qr/:code.svg', async (req, res) => {
     const code = String(req.params.code).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);

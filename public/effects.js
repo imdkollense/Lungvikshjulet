@@ -117,8 +117,17 @@
         c.fillStyle = '#fff';
         c.shadowColor = 'rgba(0,0,0,0.45)';
         c.shadowBlur = s * 0.01;
-        c.font = `900 ${Math.round(s * 0.045)}px Nunito, system-ui, sans-serif`;
-        c.fillText(`${segments[i].name} ${segments[i].emoji}`, r * 0.88, 0);
+        const label = `${segments[i].name} ${segments[i].emoji}`;
+        let fontPx = Math.round(s * 0.045);
+        c.font = `900 ${fontPx}px Nunito, system-ui, sans-serif`;
+        // Krymp långa namn så att de inte når in i navet.
+        const room = r * 0.7;
+        const width = c.measureText(label).width;
+        if (width > room) {
+          fontPx = Math.floor((fontPx * room) / width);
+          c.font = `900 ${fontPx}px Nunito, system-ui, sans-serif`;
+        }
+        c.fillText(label, r * 0.88, 0);
         c.restore();
       }
       // Ytterkant och nav

@@ -29,6 +29,17 @@ Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori:
 
 Servern kontrollerar alla frågor när den startar och vägrar starta om något är fel.
 
+## Musik via Spotify
+
+Musikfrågorna spelar låten på värdskärmen via Spotify. Det kräver ett **Spotify Premium**-konto och en egen Spotify-app:
+
+1. Skapa en app på [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard). Kryssa i **Web API** och **Web Playback SDK**.
+2. Lägg till Redirect URI: din adress följt av `/vard`, till exempel `https://lungvikshjulet.onrender.com/vard`. Spotify godtar bara `https`, eller `http://127.0.0.1:3000/vard` när du kör lokalt.
+3. Sätt miljövariabeln `SPOTIFY_CLIENT_ID` till appens Client ID. Ingen Client Secret behövs.
+4. Klicka **Logga in med Spotify** i lobbyn på värdskärmen.
+
+Låtarna söks fram automatiskt utifrån titel och artist. Vill du låsa en viss version, fyll i `spotifyId` i `questions/musik.json`. Låttiteln är dold tills rätt svar visas. Utan Spotify visas låten som text i stället.
+
 ## Köra lokalt
 
 ```bash
@@ -43,7 +54,7 @@ Mobilerna måste nå datorn, så använd datorns IP-adress (t.ex. `http://192.16
 
 ## Driftsättning på Render
 
-Repot har en `render.yaml`. I Render: **New → Blueprint**, välj repot, klart. Eller skapa en **Web Service** med byggkommando `npm ci` och startkommando `npm start`.
+Repot har en `render.yaml`. I Render: **New → Blueprint**, välj repot och fyll i `SPOTIFY_CLIENT_ID` när Render frågar. Eller skapa en **Web Service** med byggkommando `npm ci` och startkommando `npm start`.
 
 Bra att veta:
 - Spelen lever i serverns minne. Startas tjänsten om försvinner pågående spel.
@@ -52,6 +63,6 @@ Bra att veta:
 ## Status
 
 - [x] Grundspelet: lobby, omröstning, hjul, frågor, poäng, final
-- [ ] Musik via Spotify (värden loggar in med Spotify Premium)
+- [x] Musik via Spotify (värden loggar in med Spotify Premium)
 - [ ] Frågebank med cirka 500 frågor per kategori
 - [ ] Driftsättning på Render

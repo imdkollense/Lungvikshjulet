@@ -15,7 +15,10 @@
     <header>
       <div class="title">Lungviks<span>hjulet</span></div>
       <div id="round-badge" class="badge hidden"></div>
-      <div id="code-badge" class="badge hidden"></div>
+      <div style="display:flex;gap:0.6em;align-items:center">
+        <div id="spotify-badge" class="badge spotify-badge hidden"></div>
+        <div id="code-badge" class="badge hidden"></div>
+      </div>
     </header>
 
     <main>
@@ -35,6 +38,11 @@
             <h2>Väntar på spelare…</h2>
             <p class="muted">Skanna QR-koden med mobilkameran eller skriv in adressen.</p>
             <div class="player-chips" id="lobby-players"></div>
+            <div class="spotify-box hidden" id="spotify-box">
+              <div><b>🎵 Musikfrågor</b> <span class="muted" id="spotify-text"></span></div>
+              <button id="btn-spotify" class="secondary">Logga in med Spotify</button>
+              <button id="btn-spotify-out" class="secondary hidden">Logga ut</button>
+            </div>
           </div>
         </div>
         <div class="actions"><button id="btn-start-voting" disabled>Starta omröstningen</button></div>
@@ -110,6 +118,7 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/effects.js"></script>
+  <script src="/spotify.js"></script>
   <script src="/host.js"></script>
 </body>
 </html>

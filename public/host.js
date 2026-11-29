@@ -3,6 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const socket = io();
   const { sounds } = window.Effects;
+  const spotify = window.SpotifyHost;
   const wheel = window.Effects.createWheel($('wheel'));
   const fireworks = window.Effects.createFireworks($('fireworks'));
   const STORAGE_KEY = 'lungvikshjulet-host';
@@ -161,6 +162,7 @@
     $('wheel-sub').textContent = spinning ? 'Hjulet snurrar…' : 'Kategorier i spelet';
 
     if (spinning && phaseChanged) {
+      spotify.pause();
       $('wheel-result').textContent = '';
       const { category, msLeft, seed } = state.spin;
       const matches = wheelSegments.map((c, i) => (c.key === category ? i : -1)).filter((i) => i >= 0);
@@ -192,7 +194,12 @@
     $('q-diff').textContent = diffName(q.difficulty);
     $('q-text').textContent = q.text;
     $('q-music').classList.toggle('hidden', !q.music);
-    if (q.music) $('q-music').textContent = `🎵 ${q.music.song} – ${q.music.artist}`;
+    if (q.music) {
+      // Med Spotify hålls låttiteln hemlig tills facit visas.
+      const secret = spotify.isReady() && !revealed;
+      $('q-music').classList.toggle('listening', secret);
+      $('q-music').textContent = secret ? '🎵 Lyssna…' : `🎵 ${q.music.song} – ${q.music.artist}`;
+    }
 
     const counts = revealed ? state.reveal.counts : null;
     $('q-options').classList.toggle('revealed', revealed);
@@ -218,7 +225,10 @@
     if (revealed) renderStandings();
 
     if (phaseChanged) {
-      if (state.phase === 'question') setTimer(q.msLeft, q.questionMs);
+      if (state.phase === 'question') {
+        setTimer(q.msLeft, q.questionMs);
+        if (q.music) spotify.playSong(q.music);
+      }
       if (revealed) sounds.correct();
     }
   }
@@ -249,6 +259,7 @@
       .map((p, i) => (p ? `<div class="${cls[i]}">${p.rank}. ${esc(p.name)}<br><span class="muted">${p.score}</span></div>` : ''))
       .join('');
     if (phaseChanged) {
+      spotify.pause();
       sounds.fanfare();
       fireworks.start(18000);
     }
@@ -284,10 +295,26 @@
     }
   });
 
+  // ---------- Spotify ----------
+  spotify.onStatus((st) => {
+    const configured = st.state !== 'unavailable';
+    $('spotify-box').classList.toggle('hidden', !configured);
+    $('spotify-badge').classList.toggle('hidden', !configured);
+    $('spotify-badge').className = `badge spotify-badge ${st.state} ${configured ? '' : 'hidden'}`;
+    $('spotify-badge').textContent = st.state === 'ready' ? `🎵 ${st.text}` : '🎵 Ingen Spotify';
+    $('spotify-text').textContent = st.state === 'ready' ? `${st.text}. Låtarna spelas här.` : `${st.text}. Utan Spotify visas låten som text.`;
+    const loggedIn = ['ready', 'connecting'].includes(st.state);
+    $('btn-spotify').classList.toggle('hidden', loggedIn);
+    $('btn-spotify-out').classList.toggle('hidden', !loggedIn);
+  });
+  $('btn-spotify').onclick = () => spotify.login();
+  $('btn-spotify-out').onclick = () => spotify.logout();
+
   fetch('/api/meta')
     .then((r) => r.json())
     .then((m) => {
       meta = m;
+      spotify.init(m.spotifyClientId);
       if (state) render();
     });
 })();
