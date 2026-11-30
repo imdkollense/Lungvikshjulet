@@ -54,8 +54,13 @@
         showJoin(token ? '' : res && res.error);
         return;
       }
-      joined = true;
       save({ code: res.code, token: res.token, name: res.name });
+      // Låtlinjen har en egen mobilsida. Sparad token gör att man kommer in direkt där.
+      if (res.game === 'latlinje') {
+        location.replace('/latlinjen/spela');
+        return;
+      }
+      joined = true;
       if (params.has('kod')) history.replaceState(null, '', '/spela');
     });
   }

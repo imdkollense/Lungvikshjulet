@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12082b">
+  <title>Låtlinjen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/latlinjen.css">
+</head>
+<body>
+  <div class="play ll-play">
+    <header>
+      <div class="name" id="me-name">Låtlinjen</div>
+      <div class="badge hidden" id="me-tokens"></div>
+    </header>
+
+    <main>
+      <p id="connecting" class="muted" style="text-align:center">Ansluter…</p>
+
+      <!-- Väntar (lobby, andras tur, final) -->
+      <section id="s-wait" class="hidden">
+        <div class="center ll-wait-top">
+          <div class="huge" id="wait-emoji">⏳</div>
+          <div class="big" id="wait-title"></div>
+          <div class="muted" id="wait-text"></div>
+        </div>
+        <div id="wait-extra"></div>
+      </section>
+
+      <!-- Min tur: placera låten -->
+      <section id="s-place" class="hidden">
+        <div class="big">Din tur! 🎵</div>
+        <div class="muted">Lyssna på låten och tryck där den passar i din tidslinje. Äldst överst.</div>
+        <div class="ll-vline" id="place-line"></div>
+        <div class="ll-guess-box">
+          <div class="muted">Vet du låten? Båda rätt ger en polett 🪙</div>
+          <input id="g-artist" placeholder="Artist (valfritt)" maxlength="60" autocomplete="off" autocapitalize="words">
+          <input id="g-song" placeholder="Låttitel (valfritt)" maxlength="60" autocomplete="off">
+        </div>
+        <button id="btn-place" disabled>Lås min placering</button>
+        <div class="ll-row-buttons">
+          <button id="btn-skip" class="secondary">Byt låt (1 🪙)</button>
+          <button id="btn-buy" class="secondary">Köp kort (3 🪙)</button>
+        </div>
+        <div class="error" id="place-error"></div>
+      </section>
+
+      <!-- Utmana -->
+      <section id="s-challenge" class="hidden">
+        <div class="mini-timer"><div id="c-timer"></div></div>
+        <div class="big" id="c-title"></div>
+        <div class="muted" id="c-text"></div>
+        <div class="ll-vline" id="c-line"></div>
+        <button id="btn-challenge" disabled>Utmana här (1 🪙)</button>
+        <button id="btn-pass" class="secondary">Passa</button>
+        <div class="error" id="c-error"></div>
+      </section>
+
+      <!-- Facit -->
+      <section id="s-result" class="hidden">
+        <div class="result" id="r-box">
+          <div class="huge" id="r-emoji"></div>
+          <div class="big" id="r-title"></div>
+          <div id="r-text"></div>
+        </div>
+        <div id="r-card"></div>
+        <div class="muted" id="r-next" style="text-align:center"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/latlinjen-common.js"></script>
+  <script src="/latlinjen-spela.js"></script>
+</body>
+</html>

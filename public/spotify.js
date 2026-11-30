@@ -3,6 +3,8 @@
 (function () {
   const TOKEN_KEY = 'lungvikshjulet-spotify-token';
   const VERIFIER_KEY = 'lungvikshjulet-spotify-verifier';
+  // Spotify skickar alltid tillbaka till /vard. Andra sidor (t.ex. Låtlinjen) sparar var de ska tillbaka.
+  const RETURN_KEY = 'lungvikshjulet-spotify-return';
   const SCOPES = 'streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
   const START_AT_MS = 30000; // hoppa förbi introt
 
@@ -46,6 +48,7 @@
     if (!clientId) return;
     const verifier = randomString(64);
     store(VERIFIER_KEY, verifier);
+    store(RETURN_KEY, location.pathname === '/vard' ? null : location.pathname);
     const params = new URLSearchParams({
       client_id: clientId,
       response_type: 'code',
@@ -89,12 +92,21 @@
     if (!params.has('code') && !params.has('error')) return;
     history.replaceState(null, '', '/vard');
     if (params.has('error')) {
+      const back = read(RETURN_KEY);
+      store(RETURN_KEY, null);
+      if (typeof back === 'string' && back.startsWith('/') && !back.startsWith('//') && back !== '/vard') location.replace(back);
       setStatus('error', 'Spotify-inloggningen avbröts');
       return;
     }
     const verifier = read(VERIFIER_KEY);
     store(VERIFIER_KEY, null);
     await tokenRequest({ grant_type: 'authorization_code', code: params.get('code'), redirect_uri: redirectUri(), code_verifier: verifier });
+    const back = read(RETURN_KEY);
+    store(RETURN_KEY, null);
+    if (typeof back === 'string' && back.startsWith('/') && !back.startsWith('//') && back !== '/vard') {
+      location.replace(back);
+      throw new Error('Går tillbaka');
+    }
   }
 
   async function accessToken() {
@@ -183,7 +195,7 @@
     return result;
   }
 
-  async function playSong(music) {
+  async function playSong(music, { fromStart = false } = {}) {
     if (!music || status.state !== 'ready' || !deviceId) return false;
     try {
       const track = await findTrack(music);
@@ -191,7 +203,7 @@
         console.warn('Hittade inte låten på Spotify:', music);
         return false;
       }
-      const position = track.durationMs && track.durationMs < START_AT_MS * 2 ? 0 : START_AT_MS;
+      const position = fromStart || (track.durationMs && track.durationMs < START_AT_MS * 2) ? 0 : START_AT_MS;
       await api(`/me/player/play?device_id=${deviceId}`, { method: 'PUT', body: JSON.stringify({ uris: [track.uri], position_ms: position }) });
       return true;
     } catch (e) {
