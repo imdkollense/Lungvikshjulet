@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Låtlinjen – värdskärm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/latlinjen.css">
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <div class="host ll-host">
+    <header>
+      <div class="title">Låt<span>linjen</span> <span class="mode-name">· först till <b id="target-badge">10</b> kort</span></div>
+      <div style="display:flex;gap:0.6em;align-items:center">
+        <div id="spotify-badge" class="badge spotify-badge hidden"></div>
+        <div id="code-badge" class="badge hidden"></div>
+      </div>
+    </header>
+
+    <main>
+      <p id="connecting" class="muted" style="text-align:center">Ansluter…</p>
+
+      <!-- Lobby -->
+      <section id="s-lobby" class="hidden">
+        <div class="lobby-grid">
+          <div class="join-card">
+            <img id="qr" alt="QR-kod för att gå med">
+            <div>Gå in på</div>
+            <div class="url" id="join-url"></div>
+            <div>och ange koden</div>
+            <div class="code" id="join-code"></div>
+          </div>
+          <div class="ll-lobby-side">
+            <h2>Väntar på spelare…</h2>
+            <div class="player-chips" id="lobby-players"></div>
+            <div class="ll-settings">
+              <div class="ll-setting-label">Låtar i leken <span class="muted" id="deck-count"></span></div>
+              <div class="ll-toggles" id="sources"></div>
+              <div class="ll-setting-label">Kort för att vinna</div>
+              <div class="ll-toggles" id="targets"></div>
+            </div>
+            <div class="spotify-box hidden" id="spotify-box">
+              <div><b>🎵 Spotify</b> <span class="muted" id="spotify-text"></span></div>
+              <button id="btn-spotify" class="secondary">Logga in med Spotify</button>
+              <button id="btn-spotify-out" class="secondary hidden">Logga ut</button>
+            </div>
+            <details class="ll-rules">
+              <summary>Så spelar man</summary>
+              <ol>
+                <li>Alla får ett startkort med en låt och dess årtal, och <b id="r-start">2</b> poletter.</li>
+                <li>På din tur spelas en okänd låt. Lägg den på rätt plats i din tidslinje på mobilen, före, mellan eller efter dina kort.</li>
+                <li>Skriv gärna artist och låttitel. Har du båda rätt får du en polett.</li>
+                <li>De andra kan utmana för en polett genom att välja en annan plats i din tidslinje. Har du fel och utmanaren rätt, tar utmanaren kortet.</li>
+                <li>Rätt placering: kortet stannar i din tidslinje. Fel: kortet slängs.</li>
+                <li>Poletter: 1 för att byta låt, <b id="r-buy">3</b> för att köpa ett kort som läggs in automatiskt. Max <b id="r-max">5</b>.</li>
+                <li>Först till <b id="r-target">10</b> kort vinner!</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+        <div class="actions"><button id="btn-start" disabled>Starta spelet</button></div>
+      </section>
+
+      <!-- Spelbordet -->
+      <section id="s-game" class="hidden">
+        <div class="ll-turn-head">
+          <div>
+            <div class="ll-turn-name" id="turn-name"></div>
+            <div class="ll-status" id="turn-status"></div>
+          </div>
+          <div class="ll-now" id="now-playing">
+            <div class="ll-eq"><i></i><i></i><i></i><i></i><i></i></div>
+            <div>
+              <div class="ll-now-title" id="now-title">Lyssna…</div>
+              <div class="muted" id="now-sub"></div>
+            </div>
+          </div>
+        </div>
+        <div class="timer hidden" id="challenge-timer-wrap"><div id="challenge-timer"></div></div>
+        <div class="ll-board" id="board"></div>
+        <div class="ll-banner hidden" id="banner"></div>
+        <div class="actions ll-host-actions">
+          <button id="btn-replay" class="secondary">🔁 Spela låten igen</button>
+          <button id="btn-new-song" class="secondary">🎲 Byt låt</button>
+          <button id="btn-approve" class="secondary hidden">👍 Godkänn gissningen</button>
+          <button id="btn-skip-turn" class="secondary">⏭️ Hoppa över</button>
+          <button id="btn-next" class="hidden">Nästa spelare</button>
+        </div>
+        <div class="ll-others" id="others"></div>
+      </section>
+
+      <!-- Final -->
+      <section id="s-final" class="hidden">
+        <div class="final">
+          <div class="winner-label">Och vinnaren är…</div>
+          <div class="winner-name" id="winner-name"></div>
+          <div class="winner-score" id="winner-score"></div>
+          <div class="ll-final-lines" id="final-lines"></div>
+          <div class="actions">
+            <button id="btn-again">Spela igen</button>
+            <button id="btn-new" class="secondary">Nytt spel med ny kod</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="hint" id="hint">Tryck mellanslag för att gå vidare.</p>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/effects.js"></script>
+  <script src="/spotify.js"></script>
+  <script src="/latlinjen-common.js"></script>
+  <script src="/latlinjen.js"></script>
+</body>
+</html>

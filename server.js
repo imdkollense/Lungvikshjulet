@@ -7,12 +7,13 @@ const { loadQuestions } = require('./src/questions');
 const { logoSvg } = require('./src/logos');
 const { createPortraits } = require('./src/portraits');
 const { Game } = require('./src/game');
+const { TimelineGame } = require('./src/timeline');
 const { CATEGORIES, DIFFICULTIES, MODES, ALL_CATEGORIES } = require('./src/categories');
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O som lätt förväxlas
 const GAME_MAX_IDLE_MS = 4 * 60 * 60 * 1000;
 
-function createServer({ bank = loadQuestions(), timing, portraits = createPortraits({ log: console.warn }) } = {}) {
+function createServer({ bank = loadQuestions(), timing, timelineTiming, portraits = createPortraits({ log: console.warn }) } = {}) {
   const personById = new Map();
   for (const list of Object.values(bank)) for (const q of list) if (q.person) personById.set(q.id, q.person);
   const usable = (q) => !q.person || portraits.usable(q.person);
@@ -26,6 +27,8 @@ function createServer({ bank = loadQuestions(), timing, portraits = createPortra
   app.use(express.static(publicDir, { extensions: ['html'] }));
   app.get('/vard', (req, res) => res.sendFile(path.join(publicDir, 'host.html')));
   app.get('/spela', (req, res) => res.sendFile(path.join(publicDir, 'play.html')));
+  app.get('/latlinjen', (req, res) => res.sendFile(path.join(publicDir, 'latlinjen.html')));
+  app.get('/latlinjen/spela', (req, res) => res.sendFile(path.join(publicDir, 'latlinjen-spela.html')));
   app.get('/logo/:slug.svg', (req, res) => {
     const svg = logoSvg(req.params.slug);
     if (!svg) return res.status(404).end();
@@ -72,9 +75,12 @@ function createServer({ bank = loadQuestions(), timing, portraits = createPortra
     }
   }
 
-  function createGame() {
+  function createGame(mode) {
     const code = newCode();
-    const game = new Game({ code, bank, timing, usable, onChange: broadcast });
+    const game =
+      mode === 'latlinje'
+        ? new TimelineGame({ code, bank, timing: timelineTiming, onChange: broadcast })
+        : new Game({ code, bank, timing, usable, onChange: broadcast });
     games.set(code, game);
     return game;
   }
@@ -96,8 +102,9 @@ function createServer({ bank = loadQuestions(), timing, portraits = createPortra
     socket.on('host:create', (opts, ack) => {
       if (typeof opts === 'function') [opts, ack] = [undefined, opts];
       leaveHostRooms();
-      const game = createGame();
-      if (opts && opts.mode) game.setMode(opts.mode);
+      const mode = opts && opts.mode;
+      const game = createGame(mode);
+      if (mode && mode !== 'latlinje') game.setMode(mode);
       socket.data = { role: 'host', code: game.code };
       socket.join(`host:${game.code}`);
       reply(ack, { ok: true, code: game.code, hostToken: game.hostToken });
@@ -114,13 +121,21 @@ function createServer({ bank = loadQuestions(), timing, portraits = createPortra
       socket.emit('state', game.hostView());
     });
 
+    // Anropar bara metoder som spelet har, så att frågesporten och Låtlinjen kan dela händelser.
+    const call = (g, method, ...args) => (typeof g[method] === 'function' ? g[method](...args) : { error: 'Fungerar inte i det här spelläget.' });
     const hostActions = {
-      'host:startVoting': (g) => g.startVoting(),
-      'host:endVoting': (g) => g.endVoting(),
-      'host:spin': (g) => g.spinWheel(),
-      'host:next': (g) => g.next(),
-      'host:playAgain': (g) => g.playAgain(),
-      'host:setMode': (g, { mode } = {}) => g.setMode(mode),
+      'host:startVoting': (g) => call(g, 'startVoting'),
+      'host:endVoting': (g) => call(g, 'endVoting'),
+      'host:spin': (g) => call(g, 'spinWheel'),
+      'host:next': (g) => call(g, 'next'),
+      'host:playAgain': (g) => call(g, 'playAgain'),
+      'host:setMode': (g, { mode } = {}) => call(g, 'setMode', mode),
+      // Låtlinjen
+      'host:start': (g) => call(g, 'start'),
+      'host:settings': (g, payload) => call(g, 'setSettings', payload || {}),
+      'host:newSong': (g) => call(g, 'newSong'),
+      'host:skipTurn': (g) => call(g, 'skipTurn'),
+      'host:approveGuess': (g) => call(g, 'approveGuess'),
       'host:kick': (g, { playerId } = {}) => {
         const p = g.players.get(playerId);
         if (p) io.to(`player:${p.id}`).emit('kicked');
@@ -147,7 +162,7 @@ function createServer({ bank = loadQuestions(), timing, portraits = createPortra
       for (const room of socket.rooms) if (room.startsWith('player:')) socket.leave(room);
       socket.data = { role: 'player', code: game.code, playerId: player.id };
       socket.join(`player:${player.id}`);
-      reply(ack, { ok: true, code: game.code, token: player.token, playerId: player.id, name: player.name });
+      reply(ack, { ok: true, code: game.code, token: player.token, playerId: player.id, name: player.name, game: game.kind || 'fragesport' });
       socket.emit('state', game.playerView(player.id));
     });
 
@@ -158,17 +173,24 @@ function createServer({ bank = loadQuestions(), timing, portraits = createPortra
       return game && game.players.has(d.playerId) ? game : null;
     };
 
-    socket.on('player:vote', (payload, ack) => {
-      const game = playerGame();
-      if (!game) return reply(ack, { error: 'Du är inte med i något spel.' });
-      reply(ack, game.vote(socket.data.playerId, payload));
-    });
-
-    socket.on('player:answer', ({ index } = {}, ack) => {
-      const game = playerGame();
-      if (!game) return reply(ack, { error: 'Du är inte med i något spel.' });
-      reply(ack, game.answer(socket.data.playerId, index));
-    });
+    const playerActions = {
+      'player:vote': (g, id, payload) => call(g, 'vote', id, payload),
+      'player:answer': (g, id, { index } = {}) => call(g, 'answer', id, index),
+      // Låtlinjen
+      'player:place': (g, id, payload) => call(g, 'place', id, payload || {}),
+      'player:challenge': (g, id, { gap } = {}) => call(g, 'challenge', id, gap),
+      'player:pass': (g, id) => call(g, 'pass', id),
+      'player:skipSong': (g, id) => call(g, 'skipSong', id),
+      'player:buy': (g, id) => call(g, 'buy', id),
+    };
+    for (const [event, action] of Object.entries(playerActions)) {
+      socket.on(event, (payload, ack) => {
+        if (typeof payload === 'function') [payload, ack] = [undefined, payload];
+        const game = playerGame();
+        if (!game) return reply(ack, { error: 'Du är inte med i något spel.' });
+        reply(ack, action(game, socket.data.playerId, payload || undefined));
+      });
+    }
 
     socket.on('player:leave', (_, ack) => {
       const game = playerGame();
