@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12082b">
+  <title>Röda tråden</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/rodatraden.css">
+</head>
+<body class="rt">
+  <div class="play rt-play">
+    <header>
+      <div class="name" id="me-name">Röda tråden</div>
+      <div class="badge hidden" id="me-score"></div>
+    </header>
+
+    <main>
+      <p id="connecting" class="muted" style="text-align:center">Ansluter…</p>
+
+      <!-- Väntar -->
+      <section id="s-wait" class="hidden">
+        <div class="center">
+          <div class="huge" id="wait-emoji">⏳</div>
+          <div class="big" id="wait-title"></div>
+          <div class="muted" id="wait-text"></div>
+          <div id="wait-extra"></div>
+        </div>
+      </section>
+
+      <!-- Svara -->
+      <section id="s-answer" class="hidden">
+        <div class="mini-timer"><div id="a-timer"></div></div>
+        <div class="rt-m-theme" id="a-theme"></div>
+        <div class="muted" id="a-songno"></div>
+        <form id="a-form" autocomplete="off">
+          <label for="a-text">Kopplingen till temat</label>
+          <input id="a-text" maxlength="40" placeholder="t.ex. tiger" autocapitalize="none" enterkeyhint="send">
+          <div id="a-hard" class="rt-m-hard hidden">
+            <div class="muted">🔥 Svår regel: 1 poäng var för titel och artist</div>
+            <input id="a-song" maxlength="40" placeholder="Låttitel">
+            <input id="a-artist" maxlength="40" placeholder="Artist" autocapitalize="words">
+          </div>
+          <button type="submit" id="btn-send">Skicka svar</button>
+        </form>
+        <div class="error" id="a-error"></div>
+      </section>
+
+      <!-- Facit -->
+      <section id="s-result" class="hidden">
+        <div class="result" id="r-box">
+          <div class="huge" id="r-emoji"></div>
+          <div class="big" id="r-title"></div>
+          <div id="r-text"></div>
+        </div>
+        <div class="rt-m-facit" id="r-facit"></div>
+        <div class="muted" id="r-next" style="text-align:center"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/rodatraden-spela.js"></script>
+</body>
+</html>

@@ -1,0 +1,5101 @@
+[
+ {
+  "id": "djur",
+  "name": "Djur",
+  "emoji": "🐾",
+  "songs": [
+   {
+    "song": "Eye of the Tiger",
+    "artist": "Survivor",
+    "answer": "tiger",
+    "accept": [
+     "tigrar",
+     "tigers"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Hound Dog",
+    "artist": "Elvis Presley",
+    "answer": "hund",
+    "accept": [
+     "hound",
+     "dog",
+     "hundar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Black Horse and the Cherry Tree",
+    "artist": "KT Tunstall",
+    "answer": "häst",
+    "accept": [
+     "horse"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Crocodile Rock",
+    "artist": "Elton John",
+    "answer": "krokodil",
+    "accept": [
+     "crocodile"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Karma Chameleon",
+    "artist": "Culture Club",
+    "answer": "kameleont",
+    "accept": [
+     "chameleon",
+     "kameleonter"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Feel Good Inc.",
+    "artist": "Gorillaz",
+    "answer": "gorilla",
+    "accept": [
+     "gorillor"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Hungry Like the Wolf",
+    "artist": "Duran Duran",
+    "answer": "varg",
+    "accept": [
+     "wolf",
+     "vargar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Hotel California",
+    "artist": "Eagles",
+    "answer": "örn",
+    "accept": [
+     "eagle",
+     "eagles",
+     "örnar"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Do I Wanna Know?",
+    "artist": "Arctic Monkeys",
+    "answer": "apa",
+    "accept": [
+     "monkey",
+     "monkeys",
+     "apor"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Anaconda",
+    "artist": "Nicki Minaj",
+    "answer": "anakonda",
+    "accept": [
+     "anaconda",
+     "orm",
+     "snake"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "farger",
+  "name": "Färger",
+  "emoji": "🎨",
+  "songs": [
+   {
+    "song": "Purple Rain",
+    "artist": "Prince",
+    "answer": "lila",
+    "accept": [
+     "purple"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Yellow",
+    "artist": "Coldplay",
+    "answer": "gul",
+    "accept": [
+     "yellow"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Back to Black",
+    "artist": "Amy Winehouse",
+    "answer": "svart",
+    "accept": [
+     "black"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Lady in Red",
+    "artist": "Chris de Burgh",
+    "answer": "röd",
+    "accept": [
+     "red"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Blue (Da Ba Dee)",
+    "artist": "Eiffel 65",
+    "answer": "blå",
+    "accept": [
+     "blue"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Pink",
+    "artist": "Aerosmith",
+    "answer": "rosa",
+    "accept": [
+     "pink"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "White Christmas",
+    "artist": "Bing Crosby",
+    "answer": "vit",
+    "accept": [
+     "white"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Green Onions",
+    "artist": "Booker T. & the M.G.'s",
+    "answer": "grön",
+    "accept": [
+     "green"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Golden Brown",
+    "artist": "The Stranglers",
+    "answer": "brun",
+    "accept": [
+     "brown",
+     "guld",
+     "golden",
+     "gyllene"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Orange Crush",
+    "artist": "R.E.M.",
+    "answer": "orange",
+    "accept": [
+     "apelsin"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "stader",
+  "name": "Städer",
+  "emoji": "🏙️",
+  "songs": [
+   {
+    "song": "New York, New York",
+    "artist": "Frank Sinatra",
+    "answer": "New York",
+    "accept": [
+     "nyc",
+     "ny"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Viva Las Vegas",
+    "artist": "Elvis Presley",
+    "answer": "Las Vegas",
+    "accept": [
+     "vegas"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rio",
+    "artist": "Duran Duran",
+    "answer": "Rio de Janeiro",
+    "accept": [
+     "rio"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "London Calling",
+    "artist": "The Clash",
+    "answer": "London",
+    "clue": "titel"
+   },
+   {
+    "song": "Stockholm i mitt hjärta",
+    "artist": "Lasse Berghagen",
+    "answer": "Stockholm",
+    "accept": [
+     "sthlm"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Budapest",
+    "artist": "George Ezra",
+    "answer": "Budapest",
+    "clue": "titel"
+   },
+   {
+    "song": "Waterloo",
+    "artist": "ABBA",
+    "answer": "Waterloo",
+    "clue": "titel"
+   },
+   {
+    "song": "Moskau",
+    "artist": "Dschinghis Khan",
+    "answer": "Moskva",
+    "accept": [
+     "moskau",
+     "moscow"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Istanbul (Not Constantinople)",
+    "artist": "They Might Be Giants",
+    "answer": "Istanbul",
+    "accept": [
+     "konstantinopel",
+     "constantinople"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Barcelona",
+    "artist": "Freddie Mercury",
+    "answer": "Barcelona",
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "vader",
+  "name": "Väder och vind",
+  "emoji": "⛅",
+  "songs": [
+   {
+    "song": "Here Comes the Sun",
+    "artist": "The Beatles",
+    "answer": "sol",
+    "accept": [
+     "sun",
+     "solen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "November Rain",
+    "artist": "Guns N' Roses",
+    "answer": "regn",
+    "accept": [
+     "rain",
+     "regnet"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Snow (Hey Oh)",
+    "artist": "Red Hot Chili Peppers",
+    "answer": "snö",
+    "accept": [
+     "snow"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Wind of Change",
+    "artist": "Scorpions",
+    "answer": "vind",
+    "accept": [
+     "wind",
+     "vinden"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Thunderstruck",
+    "artist": "AC/DC",
+    "answer": "åska",
+    "accept": [
+     "thunder",
+     "åskan",
+     "blixt"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Riders on the Storm",
+    "artist": "The Doors",
+    "answer": "storm",
+    "accept": [
+     "stormen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Cloudbusting",
+    "artist": "Kate Bush",
+    "answer": "moln",
+    "accept": [
+     "cloud",
+     "clouds"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Somewhere Over the Rainbow",
+    "artist": "Israel Kamakawiwo'ole",
+    "answer": "regnbåge",
+    "accept": [
+     "rainbow",
+     "regnbågen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Heat Wave",
+    "artist": "Martha and the Vandellas",
+    "answer": "värmebölja",
+    "accept": [
+     "heatwave",
+     "heat",
+     "värme"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Ice Ice Baby",
+    "artist": "Vanilla Ice",
+    "answer": "is",
+    "accept": [
+     "ice"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "siffror",
+  "name": "Siffror",
+  "emoji": "🔢",
+  "songs": [
+   {
+    "song": "9 to 5",
+    "artist": "Dolly Parton",
+    "answer": "nio",
+    "accept": [
+     "9",
+     "nine",
+     "fem",
+     "5",
+     "five"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "99 Luftballons",
+    "artist": "Nena",
+    "answer": "99",
+    "accept": [
+     "nittionio",
+     "neunundneunzig",
+     "ninetynine"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Seven Nation Army",
+    "artist": "The White Stripes",
+    "answer": "sju",
+    "accept": [
+     "7",
+     "seven"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "One",
+    "artist": "U2",
+    "answer": "ett",
+    "accept": [
+     "1",
+     "one",
+     "en"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Two Princes",
+    "artist": "Spin Doctors",
+    "answer": "två",
+    "accept": [
+     "2",
+     "two"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Three Little Birds",
+    "artist": "Bob Marley & The Wailers",
+    "answer": "tre",
+    "accept": [
+     "3",
+     "three"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Mambo No. 5",
+    "artist": "Lou Bega",
+    "answer": "fem",
+    "accept": [
+     "5",
+     "five"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Summer of '69",
+    "artist": "Bryan Adams",
+    "answer": "69",
+    "accept": [
+     "sextionio",
+     "sixtynine"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Tusen bitar",
+    "artist": "Björn Afzelius",
+    "answer": "tusen",
+    "accept": [
+     "1000",
+     "thousand"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Fyra Bugg & en Coca Cola",
+    "artist": "Lotta Engberg",
+    "answer": "fyra",
+    "accept": [
+     "4",
+     "four"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "kvinnonamn",
+  "name": "Kvinnonamn",
+  "emoji": "👩",
+  "songs": [
+   {
+    "song": "Roxanne",
+    "artist": "The Police",
+    "answer": "Roxanne",
+    "clue": "titel"
+   },
+   {
+    "song": "Jolene",
+    "artist": "Dolly Parton",
+    "answer": "Jolene",
+    "clue": "titel"
+   },
+   {
+    "song": "Layla",
+    "artist": "Derek & The Dominos",
+    "answer": "Layla",
+    "clue": "titel"
+   },
+   {
+    "song": "Billie Jean",
+    "artist": "Michael Jackson",
+    "answer": "Billie Jean",
+    "accept": [
+     "billie"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Kom igen Lena!",
+    "artist": "Håkan Hellström",
+    "answer": "Lena",
+    "clue": "titel"
+   },
+   {
+    "song": "Sweet Caroline",
+    "artist": "Neil Diamond",
+    "answer": "Caroline",
+    "clue": "titel"
+   },
+   {
+    "song": "Rosanna",
+    "artist": "Toto",
+    "answer": "Rosanna",
+    "clue": "titel"
+   },
+   {
+    "song": "Valerie",
+    "artist": "Mark Ronson feat. Amy Winehouse",
+    "answer": "Valerie",
+    "clue": "titel"
+   },
+   {
+    "song": "Annie's Song",
+    "artist": "John Denver",
+    "answer": "Annie",
+    "clue": "titel"
+   },
+   {
+    "song": "Michelle",
+    "artist": "The Beatles",
+    "answer": "Michelle",
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "mansnamn",
+  "name": "Mansnamn",
+  "emoji": "👨",
+  "songs": [
+   {
+    "song": "Fernando",
+    "artist": "ABBA",
+    "answer": "Fernando",
+    "clue": "titel"
+   },
+   {
+    "song": "Johnny B. Goode",
+    "artist": "Chuck Berry",
+    "answer": "Johnny",
+    "clue": "titel"
+   },
+   {
+    "song": "Daniel",
+    "artist": "Elton John",
+    "answer": "Daniel",
+    "clue": "titel"
+   },
+   {
+    "song": "Ben",
+    "artist": "Michael Jackson",
+    "answer": "Ben",
+    "clue": "titel"
+   },
+   {
+    "song": "Hey Jude",
+    "artist": "The Beatles",
+    "answer": "Jude",
+    "clue": "titel"
+   },
+   {
+    "song": "Calle Schewens vals",
+    "artist": "Evert Taube",
+    "answer": "Calle",
+    "accept": [
+     "kalle",
+     "carl"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Stan",
+    "artist": "Eminem",
+    "answer": "Stan",
+    "clue": "titel"
+   },
+   {
+    "song": "Vincent",
+    "artist": "Don McLean",
+    "answer": "Vincent",
+    "clue": "titel"
+   },
+   {
+    "song": "Jeremy",
+    "artist": "Pearl Jam",
+    "answer": "Jeremy",
+    "clue": "titel"
+   },
+   {
+    "song": "Hit the Road Jack",
+    "artist": "Ray Charles",
+    "answer": "Jack",
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "mat",
+  "name": "Mat och dryck",
+  "emoji": "🍔",
+  "songs": [
+   {
+    "song": "Watermelon Sugar",
+    "artist": "Harry Styles",
+    "answer": "vattenmelon",
+    "accept": [
+     "watermelon",
+     "melon"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Strawberry Fields Forever",
+    "artist": "The Beatles",
+    "answer": "jordgubbe",
+    "accept": [
+     "strawberry",
+     "strawberries",
+     "jordgubbar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Banana Pancakes",
+    "artist": "Jack Johnson",
+    "answer": "banan",
+    "accept": [
+     "banana",
+     "pannkaka",
+     "pannkakor",
+     "pancakes"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Peaches",
+    "artist": "Justin Bieber",
+    "answer": "persika",
+    "accept": [
+     "peach",
+     "peaches",
+     "persikor"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "American Pie",
+    "artist": "Don McLean",
+    "answer": "paj",
+    "accept": [
+     "pie"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Milkshake",
+    "artist": "Kelis",
+    "answer": "milkshake",
+    "accept": [
+     "shake",
+     "mjölk",
+     "milk"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Red Red Wine",
+    "artist": "UB40",
+    "answer": "vin",
+    "accept": [
+     "wine",
+     "rödvin"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Champagne Supernova",
+    "artist": "Oasis",
+    "answer": "champagne",
+    "accept": [
+     "champis",
+     "skumpa"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Blueberry Hill",
+    "artist": "Fats Domino",
+    "answer": "blåbär",
+    "accept": [
+     "blueberry",
+     "blueberries"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Brown Sugar",
+    "artist": "The Rolling Stones",
+    "answer": "socker",
+    "accept": [
+     "sugar"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "kroppen",
+  "name": "Kroppen",
+  "emoji": "💪",
+  "songs": [
+   {
+    "song": "Hips Don't Lie",
+    "artist": "Shakira",
+    "answer": "höfter",
+    "accept": [
+     "höft",
+     "hips",
+     "hip"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Heart of Glass",
+    "artist": "Blondie",
+    "answer": "hjärta",
+    "accept": [
+     "heart",
+     "hjärtat"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Head over Heels",
+    "artist": "Tears for Fears",
+    "answer": "huvud",
+    "accept": [
+     "head",
+     "häl",
+     "hälar",
+     "heels"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Lips Are Movin",
+    "artist": "Meghan Trainor",
+    "answer": "läppar",
+    "accept": [
+     "lips",
+     "läpp",
+     "mun"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "I Want to Hold Your Hand",
+    "artist": "The Beatles",
+    "answer": "hand",
+    "accept": [
+     "händer",
+     "hands"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Eyes Without a Face",
+    "artist": "Billy Idol",
+    "answer": "ögon",
+    "accept": [
+     "eyes",
+     "öga",
+     "ansikte",
+     "face"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Legs",
+    "artist": "ZZ Top",
+    "answer": "ben",
+    "accept": [
+     "legs",
+     "leg"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "I've Got You Under My Skin",
+    "artist": "Frank Sinatra",
+    "answer": "hud",
+    "accept": [
+     "skin"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Brain Damage",
+    "artist": "Pink Floyd",
+    "answer": "hjärna",
+    "accept": [
+     "brain",
+     "hjärnan"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Teeth",
+    "artist": "5 Seconds of Summer",
+    "answer": "tänder",
+    "accept": [
+     "teeth",
+     "tand",
+     "tooth"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "klader",
+  "name": "Kläder",
+  "emoji": "👗",
+  "songs": [
+   {
+    "song": "Blue Suede Shoes",
+    "artist": "Elvis Presley",
+    "answer": "skor",
+    "accept": [
+     "shoes",
+     "sko"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Raspberry Beret",
+    "artist": "Prince",
+    "answer": "basker",
+    "accept": [
+     "beret",
+     "mössa",
+     "hatt"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Itsy Bitsy Teenie Weenie Yellow Polkadot Bikini",
+    "artist": "Brian Hyland",
+    "answer": "bikini",
+    "clue": "titel"
+   },
+   {
+    "song": "These Boots Are Made for Walkin'",
+    "artist": "Nancy Sinatra",
+    "answer": "stövlar",
+    "accept": [
+     "boots",
+     "stövel",
+     "kängor"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Blue Jeans",
+    "artist": "Lana Del Rey",
+    "answer": "jeans",
+    "clue": "titel"
+   },
+   {
+    "song": "Suit & Tie",
+    "artist": "Justin Timberlake",
+    "answer": "kostym",
+    "accept": [
+     "suit",
+     "slips",
+     "tie"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sunglasses at Night",
+    "artist": "Corey Hart",
+    "answer": "solglasögon",
+    "accept": [
+     "sunglasses",
+     "glasögon"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sweater Weather",
+    "artist": "The Neighbourhood",
+    "answer": "tröja",
+    "accept": [
+     "sweater"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Dress",
+    "artist": "Taylor Swift",
+    "answer": "klänning",
+    "accept": [
+     "dress"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sharp Dressed Man",
+    "artist": "ZZ Top",
+    "answer": "kläder",
+    "accept": [
+     "dressed",
+     "klädd",
+     "kostym"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "lander",
+  "name": "Länder",
+  "emoji": "🗺️",
+  "songs": [
+   {
+    "song": "Born in the U.S.A.",
+    "artist": "Bruce Springsteen",
+    "answer": "USA",
+    "accept": [
+     "amerika",
+     "america",
+     "us"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Don't Cry for Me Argentina",
+    "artist": "Madonna",
+    "answer": "Argentina",
+    "clue": "titel"
+   },
+   {
+    "song": "Turning Japanese",
+    "artist": "The Vapors",
+    "answer": "Japan",
+    "accept": [
+     "japanese",
+     "japansk"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "China Girl",
+    "artist": "David Bowie",
+    "answer": "Kina",
+    "accept": [
+     "china",
+     "kinesisk"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Russians",
+    "artist": "Sting",
+    "answer": "Ryssland",
+    "accept": [
+     "russia",
+     "russians",
+     "ryssar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Jamaica Farewell",
+    "artist": "Harry Belafonte",
+    "answer": "Jamaica",
+    "clue": "titel"
+   },
+   {
+    "song": "Englishman in New York",
+    "artist": "Sting",
+    "answer": "England",
+    "accept": [
+     "english",
+     "englishman",
+     "engelsman"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Cuba",
+    "artist": "Gibson Brothers",
+    "answer": "Kuba",
+    "accept": [
+     "cuba"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Panama",
+    "artist": "Van Halen",
+    "answer": "Panama",
+    "clue": "titel"
+   },
+   {
+    "song": "Sverige",
+    "artist": "Kent",
+    "answer": "Sverige",
+    "accept": [
+     "sweden"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "veckan",
+  "name": "Veckodagar och dygnet",
+  "emoji": "📆",
+  "songs": [
+   {
+    "song": "Manic Monday",
+    "artist": "The Bangles",
+    "answer": "måndag",
+    "accept": [
+     "monday"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Ruby Tuesday",
+    "artist": "The Rolling Stones",
+    "answer": "tisdag",
+    "accept": [
+     "tuesday"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Friday I'm in Love",
+    "artist": "The Cure",
+    "answer": "fredag",
+    "accept": [
+     "friday"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Saturday Night",
+    "artist": "Whigfield",
+    "answer": "lördag",
+    "accept": [
+     "saturday"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sunday Bloody Sunday",
+    "artist": "U2",
+    "answer": "söndag",
+    "accept": [
+     "sunday"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Midnight City",
+    "artist": "M83",
+    "answer": "midnatt",
+    "accept": [
+     "midnight"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Morning Has Broken",
+    "artist": "Cat Stevens",
+    "answer": "morgon",
+    "accept": [
+     "morning"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Afternoon Delight",
+    "artist": "Starland Vocal Band",
+    "answer": "eftermiddag",
+    "accept": [
+     "afternoon"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Dag efter dag",
+    "artist": "Chips",
+    "answer": "dag",
+    "accept": [
+     "day"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Night Fever",
+    "artist": "Bee Gees",
+    "answer": "natt",
+    "accept": [
+     "night"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "manader",
+  "name": "Månader och högtider",
+  "emoji": "📅",
+  "songs": [
+   {
+    "song": "September",
+    "artist": "Earth, Wind & Fire",
+    "answer": "september",
+    "clue": "titel"
+   },
+   {
+    "song": "Sommaren är kort",
+    "artist": "Tomas Ledin",
+    "answer": "sommar",
+    "accept": [
+     "summer",
+     "sommaren"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Autumn Leaves",
+    "artist": "Nat King Cole",
+    "answer": "höst",
+    "accept": [
+     "autumn",
+     "fall",
+     "hösten"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "A Hazy Shade of Winter",
+    "artist": "Simon & Garfunkel",
+    "answer": "vinter",
+    "accept": [
+     "winter",
+     "vintern"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Last Christmas",
+    "artist": "Wham!",
+    "answer": "jul",
+    "accept": [
+     "christmas",
+     "julen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "august",
+    "artist": "Taylor Swift",
+    "answer": "augusti",
+    "accept": [
+     "august"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "January",
+    "artist": "Pilot",
+    "answer": "januari",
+    "accept": [
+     "january"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Happy New Year",
+    "artist": "ABBA",
+    "answer": "nyår",
+    "accept": [
+     "newyear",
+     "nyårsafton",
+     "nyårsafton"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "December, 1963 (Oh, What a Night)",
+    "artist": "The Four Seasons",
+    "answer": "december",
+    "accept": [
+     "seasons",
+     "årstider"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "April Come She Will",
+    "artist": "Simon & Garfunkel",
+    "answer": "april",
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "fordon",
+  "name": "Fordon",
+  "emoji": "🚗",
+  "songs": [
+   {
+    "song": "Drive My Car",
+    "artist": "The Beatles",
+    "answer": "bil",
+    "accept": [
+     "car",
+     "bilen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Yellow Submarine",
+    "artist": "The Beatles",
+    "answer": "ubåt",
+    "accept": [
+     "submarine"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Leaving on a Jet Plane",
+    "artist": "John Denver",
+    "answer": "flygplan",
+    "accept": [
+     "plane",
+     "jet",
+     "jetplan",
+     "flyg"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Last Train to Clarksville",
+    "artist": "The Monkees",
+    "answer": "tåg",
+    "accept": [
+     "train",
+     "tåget"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Bicycle Race",
+    "artist": "Queen",
+    "answer": "cykel",
+    "accept": [
+     "bicycle",
+     "bike"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rocket Man",
+    "artist": "Elton John",
+    "answer": "raket",
+    "accept": [
+     "rocket"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Big Yellow Taxi",
+    "artist": "Joni Mitchell",
+    "answer": "taxi",
+    "clue": "titel"
+   },
+   {
+    "song": "Rock the Boat",
+    "artist": "The Hues Corporation",
+    "answer": "båt",
+    "accept": [
+     "boat"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Helicopter",
+    "artist": "Bloc Party",
+    "answer": "helikopter",
+    "accept": [
+     "helicopter"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Bus Stop",
+    "artist": "The Hollies",
+    "answer": "buss",
+    "accept": [
+     "bus",
+     "busshållplats"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "rymden",
+  "name": "Rymden",
+  "emoji": "🚀",
+  "songs": [
+   {
+    "song": "Fly Me to the Moon",
+    "artist": "Frank Sinatra",
+    "answer": "måne",
+    "accept": [
+     "moon",
+     "månen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Life on Mars?",
+    "artist": "David Bowie",
+    "answer": "Mars",
+    "clue": "titel"
+   },
+   {
+    "song": "Supermassive Black Hole",
+    "artist": "Muse",
+    "answer": "svart hål",
+    "accept": [
+     "black hole",
+     "hål"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Venus",
+    "artist": "Shocking Blue",
+    "answer": "Venus",
+    "clue": "titel"
+   },
+   {
+    "song": "Satellite",
+    "artist": "Lena",
+    "answer": "satellit",
+    "accept": [
+     "satellite"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Planet Earth",
+    "artist": "Duran Duran",
+    "answer": "jorden",
+    "accept": [
+     "earth",
+     "planet",
+     "jord"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Black Hole Sun",
+    "artist": "Soundgarden",
+    "answer": "sol",
+    "accept": [
+     "sun",
+     "solen",
+     "svart hål"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "A Sky Full of Stars",
+    "artist": "Coldplay",
+    "answer": "stjärnor",
+    "accept": [
+     "stars",
+     "star",
+     "stjärna"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Across the Universe",
+    "artist": "The Beatles",
+    "answer": "universum",
+    "accept": [
+     "universe"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Spaceman",
+    "artist": "The Killers",
+    "answer": "rymden",
+    "accept": [
+     "space",
+     "spaceman",
+     "astronaut",
+     "rymd"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "natur",
+  "name": "Naturen",
+  "emoji": "🏔️",
+  "songs": [
+   {
+    "song": "Ain't No Mountain High Enough",
+    "artist": "Marvin Gaye & Tammi Terrell",
+    "answer": "berg",
+    "accept": [
+     "mountain",
+     "berget"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rivers of Babylon",
+    "artist": "Boney M.",
+    "answer": "flod",
+    "accept": [
+     "river",
+     "rivers",
+     "floder"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Norwegian Wood",
+    "artist": "The Beatles",
+    "answer": "skog",
+    "accept": [
+     "wood",
+     "woods",
+     "trä"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Beyond the Sea",
+    "artist": "Bobby Darin",
+    "answer": "hav",
+    "accept": [
+     "sea",
+     "havet"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Island in the Sun",
+    "artist": "Weezer",
+    "answer": "ö",
+    "accept": [
+     "island"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Desert Rose",
+    "artist": "Sting",
+    "answer": "öken",
+    "accept": [
+     "desert",
+     "ros",
+     "rose"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Waterfalls",
+    "artist": "TLC",
+    "answer": "vattenfall",
+    "accept": [
+     "waterfall",
+     "waterfalls"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Welcome to the Jungle",
+    "artist": "Guns N' Roses",
+    "answer": "djungel",
+    "accept": [
+     "jungle",
+     "djungeln"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Fields of Gold",
+    "artist": "Sting",
+    "answer": "åker",
+    "accept": [
+     "fält",
+     "field",
+     "fields"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Like a Rolling Stone",
+    "artist": "Bob Dylan",
+    "answer": "sten",
+    "accept": [
+     "stone",
+     "rolling stone"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "yrken",
+  "name": "Yrken",
+  "emoji": "👷",
+  "songs": [
+   {
+    "song": "Paperback Writer",
+    "artist": "The Beatles",
+    "answer": "författare",
+    "accept": [
+     "writer",
+     "skribent"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rhinestone Cowboy",
+    "artist": "Glen Campbell",
+    "answer": "cowboy",
+    "clue": "titel"
+   },
+   {
+    "song": "Dr. Feelgood",
+    "artist": "Mötley Crüe",
+    "answer": "doktor",
+    "accept": [
+     "doctor",
+     "läkare",
+     "dr"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Hot for Teacher",
+    "artist": "Van Halen",
+    "answer": "lärare",
+    "accept": [
+     "teacher",
+     "fröken"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Please Mr. Postman",
+    "artist": "The Marvelettes",
+    "answer": "brevbärare",
+    "accept": [
+     "postman",
+     "postis"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Secret Agent Man",
+    "artist": "Johnny Rivers",
+    "answer": "agent",
+    "accept": [
+     "spion",
+     "spy",
+     "hemlig agent"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Soldier of Love",
+    "artist": "Sade",
+    "answer": "soldat",
+    "accept": [
+     "soldier"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Don't You Want Me",
+    "artist": "The Human League",
+    "answer": "servitris",
+    "accept": [
+     "waitress"
+    ],
+    "clue": "text",
+    "why": "Hon jobbade som \"waitress in a cocktail bar\"."
+   },
+   {
+    "song": "Ballerina Girl",
+    "artist": "Lionel Richie",
+    "answer": "ballerina",
+    "accept": [
+     "ballerinor",
+     "balettdansös"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Tears of a Clown",
+    "artist": "Smokey Robinson & The Miracles",
+    "answer": "clown",
+    "accept": [
+     "clowner"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "familj",
+  "name": "Familjen",
+  "emoji": "👪",
+  "songs": [
+   {
+    "song": "Mamma Mia",
+    "artist": "ABBA",
+    "answer": "mamma",
+    "accept": [
+     "mother",
+     "mom",
+     "mor",
+     "mama"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Papa Don't Preach",
+    "artist": "Madonna",
+    "answer": "pappa",
+    "accept": [
+     "papa",
+     "dad",
+     "far",
+     "father"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Brother Louie",
+    "artist": "Modern Talking",
+    "answer": "bror",
+    "accept": [
+     "brother",
+     "brorsan"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sisters Are Doin' It for Themselves",
+    "artist": "Eurythmics",
+    "answer": "syster",
+    "accept": [
+     "sister",
+     "sisters",
+     "systrar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Son of a Preacher Man",
+    "artist": "Dusty Springfield",
+    "answer": "son",
+    "clue": "titel"
+   },
+   {
+    "song": "Daughters",
+    "artist": "John Mayer",
+    "answer": "dotter",
+    "accept": [
+     "daughter",
+     "daughters",
+     "döttrar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Grandma's Hands",
+    "artist": "Bill Withers",
+    "answer": "mormor",
+    "accept": [
+     "farmor",
+     "grandma",
+     "mommo",
+     "mormor"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Uncle Albert / Admiral Halsey",
+    "artist": "Paul McCartney",
+    "answer": "farbror",
+    "accept": [
+     "uncle",
+     "morbror"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Baby",
+    "artist": "Justin Bieber",
+    "answer": "bebis",
+    "accept": [
+     "baby"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Family Affair",
+    "artist": "Mary J. Blige",
+    "answer": "familj",
+    "accept": [
+     "family"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "faglar",
+  "name": "Fåglar",
+  "emoji": "🐦",
+  "songs": [
+   {
+    "song": "Blackbird",
+    "artist": "The Beatles",
+    "answer": "koltrast",
+    "accept": [
+     "blackbird",
+     "fågel"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Free Bird",
+    "artist": "Lynyrd Skynyrd",
+    "answer": "fågel",
+    "accept": [
+     "bird",
+     "fåglar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rockin' Robin",
+    "artist": "Bobby Day",
+    "answer": "rödhake",
+    "accept": [
+     "robin"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Fly Like an Eagle",
+    "artist": "Steve Miller Band",
+    "answer": "örn",
+    "accept": [
+     "eagle"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Albatross",
+    "artist": "Fleetwood Mac",
+    "answer": "albatross",
+    "clue": "titel"
+   },
+   {
+    "song": "Paloma Blanca",
+    "artist": "George Baker Selection",
+    "answer": "duva",
+    "accept": [
+     "paloma",
+     "dove",
+     "duvor"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Good Time",
+    "artist": "Owl City",
+    "answer": "uggla",
+    "accept": [
+     "owl",
+     "ugglor"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Little Red Rooster",
+    "artist": "The Rolling Stones",
+    "answer": "tupp",
+    "accept": [
+     "rooster"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Peacock",
+    "artist": "Katy Perry",
+    "answer": "påfågel",
+    "accept": [
+     "peacock"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Seagull",
+    "artist": "Bad Company",
+    "answer": "mås",
+    "accept": [
+     "seagull",
+     "fiskmås"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "kungligt",
+  "name": "Kungligt",
+  "emoji": "👑",
+  "songs": [
+   {
+    "song": "Dancing Queen",
+    "artist": "ABBA",
+    "answer": "drottning",
+    "accept": [
+     "queen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "King of the Road",
+    "artist": "Roger Miller",
+    "answer": "kung",
+    "accept": [
+     "king",
+     "kungen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Royals",
+    "artist": "Lorde",
+    "answer": "kunglig",
+    "accept": [
+     "royal",
+     "royals",
+     "kungliga"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Princess of China",
+    "artist": "Coldplay",
+    "answer": "prinsessa",
+    "accept": [
+     "princess"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Emperor's New Clothes",
+    "artist": "Sinéad O'Connor",
+    "answer": "kejsare",
+    "accept": [
+     "emperor",
+     "kejsaren"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Prince Charming",
+    "artist": "Adam and the Ants",
+    "answer": "prins",
+    "accept": [
+     "prince"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Duke of Earl",
+    "artist": "Gene Chandler",
+    "answer": "hertig",
+    "accept": [
+     "duke",
+     "earl",
+     "greve"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Castle on the Hill",
+    "artist": "Ed Sheeran",
+    "answer": "slott",
+    "accept": [
+     "castle"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sex on Fire",
+    "artist": "Kings of Leon",
+    "answer": "kungar",
+    "accept": [
+     "kings",
+     "king",
+     "kung"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Viva la Vida",
+    "artist": "Coldplay",
+    "answer": "kung",
+    "accept": [
+     "king",
+     "kungen",
+     "härskare"
+    ],
+    "clue": "text",
+    "why": "Låten handlar om en kung som förlorat makten: \"I used to rule the world\"."
+   }
+  ]
+ },
+ {
+  "id": "dans",
+  "name": "Danser",
+  "emoji": "💃",
+  "songs": [
+   {
+    "song": "Twist and Shout",
+    "artist": "The Beatles",
+    "answer": "twist",
+    "clue": "titel"
+   },
+   {
+    "song": "Macarena",
+    "artist": "Los del Río",
+    "answer": "macarena",
+    "clue": "titel"
+   },
+   {
+    "song": "Lambada",
+    "artist": "Kaoma",
+    "answer": "lambada",
+    "clue": "titel"
+   },
+   {
+    "song": "Vogue",
+    "artist": "Madonna",
+    "answer": "vogue",
+    "clue": "titel"
+   },
+   {
+    "song": "Cha Cha Slide",
+    "artist": "DJ Casper",
+    "answer": "cha cha",
+    "accept": [
+     "chacha"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Hustle",
+    "artist": "Van McCoy",
+    "answer": "hustle",
+    "clue": "titel"
+   },
+   {
+    "song": "The Loco-Motion",
+    "artist": "Little Eva",
+    "answer": "locomotion",
+    "accept": [
+     "loco-motion"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Limbo Rock",
+    "artist": "Chubby Checker",
+    "answer": "limbo",
+    "clue": "titel"
+   },
+   {
+    "song": "Samba de Janeiro",
+    "artist": "Bellini",
+    "answer": "samba",
+    "clue": "titel"
+   },
+   {
+    "song": "Wake Me Up Before You Go-Go",
+    "artist": "Wham!",
+    "answer": "jitterbug",
+    "clue": "text",
+    "why": "Texten: \"You put the boom-boom into my heart... jitterbug\"."
+   }
+  ]
+ },
+ {
+  "id": "pengar",
+  "name": "Pengar",
+  "emoji": "💰",
+  "songs": [
+   {
+    "song": "Money, Money, Money",
+    "artist": "ABBA",
+    "answer": "pengar",
+    "accept": [
+     "money"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rich Girl",
+    "artist": "Hall & Oates",
+    "answer": "rik",
+    "accept": [
+     "rich"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Gold Digger",
+    "artist": "Kanye West",
+    "answer": "guld",
+    "accept": [
+     "gold",
+     "golddigger"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Price Tag",
+    "artist": "Jessie J",
+    "answer": "pris",
+    "accept": [
+     "price",
+     "prislapp"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Billionaire",
+    "artist": "Travie McCoy",
+    "answer": "miljardär",
+    "accept": [
+     "billionaire",
+     "miljonär",
+     "millionaire"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Ring of Fire",
+    "artist": "Johnny Cash",
+    "answer": "kontanter",
+    "accept": [
+     "cash",
+     "pengar"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Taxman",
+    "artist": "The Beatles",
+    "answer": "skatt",
+    "accept": [
+     "tax",
+     "skatter",
+     "skattmas"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Ka-Ching!",
+    "artist": "Shania Twain",
+    "answer": "kaching",
+    "accept": [
+     "ka-ching",
+     "kassa"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Cheap Thrills",
+    "artist": "Sia",
+    "answer": "billig",
+    "accept": [
+     "cheap",
+     "billigt"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Money for Nothing",
+    "artist": "Dire Straits",
+    "answer": "gratis",
+    "accept": [
+     "nothing",
+     "pengar",
+     "money"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "material",
+  "name": "Material",
+  "emoji": "💎",
+  "songs": [
+   {
+    "song": "Hi Ho Silver Lining",
+    "artist": "Jeff Beck",
+    "answer": "silver",
+    "clue": "titel"
+   },
+   {
+    "song": "Gold",
+    "artist": "Spandau Ballet",
+    "answer": "guld",
+    "accept": [
+     "gold"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Diamonds",
+    "artist": "Rihanna",
+    "answer": "diamant",
+    "accept": [
+     "diamonds",
+     "diamanter"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Paper Planes",
+    "artist": "M.I.A.",
+    "answer": "papper",
+    "accept": [
+     "paper"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Kryptonite",
+    "artist": "3 Doors Down",
+    "answer": "kryptonit",
+    "accept": [
+     "kryptonite"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Whole Lotta Love",
+    "artist": "Led Zeppelin",
+    "answer": "bly",
+    "accept": [
+     "lead"
+    ],
+    "clue": "artist",
+    "why": "Led Zeppelin uttalas som lead, alltså bly."
+   },
+   {
+    "song": "Black Velvet",
+    "artist": "Alannah Myles",
+    "answer": "sammet",
+    "accept": [
+     "velvet"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Like a Stone",
+    "artist": "Audioslave",
+    "answer": "sten",
+    "accept": [
+     "stone"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rubber Ball",
+    "artist": "Bobby Vee",
+    "answer": "gummi",
+    "accept": [
+     "rubber"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Concrete and Clay",
+    "artist": "Unit 4 + 2",
+    "answer": "betong",
+    "accept": [
+     "concrete",
+     "lera",
+     "clay"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "godis",
+  "name": "Godis och sött",
+  "emoji": "🍬",
+  "songs": [
+   {
+    "song": "Sugar, Sugar",
+    "artist": "The Archies",
+    "answer": "socker",
+    "accept": [
+     "sugar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Lollipop",
+    "artist": "The Chordettes",
+    "answer": "klubba",
+    "accept": [
+     "lollipop",
+     "slickepinne"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Candy Shop",
+    "artist": "50 Cent",
+    "answer": "godis",
+    "accept": [
+     "candy",
+     "godisbutik"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "You Sexy Thing",
+    "artist": "Hot Chocolate",
+    "answer": "choklad",
+    "accept": [
+     "chocolate",
+     "varm choklad"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Cake by the Ocean",
+    "artist": "DNCE",
+    "answer": "tårta",
+    "accept": [
+     "cake",
+     "kaka"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Happier",
+    "artist": "Marshmello",
+    "answer": "marshmallow",
+    "accept": [
+     "marshmello",
+     "marshmallows"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Popcorn",
+    "artist": "Hot Butter",
+    "answer": "popcorn",
+    "clue": "titel"
+   },
+   {
+    "song": "Banana Split",
+    "artist": "Lio",
+    "answer": "bananasplit",
+    "accept": [
+     "glass",
+     "banana split"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Honey, Honey",
+    "artist": "ABBA",
+    "answer": "honung",
+    "accept": [
+     "honey"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Cherry Pie",
+    "artist": "Warrant",
+    "answer": "körsbär",
+    "accept": [
+     "cherry",
+     "paj",
+     "pie"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "hus",
+  "name": "Hus och hem",
+  "emoji": "🏠",
+  "songs": [
+   {
+    "song": "Our House",
+    "artist": "Madness",
+    "answer": "hus",
+    "accept": [
+     "house",
+     "huset"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Knockin' on Heaven's Door",
+    "artist": "Bob Dylan",
+    "answer": "dörr",
+    "accept": [
+     "door",
+     "dörren"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Up on the Roof",
+    "artist": "The Drifters",
+    "answer": "tak",
+    "accept": [
+     "roof",
+     "taket"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Stairway to Heaven",
+    "artist": "Led Zeppelin",
+    "answer": "trappa",
+    "accept": [
+     "stairway",
+     "trappor",
+     "stairs"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Wonderwall",
+    "artist": "Oasis",
+    "answer": "vägg",
+    "accept": [
+     "wall",
+     "mur"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Home Sweet Home",
+    "artist": "Mötley Crüe",
+    "answer": "hem",
+    "accept": [
+     "home",
+     "hemma"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Bed of Roses",
+    "artist": "Bon Jovi",
+    "answer": "säng",
+    "accept": [
+     "bed"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Man in the Mirror",
+    "artist": "Michael Jackson",
+    "answer": "spegel",
+    "accept": [
+     "mirror"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Pillow Talk",
+    "artist": "Zayn",
+    "answer": "kudde",
+    "accept": [
+     "pillow"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rose Garden",
+    "artist": "Lynn Anderson",
+    "answer": "trädgård",
+    "accept": [
+     "garden",
+     "rosengård"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "havet",
+  "name": "Djur i havet",
+  "emoji": "🐙",
+  "songs": [
+   {
+    "song": "Octopus's Garden",
+    "artist": "The Beatles",
+    "answer": "bläckfisk",
+    "accept": [
+     "octopus"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Baby Shark",
+    "artist": "Pinkfong",
+    "answer": "haj",
+    "accept": [
+     "shark",
+     "hajar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rock Lobster",
+    "artist": "The B-52's",
+    "answer": "hummer",
+    "accept": [
+     "lobster"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Kiss from a Rose",
+    "artist": "Seal",
+    "answer": "säl",
+    "accept": [
+     "seal"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Moby Dick",
+    "artist": "Led Zeppelin",
+    "answer": "val",
+    "accept": [
+     "whale",
+     "valar",
+     "moby dick"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Happy Together",
+    "artist": "The Turtles",
+    "answer": "sköldpadda",
+    "accept": [
+     "turtle",
+     "turtles",
+     "sköldpaddor"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Dolphin's Cry",
+    "artist": "Live",
+    "answer": "delfin",
+    "accept": [
+     "dolphin",
+     "delfiner"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Barracuda",
+    "artist": "Heart",
+    "answer": "barracuda",
+    "accept": [
+     "barrakuda"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Starfish and Coffee",
+    "artist": "Prince",
+    "answer": "sjöstjärna",
+    "accept": [
+     "starfish"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Gå & fiska!",
+    "artist": "Gyllene Tider",
+    "answer": "fisk",
+    "accept": [
+     "fiska",
+     "fish",
+     "fiskar"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "insekter",
+  "name": "Insekter och kryp",
+  "emoji": "🐝",
+  "songs": [
+   {
+    "song": "Butterfly",
+    "artist": "Crazy Town",
+    "answer": "fjäril",
+    "accept": [
+     "butterfly"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Let It Be",
+    "artist": "The Beatles",
+    "answer": "skalbagge",
+    "accept": [
+     "beetle",
+     "beatles",
+     "bagge"
+    ],
+    "clue": "artist",
+    "why": "The Beatles är en ordlek på beetles, skalbaggar."
+   },
+   {
+    "song": "Stayin' Alive",
+    "artist": "Bee Gees",
+    "answer": "bi",
+    "accept": [
+     "bee",
+     "bin"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Ants Marching",
+    "artist": "Dave Matthews Band",
+    "answer": "myra",
+    "accept": [
+     "ant",
+     "ants",
+     "myror"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Smells Like Teen Spirit",
+    "artist": "Nirvana",
+    "answer": "mygga",
+    "accept": [
+     "mosquito",
+     "myggor"
+    ],
+    "clue": "text",
+    "why": "Texten: \"A mulatto, an albino, a mosquito\"."
+   },
+   {
+    "song": "Boris the Spider",
+    "artist": "The Who",
+    "answer": "spindel",
+    "accept": [
+     "spider"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Still Loving You",
+    "artist": "Scorpions",
+    "answer": "skorpion",
+    "accept": [
+     "scorpion",
+     "scorpions"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Fireflies",
+    "artist": "Owl City",
+    "answer": "eldfluga",
+    "accept": [
+     "firefly",
+     "fireflies",
+     "lysmask",
+     "eldflugor"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Shape of My Heart",
+    "artist": "Sting",
+    "answer": "gadd",
+    "accept": [
+     "sting",
+     "stick"
+    ],
+    "clue": "artist",
+    "why": "Sting betyder stick eller gadd."
+   },
+   {
+    "song": "The Fly",
+    "artist": "U2",
+    "answer": "fluga",
+    "accept": [
+     "fly",
+     "flugor"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "sport",
+  "name": "Sport",
+  "emoji": "⚽",
+  "songs": [
+   {
+    "song": "We Are the Champions",
+    "artist": "Queen",
+    "answer": "mästare",
+    "accept": [
+     "champions",
+     "champion",
+     "mästarna"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Surfin' U.S.A.",
+    "artist": "The Beach Boys",
+    "answer": "surfing",
+    "accept": [
+     "surf",
+     "surfa"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Centerfield",
+    "artist": "John Fogerty",
+    "answer": "baseboll",
+    "accept": [
+     "baseball"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Boxer",
+    "artist": "Simon & Garfunkel",
+    "answer": "boxning",
+    "accept": [
+     "boxer",
+     "boxare"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Kung Fu Fighting",
+    "artist": "Carl Douglas",
+    "answer": "kung fu",
+    "accept": [
+     "kungfu"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Running Up That Hill",
+    "artist": "Kate Bush",
+    "answer": "löpning",
+    "accept": [
+     "running",
+     "springa",
+     "löpa"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "One Night in Bangkok",
+    "artist": "Murray Head",
+    "answer": "schack",
+    "accept": [
+     "chess"
+    ],
+    "clue": "text",
+    "why": "Låten kommer från musikalen Chess och handlar om en schackmatch."
+   },
+   {
+    "song": "Sk8er Boi",
+    "artist": "Avril Lavigne",
+    "answer": "skateboard",
+    "accept": [
+     "skate",
+     "skejt",
+     "skejta",
+     "sk8er"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Tennis Court",
+    "artist": "Lorde",
+    "answer": "tennis",
+    "clue": "titel"
+   },
+   {
+    "song": "Basket Case",
+    "artist": "Green Day",
+    "answer": "basket",
+    "accept": [
+     "basketboll",
+     "basketball"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "fest",
+  "name": "Fest",
+  "emoji": "🎉",
+  "songs": [
+   {
+    "song": "Party Rock Anthem",
+    "artist": "LMFAO",
+    "answer": "fest",
+    "accept": [
+     "party"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Birthday",
+    "artist": "The Beatles",
+    "answer": "födelsedag",
+    "accept": [
+     "birthday",
+     "kalas"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Celebration",
+    "artist": "Kool & The Gang",
+    "answer": "firande",
+    "accept": [
+     "celebration",
+     "fira"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Holiday",
+    "artist": "Madonna",
+    "answer": "semester",
+    "accept": [
+     "holiday",
+     "ledighet"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "White Wedding",
+    "artist": "Billy Idol",
+    "answer": "bröllop",
+    "accept": [
+     "wedding"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Cheers (Drink to That)",
+    "artist": "Rihanna",
+    "answer": "skål",
+    "accept": [
+     "cheers"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Carnival",
+    "artist": "The Cardigans",
+    "answer": "karneval",
+    "accept": [
+     "carnival"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Firework",
+    "artist": "Katy Perry",
+    "answer": "fyrverkeri",
+    "accept": [
+     "firework",
+     "fireworks",
+     "fyrverkerier"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Graduation (Friends Forever)",
+    "artist": "Vitamin C",
+    "answer": "student",
+    "accept": [
+     "graduation",
+     "examen",
+     "studenten"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Jingle Bell Rock",
+    "artist": "Bobby Helms",
+    "answer": "jul",
+    "accept": [
+     "christmas",
+     "jingle"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "gator",
+  "name": "Gator och vägar",
+  "emoji": "🛣️",
+  "songs": [
+   {
+    "song": "Highway to Hell",
+    "artist": "AC/DC",
+    "answer": "motorväg",
+    "accept": [
+     "highway"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Road to Nowhere",
+    "artist": "Talking Heads",
+    "answer": "väg",
+    "accept": [
+     "road",
+     "vägen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Penny Lane",
+    "artist": "The Beatles",
+    "answer": "gränd",
+    "accept": [
+     "lane",
+     "gata"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Streets of Philadelphia",
+    "artist": "Bruce Springsteen",
+    "answer": "gata",
+    "accept": [
+     "street",
+     "streets",
+     "gator"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Bridge over Troubled Water",
+    "artist": "Simon & Garfunkel",
+    "answer": "bro",
+    "accept": [
+     "bridge",
+     "bron"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Tunnel of Love",
+    "artist": "Dire Straits",
+    "answer": "tunnel",
+    "clue": "titel"
+   },
+   {
+    "song": "Boulevard of Broken Dreams",
+    "artist": "Green Day",
+    "answer": "boulevard",
+    "accept": [
+     "aveny",
+     "avenue"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Crossroads",
+    "artist": "Cream",
+    "answer": "korsning",
+    "accept": [
+     "crossroad",
+     "crossroads",
+     "vägkorsning"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Route 66",
+    "artist": "Nat King Cole",
+    "answer": "route 66",
+    "accept": [
+     "66",
+     "route",
+     "riksväg"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Roundabout",
+    "artist": "Yes",
+    "answer": "rondell",
+    "accept": [
+     "roundabout"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "himmel",
+  "name": "Himmel och helvete",
+  "emoji": "😇",
+  "songs": [
+   {
+    "song": "Heaven",
+    "artist": "Bryan Adams",
+    "answer": "himmel",
+    "accept": [
+     "heaven",
+     "himlen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Bat Out of Hell",
+    "artist": "Meat Loaf",
+    "answer": "helvete",
+    "accept": [
+     "hell",
+     "helvetet"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Angels",
+    "artist": "Robbie Williams",
+    "answer": "ängel",
+    "accept": [
+     "angel",
+     "angels",
+     "änglar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sympathy for the Devil",
+    "artist": "The Rolling Stones",
+    "answer": "djävul",
+    "accept": [
+     "devil",
+     "djävulen",
+     "satan"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Like a Prayer",
+    "artist": "Madonna",
+    "answer": "bön",
+    "accept": [
+     "prayer",
+     "be"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Halo",
+    "artist": "Beyoncé",
+    "answer": "gloria",
+    "accept": [
+     "halo"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Personal Jesus",
+    "artist": "Depeche Mode",
+    "answer": "Jesus",
+    "clue": "titel"
+   },
+   {
+    "song": "Hallelujah",
+    "artist": "Leonard Cohen",
+    "answer": "halleluja",
+    "accept": [
+     "hallelujah"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Paradise City",
+    "artist": "Guns N' Roses",
+    "answer": "paradis",
+    "accept": [
+     "paradise"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "God Only Knows",
+    "artist": "The Beach Boys",
+    "answer": "gud",
+    "accept": [
+     "god",
+     "gud"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "figurer",
+  "name": "Hjältar och figurer",
+  "emoji": "🦸",
+  "songs": [
+   {
+    "song": "Superman (It's Not Easy)",
+    "artist": "Five for Fighting",
+    "answer": "Stålmannen",
+    "accept": [
+     "superman"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Batdance",
+    "artist": "Prince",
+    "answer": "Batman",
+    "accept": [
+     "läderlappen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Mickey",
+    "artist": "Toni Basil",
+    "answer": "Musse Pigg",
+    "accept": [
+     "mickey",
+     "musse",
+     "mickey mouse"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Tarzan Boy",
+    "artist": "Baltimora",
+    "answer": "Tarzan",
+    "clue": "titel"
+   },
+   {
+    "song": "Frankenstein",
+    "artist": "The Edgar Winter Group",
+    "answer": "Frankenstein",
+    "clue": "titel"
+   },
+   {
+    "song": "Iron Man",
+    "artist": "Black Sabbath",
+    "answer": "Iron Man",
+    "accept": [
+     "järnmannen"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Pink Panther Theme",
+    "artist": "Henry Mancini",
+    "answer": "Rosa pantern",
+    "accept": [
+     "pink panther",
+     "pantern"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Goldfinger",
+    "artist": "Shirley Bassey",
+    "answer": "James Bond",
+    "accept": [
+     "bond",
+     "007",
+     "goldfinger"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Spider-Man",
+    "artist": "Ramones",
+    "answer": "Spindelmannen",
+    "accept": [
+     "spiderman",
+     "spider-man"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Imperial March (Darth Vader's Theme)",
+    "artist": "John Williams",
+    "answer": "Darth Vader",
+    "accept": [
+     "vader",
+     "star wars"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "instrument",
+  "name": "Instrument",
+  "emoji": "🎸",
+  "songs": [
+   {
+    "song": "Piano Man",
+    "artist": "Billy Joel",
+    "answer": "piano",
+    "accept": [
+     "pianist"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "While My Guitar Gently Weeps",
+    "artist": "The Beatles",
+    "answer": "gitarr",
+    "accept": [
+     "guitar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Mr. Tambourine Man",
+    "artist": "The Byrds",
+    "answer": "tamburin",
+    "accept": [
+     "tambourine"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Drumming Song",
+    "artist": "Florence + The Machine",
+    "answer": "trumma",
+    "accept": [
+     "drum",
+     "drums",
+     "trummor"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Trumpets",
+    "artist": "Jason Derulo",
+    "answer": "trumpet",
+    "accept": [
+     "trumpets",
+     "trumpeter"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "All About That Bass",
+    "artist": "Meghan Trainor",
+    "answer": "bas",
+    "accept": [
+     "bass",
+     "elbas"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Devil Went Down to Georgia",
+    "artist": "The Charlie Daniels Band",
+    "answer": "fiol",
+    "accept": [
+     "fiddle",
+     "violin"
+    ],
+    "clue": "text",
+    "why": "Djävulen och Johnny tävlar i fiolspel."
+   },
+   {
+    "song": "Dueling Banjos",
+    "artist": "Eric Weissberg",
+    "answer": "banjo",
+    "clue": "titel"
+   },
+   {
+    "song": "Hells Bells",
+    "artist": "AC/DC",
+    "answer": "klocka",
+    "accept": [
+     "bells",
+     "klockor"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sax",
+    "artist": "Fleur East",
+    "answer": "saxofon",
+    "accept": [
+     "sax",
+     "saxophone"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "tid",
+  "name": "Tid",
+  "emoji": "⏰",
+  "songs": [
+   {
+    "song": "Rock Around the Clock",
+    "artist": "Bill Haley & His Comets",
+    "answer": "klocka",
+    "accept": [
+     "clock",
+     "klockan"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Time After Time",
+    "artist": "Cyndi Lauper",
+    "answer": "tid",
+    "accept": [
+     "time"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "TiK ToK",
+    "artist": "Kesha",
+    "answer": "tick tack",
+    "accept": [
+     "tiktok",
+     "tick tock",
+     "ticktack"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Yesterday",
+    "artist": "The Beatles",
+    "answer": "igår",
+    "accept": [
+     "yesterday"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Tonight, Tonight",
+    "artist": "The Smashing Pumpkins",
+    "answer": "ikväll",
+    "accept": [
+     "tonight",
+     "inatt"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Forever Young",
+    "artist": "Alphaville",
+    "answer": "för evigt",
+    "accept": [
+     "forever",
+     "evigt",
+     "alltid"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "It's Now or Never",
+    "artist": "Elvis Presley",
+    "answer": "nu",
+    "accept": [
+     "now",
+     "aldrig",
+     "never"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Always",
+    "artist": "Bon Jovi",
+    "answer": "alltid",
+    "accept": [
+     "always"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Never Gonna Give You Up",
+    "artist": "Rick Astley",
+    "answer": "aldrig",
+    "accept": [
+     "never"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Year 3000",
+    "artist": "Busted",
+    "answer": "år",
+    "accept": [
+     "year",
+     "3000",
+     "framtiden"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "teknik",
+  "name": "Teknik",
+  "emoji": "📱",
+  "songs": [
+   {
+    "song": "Telephone",
+    "artist": "Lady Gaga",
+    "answer": "telefon",
+    "accept": [
+     "telephone",
+     "phone"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Hotline Bling",
+    "artist": "Drake",
+    "answer": "hotline",
+    "accept": [
+     "telefon",
+     "phone"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Video Killed the Radio Star",
+    "artist": "The Buggles",
+    "answer": "radio",
+    "accept": [
+     "video"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Computer Love",
+    "artist": "Kraftwerk",
+    "answer": "dator",
+    "accept": [
+     "computer"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Mr. Roboto",
+    "artist": "Styx",
+    "answer": "robot",
+    "accept": [
+     "roboto"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Call Me",
+    "artist": "Blondie",
+    "answer": "ringa",
+    "accept": [
+     "call",
+     "telefon",
+     "ring"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Kodachrome",
+    "artist": "Paul Simon",
+    "answer": "kamera",
+    "accept": [
+     "film",
+     "camera"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Electricity",
+    "artist": "Orchestral Manoeuvres in the Dark",
+    "answer": "elektricitet",
+    "accept": [
+     "el",
+     "electricity",
+     "ström"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Jukebox Hero",
+    "artist": "Foreigner",
+    "answer": "jukebox",
+    "clue": "titel"
+   },
+   {
+    "song": "Killing in the Name",
+    "artist": "Rage Against the Machine",
+    "answer": "maskin",
+    "accept": [
+     "machine"
+    ],
+    "clue": "artist"
+   }
+  ]
+ },
+ {
+  "id": "vaxter",
+  "name": "Blommor och träd",
+  "emoji": "🌹",
+  "songs": [
+   {
+    "song": "Every Rose Has Its Thorn",
+    "artist": "Poison",
+    "answer": "ros",
+    "accept": [
+     "rose",
+     "rosor",
+     "törne"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Lotus Flower",
+    "artist": "Radiohead",
+    "answer": "lotus",
+    "accept": [
+     "lotusblomma"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sunflower",
+    "artist": "Post Malone",
+    "answer": "solros",
+    "accept": [
+     "sunflower"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Flowers",
+    "artist": "Miley Cyrus",
+    "answer": "blommor",
+    "accept": [
+     "flowers",
+     "blomma"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Tie a Yellow Ribbon Round the Ole Oak Tree",
+    "artist": "Tony Orlando & Dawn",
+    "answer": "ek",
+    "accept": [
+     "oak",
+     "ekträd"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Lemon Tree",
+    "artist": "Fool's Garden",
+    "answer": "citronträd",
+    "accept": [
+     "lemon",
+     "citron",
+     "träd"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Poison Ivy",
+    "artist": "The Coasters",
+    "answer": "murgröna",
+    "accept": [
+     "ivy",
+     "gift"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Green, Green Grass of Home",
+    "artist": "Tom Jones",
+    "answer": "gräs",
+    "accept": [
+     "grass",
+     "gräsmatta"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Lavender Haze",
+    "artist": "Taylor Swift",
+    "answer": "lavendel",
+    "accept": [
+     "lavender"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "willow",
+    "artist": "Taylor Swift",
+    "answer": "pil",
+    "accept": [
+     "willow",
+     "pilträd",
+     "vide"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "kanslor",
+  "name": "Känslor",
+  "emoji": "😊",
+  "songs": [
+   {
+    "song": "Happy",
+    "artist": "Pharrell Williams",
+    "answer": "glad",
+    "accept": [
+     "happy",
+     "lycklig"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Crazy",
+    "artist": "Gnarls Barkley",
+    "answer": "galen",
+    "accept": [
+     "crazy",
+     "tokig"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Jealous Guy",
+    "artist": "John Lennon",
+    "answer": "svartsjuk",
+    "accept": [
+     "jealous",
+     "svartsjuka"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Only the Lonely",
+    "artist": "Roy Orbison",
+    "answer": "ensam",
+    "accept": [
+     "lonely",
+     "ensamhet"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Fear of the Dark",
+    "artist": "Iron Maiden",
+    "answer": "rädsla",
+    "accept": [
+     "fear",
+     "rädd"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Proud Mary",
+    "artist": "Creedence Clearwater Revival",
+    "answer": "stolt",
+    "accept": [
+     "proud"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Hysteria",
+    "artist": "Def Leppard",
+    "answer": "hysteri",
+    "accept": [
+     "hysteria",
+     "hysterisk"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Love Shack",
+    "artist": "The B-52's",
+    "answer": "kärlek",
+    "accept": [
+     "love"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Joyride",
+    "artist": "Roxette",
+    "answer": "glädje",
+    "accept": [
+     "joy"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Hurt",
+    "artist": "Johnny Cash",
+    "answer": "smärta",
+    "accept": [
+     "hurt",
+     "ont",
+     "sårad"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "artigt",
+  "name": "Artigt sagt",
+  "emoji": "👋",
+  "songs": [
+   {
+    "song": "Hello",
+    "artist": "Adele",
+    "answer": "hej",
+    "accept": [
+     "hello",
+     "hallå"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Goodbye Yellow Brick Road",
+    "artist": "Elton John",
+    "answer": "hejdå",
+    "accept": [
+     "goodbye",
+     "adjö"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Thank You",
+    "artist": "Dido",
+    "answer": "tack",
+    "accept": [
+     "thank you",
+     "thanks"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sorry",
+    "artist": "Justin Bieber",
+    "answer": "förlåt",
+    "accept": [
+     "sorry",
+     "ursäkta"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Please Please Me",
+    "artist": "The Beatles",
+    "answer": "snälla",
+    "accept": [
+     "please"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Welcome to the Black Parade",
+    "artist": "My Chemical Romance",
+    "answer": "välkommen",
+    "accept": [
+     "welcome"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sweet Dreams (Are Made of This)",
+    "artist": "Eurythmics",
+    "answer": "sov gott",
+    "accept": [
+     "sweet dreams",
+     "godnatt",
+     "drömmar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Congratulations",
+    "artist": "Cliff Richard",
+    "answer": "grattis",
+    "accept": [
+     "congratulations",
+     "gratulerar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Pardon Me",
+    "artist": "Incubus",
+    "answer": "ursäkta",
+    "accept": [
+     "pardon",
+     "förlåt"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "See You Later, Alligator",
+    "artist": "Bill Haley & His Comets",
+    "answer": "vi ses",
+    "accept": [
+     "see you",
+     "see you later",
+     "ses"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "varlden",
+  "name": "Världen",
+  "emoji": "🌐",
+  "songs": [
+   {
+    "song": "Africa",
+    "artist": "Toto",
+    "answer": "Afrika",
+    "accept": [
+     "africa"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Final Countdown",
+    "artist": "Europe",
+    "answer": "Europa",
+    "accept": [
+     "europe"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Heat of the Moment",
+    "artist": "Asia",
+    "answer": "Asien",
+    "accept": [
+     "asia"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "A Horse with No Name",
+    "artist": "America",
+    "answer": "Amerika",
+    "accept": [
+     "america"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Down Under",
+    "artist": "Men at Work",
+    "answer": "Australien",
+    "accept": [
+     "australia",
+     "down under"
+    ],
+    "clue": "text",
+    "why": "Down Under är ett smeknamn för Australien."
+   },
+   {
+    "song": "We Are the World",
+    "artist": "USA for Africa",
+    "answer": "världen",
+    "accept": [
+     "world",
+     "värld"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Caribbean Queen (No More Love on the Run)",
+    "artist": "Billy Ocean",
+    "answer": "Karibien",
+    "accept": [
+     "caribbean",
+     "ocean",
+     "hav"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Go West",
+    "artist": "Pet Shop Boys",
+    "answer": "väst",
+    "accept": [
+     "west",
+     "västerut"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Atlantis",
+    "artist": "Donovan",
+    "answer": "Atlantis",
+    "clue": "titel"
+   },
+   {
+    "song": "Around the World",
+    "artist": "Daft Punk",
+    "answer": "jorden runt",
+    "accept": [
+     "around the world",
+     "världen"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "fragor",
+  "name": "Frågeord",
+  "emoji": "❓",
+  "songs": [
+   {
+    "song": "Who Are You",
+    "artist": "The Who",
+    "answer": "vem",
+    "accept": [
+     "who"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "What's Up?",
+    "artist": "4 Non Blondes",
+    "answer": "vad",
+    "accept": [
+     "what"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Where Is the Love?",
+    "artist": "Black Eyed Peas",
+    "answer": "var",
+    "accept": [
+     "where"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "When I'm Sixty-Four",
+    "artist": "The Beatles",
+    "answer": "när",
+    "accept": [
+     "when"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Why Does It Always Rain on Me?",
+    "artist": "Travis",
+    "answer": "varför",
+    "accept": [
+     "why"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "How Deep Is Your Love",
+    "artist": "Bee Gees",
+    "answer": "hur",
+    "accept": [
+     "how"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Vem vet",
+    "artist": "Lisa Ekdahl",
+    "answer": "vem",
+    "accept": [
+     "who"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "What Is Love",
+    "artist": "Haddaway",
+    "answer": "vad",
+    "accept": [
+     "what"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Where the Streets Have No Name",
+    "artist": "U2",
+    "answer": "var",
+    "accept": [
+     "where"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "How You Remind Me",
+    "artist": "Nickelback",
+    "answer": "hur",
+    "accept": [
+     "how"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "leksaker",
+  "name": "Leksaker och lek",
+  "emoji": "🧸",
+  "songs": [
+   {
+    "song": "Barbie Girl",
+    "artist": "Aqua",
+    "answer": "docka",
+    "accept": [
+     "barbie",
+     "doll"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Toy Soldiers",
+    "artist": "Martika",
+    "answer": "tennsoldater",
+    "accept": [
+     "toy",
+     "leksak",
+     "leksaker",
+     "soldater"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Lego House",
+    "artist": "Ed Sheeran",
+    "answer": "lego",
+    "accept": [
+     "legohus"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "(Let Me Be Your) Teddy Bear",
+    "artist": "Elvis Presley",
+    "answer": "nalle",
+    "accept": [
+     "teddy",
+     "teddybjörn",
+     "nallebjörn"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Hide and Seek",
+    "artist": "Imogen Heap",
+    "answer": "kurragömma",
+    "accept": [
+     "hide and seek",
+     "gömma"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Video Games",
+    "artist": "Lana Del Rey",
+    "answer": "tv-spel",
+    "accept": [
+     "video games",
+     "videospel",
+     "spel"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Pinball Wizard",
+    "artist": "The Who",
+    "answer": "flipper",
+    "accept": [
+     "pinball"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Puppet on a String",
+    "artist": "Sandie Shaw",
+    "answer": "marionett",
+    "accept": [
+     "puppet",
+     "docka"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Yo-Yo",
+    "artist": "The Osmonds",
+    "answer": "jojo",
+    "accept": [
+     "yoyo",
+     "yo-yo"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Kite",
+    "artist": "U2",
+    "answer": "drake",
+    "accept": [
+     "kite",
+     "flygande drake"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "spoken",
+  "name": "Spöken och trolldom",
+  "emoji": "👻",
+  "songs": [
+   {
+    "song": "Ghostbusters",
+    "artist": "Ray Parker Jr.",
+    "answer": "spöke",
+    "accept": [
+     "ghost",
+     "ghosts",
+     "spöken",
+     "ghostbusters"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Zombie",
+    "artist": "The Cranberries",
+    "answer": "zombie",
+    "accept": [
+     "zombier"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Werewolves of London",
+    "artist": "Warren Zevon",
+    "answer": "varulv",
+    "accept": [
+     "werewolf",
+     "werewolves",
+     "varulvar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Witchy Woman",
+    "artist": "Eagles",
+    "answer": "häxa",
+    "accept": [
+     "witch",
+     "witchy",
+     "häxor"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Monster Mash",
+    "artist": "Bobby \"Boris\" Pickett",
+    "answer": "monster",
+    "accept": [
+     "monstret"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "vampire",
+    "artist": "Olivia Rodrigo",
+    "answer": "vampyr",
+    "accept": [
+     "vampire",
+     "vampyrer"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "A Kind of Magic",
+    "artist": "Queen",
+    "answer": "magi",
+    "accept": [
+     "magic",
+     "trolldom",
+     "trolleri"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Puff, the Magic Dragon",
+    "artist": "Peter, Paul and Mary",
+    "answer": "drake",
+    "accept": [
+     "dragon"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Superstition",
+    "artist": "Stevie Wonder",
+    "answer": "vidskepelse",
+    "accept": [
+     "superstition",
+     "skrock"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Abracadabra",
+    "artist": "Steve Miller Band",
+    "answer": "abrakadabra",
+    "accept": [
+     "abracadabra"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "brott",
+  "name": "Brott och straff",
+  "emoji": "🚔",
+  "songs": [
+   {
+    "song": "Smooth Criminal",
+    "artist": "Michael Jackson",
+    "answer": "brottsling",
+    "accept": [
+     "criminal",
+     "förbrytare"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "I Shot the Sheriff",
+    "artist": "Bob Marley & The Wailers",
+    "answer": "sheriff",
+    "clue": "titel"
+   },
+   {
+    "song": "Jailhouse Rock",
+    "artist": "Elvis Presley",
+    "answer": "fängelse",
+    "accept": [
+     "jail",
+     "jailhouse"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Bank Robber",
+    "artist": "The Clash",
+    "answer": "bankrånare",
+    "accept": [
+     "robber",
+     "rånare",
+     "bankrån"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Gangsta's Paradise",
+    "artist": "Coolio",
+    "answer": "gangster",
+    "accept": [
+     "gangsta"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Every Breath You Take",
+    "artist": "The Police",
+    "answer": "polis",
+    "accept": [
+     "police"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Guilty",
+    "artist": "Barbra Streisand",
+    "answer": "skyldig",
+    "accept": [
+     "guilty"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Murder on the Dancefloor",
+    "artist": "Sophie Ellis-Bextor",
+    "answer": "mord",
+    "accept": [
+     "murder"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Breaking the Law",
+    "artist": "Judas Priest",
+    "answer": "lagen",
+    "accept": [
+     "law",
+     "lag",
+     "lagbrott"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Wanted Dead or Alive",
+    "artist": "Bon Jovi",
+    "answer": "efterlyst",
+    "accept": [
+     "wanted"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "vatten",
+  "name": "Vatten",
+  "emoji": "💧",
+  "songs": [
+   {
+    "song": "Smoke on the Water",
+    "artist": "Deep Purple",
+    "answer": "vatten",
+    "accept": [
+     "water"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Ocean Drive",
+    "artist": "Lighthouse Family",
+    "answer": "ocean",
+    "accept": [
+     "hav",
+     "havet"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Cry Me a River",
+    "artist": "Justin Timberlake",
+    "answer": "flod",
+    "accept": [
+     "river",
+     "älv"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Swimming Pools (Drank)",
+    "artist": "Kendrick Lamar",
+    "answer": "pool",
+    "accept": [
+     "swimming pool",
+     "simbassäng",
+     "pooler"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Splish Splash",
+    "artist": "Bobby Darin",
+    "answer": "bad",
+    "accept": [
+     "splash",
+     "badkar",
+     "plask"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Waves",
+    "artist": "Mr. Probz",
+    "answer": "vågor",
+    "accept": [
+     "waves",
+     "våg"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sailing",
+    "artist": "Rod Stewart",
+    "answer": "segla",
+    "accept": [
+     "sailing",
+     "segling"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Steam",
+    "artist": "Peter Gabriel",
+    "answer": "ånga",
+    "accept": [
+     "steam"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Moon River",
+    "artist": "Andy Williams",
+    "answer": "flod",
+    "accept": [
+     "river",
+     "älv"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Raindrops Keep Fallin' on My Head",
+    "artist": "B.J. Thomas",
+    "answer": "regndroppar",
+    "accept": [
+     "raindrops",
+     "droppar",
+     "regn"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "jul",
+  "name": "Jul",
+  "emoji": "🎄",
+  "songs": [
+   {
+    "song": "Let It Snow! Let It Snow! Let It Snow!",
+    "artist": "Dean Martin",
+    "answer": "snö",
+    "accept": [
+     "snow"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Jingle Bells",
+    "artist": "Frank Sinatra",
+    "answer": "bjällror",
+    "accept": [
+     "bells",
+     "jingle",
+     "bjällra"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rudolph the Red-Nosed Reindeer",
+    "artist": "Gene Autry",
+    "answer": "ren",
+    "accept": [
+     "reindeer",
+     "rudolf",
+     "rudolph",
+     "renar"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Mistletoe",
+    "artist": "Justin Bieber",
+    "answer": "mistel",
+    "accept": [
+     "mistletoe"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Santa Claus Is Comin' to Town",
+    "artist": "Bruce Springsteen",
+    "answer": "tomten",
+    "accept": [
+     "santa",
+     "santa claus",
+     "jultomten",
+     "tomte"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Feliz Navidad",
+    "artist": "José Feliciano",
+    "answer": "god jul",
+    "accept": [
+     "navidad",
+     "jul",
+     "christmas"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rockin' Around the Christmas Tree",
+    "artist": "Brenda Lee",
+    "answer": "julgran",
+    "accept": [
+     "christmas tree",
+     "gran"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Sleigh Ride",
+    "artist": "The Ronettes",
+    "answer": "släde",
+    "accept": [
+     "sleigh",
+     "slädfärd"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Frosty the Snowman",
+    "artist": "Jimmy Durante",
+    "answer": "snögubbe",
+    "accept": [
+     "snowman"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Tänd ett ljus",
+    "artist": "Triad",
+    "answer": "ljus",
+    "accept": [
+     "levande ljus",
+     "candle",
+     "stearinljus"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "former",
+  "name": "Former",
+  "emoji": "🔺",
+  "songs": [
+   {
+    "song": "Circle of Life",
+    "artist": "Elton John",
+    "answer": "cirkel",
+    "accept": [
+     "circle"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Hip to Be Square",
+    "artist": "Huey Lewis & The News",
+    "answer": "fyrkant",
+    "accept": [
+     "square",
+     "kvadrat"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Shape of You",
+    "artist": "Ed Sheeran",
+    "answer": "form",
+    "accept": [
+     "shape"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Pyramid Song",
+    "artist": "Radiohead",
+    "answer": "pyramid",
+    "clue": "titel"
+   },
+   {
+    "song": "I Walk the Line",
+    "artist": "Johnny Cash",
+    "answer": "linje",
+    "accept": [
+     "line",
+     "streck"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Circles",
+    "artist": "Post Malone",
+    "answer": "cirklar",
+    "accept": [
+     "circles",
+     "circle",
+     "cirkel"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Bermuda Triangle",
+    "artist": "Barry Manilow",
+    "answer": "triangel",
+    "accept": [
+     "triangle"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Spinning Wheel",
+    "artist": "Blood, Sweat & Tears",
+    "answer": "hjul",
+    "accept": [
+     "wheel"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Lucky Star",
+    "artist": "Madonna",
+    "answer": "stjärna",
+    "accept": [
+     "star"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Heart-Shaped Box",
+    "artist": "Nirvana",
+    "answer": "hjärta",
+    "accept": [
+     "heart",
+     "hjärtformad"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "frukost",
+  "name": "Frukost",
+  "emoji": "🥐",
+  "songs": [
+   {
+    "song": "Breakfast at Tiffany's",
+    "artist": "Deep Blue Something",
+    "answer": "frukost",
+    "accept": [
+     "breakfast"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Black Coffee in Bed",
+    "artist": "Squeeze",
+    "answer": "kaffe",
+    "accept": [
+     "coffee"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Juice",
+    "artist": "Lizzo",
+    "answer": "juice",
+    "accept": [
+     "jos",
+     "saft"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Make It with You",
+    "artist": "Bread",
+    "answer": "bröd",
+    "accept": [
+     "bread"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Butter",
+    "artist": "BTS",
+    "answer": "smör",
+    "accept": [
+     "butter"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Jam",
+    "artist": "Michael Jackson",
+    "answer": "sylt",
+    "accept": [
+     "jam",
+     "marmelad"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rip It Up",
+    "artist": "Orange Juice",
+    "answer": "apelsinjuice",
+    "accept": [
+     "orange juice",
+     "apelsinjos",
+     "juice"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Tea for Two",
+    "artist": "Doris Day",
+    "answer": "te",
+    "accept": [
+     "tea"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Cornflake Girl",
+    "artist": "Tori Amos",
+    "answer": "flingor",
+    "accept": [
+     "cornflakes",
+     "cornflake"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Milk",
+    "artist": "Garbage",
+    "answer": "mjölk",
+    "accept": [
+     "milk"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "kort",
+  "name": "Spel och kort",
+  "emoji": "🃏",
+  "songs": [
+   {
+    "song": "Ace of Spades",
+    "artist": "Motörhead",
+    "answer": "spader ess",
+    "accept": [
+     "ace",
+     "ess",
+     "spader",
+     "spades"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Queen of Hearts",
+    "artist": "Juice Newton",
+    "answer": "hjärter dam",
+    "accept": [
+     "hjärter",
+     "dam",
+     "queen of hearts"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Gambler",
+    "artist": "Kenny Rogers",
+    "answer": "spelare",
+    "accept": [
+     "gambler",
+     "hasardspelare"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Lucky",
+    "artist": "Britney Spears",
+    "answer": "tur",
+    "accept": [
+     "lucky"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Roulette",
+    "artist": "System of a Down",
+    "answer": "roulette",
+    "accept": [
+     "rulett"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Tumbling Dice",
+    "artist": "The Rolling Stones",
+    "answer": "tärningar",
+    "accept": [
+     "dice",
+     "tärning"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Joker",
+    "artist": "Steve Miller Band",
+    "answer": "joker",
+    "accept": [
+     "jokern"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Poker Face",
+    "artist": "Lady Gaga",
+    "answer": "poker",
+    "accept": [
+     "pokerface"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "House of Cards",
+    "artist": "Radiohead",
+    "answer": "kort",
+    "accept": [
+     "cards",
+     "korthus"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Domino",
+    "artist": "Jessie J",
+    "answer": "domino",
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "halsa",
+  "name": "Hälsa och sjukdom",
+  "emoji": "💊",
+  "songs": [
+   {
+    "song": "Bad Medicine",
+    "artist": "Bon Jovi",
+    "answer": "medicin",
+    "accept": [
+     "medicine"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Fever",
+    "artist": "Peggy Lee",
+    "answer": "feber",
+    "accept": [
+     "fever"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Doctor Jones",
+    "artist": "Aqua",
+    "answer": "doktor",
+    "accept": [
+     "doctor",
+     "läkare"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Boys Don't Cry",
+    "artist": "The Cure",
+    "answer": "botemedel",
+    "accept": [
+     "cure",
+     "bota"
+    ],
+    "clue": "artist"
+   },
+   {
+    "song": "Insomnia",
+    "artist": "Faithless",
+    "answer": "sömnlöshet",
+    "accept": [
+     "insomnia",
+     "sömn"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Paranoid",
+    "artist": "Black Sabbath",
+    "answer": "paranoia",
+    "accept": [
+     "paranoid"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Heal the World",
+    "artist": "Michael Jackson",
+    "answer": "läka",
+    "accept": [
+     "heal",
+     "hela"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Toxic",
+    "artist": "Britney Spears",
+    "answer": "gift",
+    "accept": [
+     "toxic",
+     "giftig"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Painkiller",
+    "artist": "Judas Priest",
+    "answer": "smärtstillande",
+    "accept": [
+     "painkiller",
+     "värktablett"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Stressed Out",
+    "artist": "Twenty One Pilots",
+    "answer": "stress",
+    "accept": [
+     "stressed",
+     "stressad"
+    ],
+    "clue": "titel"
+   }
+  ]
+ },
+ {
+  "id": "rorelse",
+  "name": "I rörelse",
+  "emoji": "🏃",
+  "songs": [
+   {
+    "song": "Jump",
+    "artist": "Van Halen",
+    "answer": "hoppa",
+    "accept": [
+     "jump",
+     "hopp"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Walk This Way",
+    "artist": "Aerosmith",
+    "answer": "gå",
+    "accept": [
+     "walk",
+     "promenera"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Run to the Hills",
+    "artist": "Iron Maiden",
+    "answer": "springa",
+    "accept": [
+     "run",
+     "spring"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Fly Away",
+    "artist": "Lenny Kravitz",
+    "answer": "flyga",
+    "accept": [
+     "fly",
+     "flyg"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Crawling",
+    "artist": "Linkin Park",
+    "answer": "krypa",
+    "accept": [
+     "crawl",
+     "crawling",
+     "kryp"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "The Climb",
+    "artist": "Miley Cyrus",
+    "answer": "klättra",
+    "accept": [
+     "climb",
+     "klättring"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Shake It Off",
+    "artist": "Taylor Swift",
+    "answer": "skaka",
+    "accept": [
+     "shake"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Rolling in the Deep",
+    "artist": "Adele",
+    "answer": "rulla",
+    "accept": [
+     "roll",
+     "rolling"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "You Spin Me Round (Like a Record)",
+    "artist": "Dead or Alive",
+    "answer": "snurra",
+    "accept": [
+     "spin",
+     "spinn"
+    ],
+    "clue": "titel"
+   },
+   {
+    "song": "Slide",
+    "artist": "Goo Goo Dolls",
+    "answer": "glida",
+    "accept": [
+     "slide",
+     "rutschkana"
+    ],
+    "clue": "titel"
+   }
+  ]
+ }
+]

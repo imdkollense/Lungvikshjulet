@@ -1,0 +1,84 @@
+/* ---------------- Röda tråden ---------------- */
+body.rt { --thread: #ff4d6d; }
+.rt .host header .title span:first-child { color: var(--thread); }
+
+/* Välj tema */
+.rt-pick-head { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; margin-bottom: 1em; }
+.rt-pick-buttons { display: flex; gap: 0.6em; flex-wrap: wrap; }
+.rt-pick-buttons button { font-size: 0.8em; }
+.rt-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: 0.5em; }
+.rt-theme {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: 0.75em;
+  padding: 0.6em 0.8em;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: none;
+  text-align: left;
+  line-height: 1.15;
+}
+.rt-theme .e { font-size: 1.4em; }
+.rt-theme:hover { background: var(--panel-strong); }
+.rt-theme.used { opacity: 0.35; }
+
+/* Temat presenteras */
+.rt-intro, .rt-round { text-align: center; }
+.rt-intro-label { font-size: 1.3em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; }
+.rt-intro-emoji { font-size: 6em; line-height: 1.2; animation: pop 0.6s ease-out; }
+.rt-intro-name { font-size: 4em; font-weight: 900; color: var(--accent); text-shadow: 0 0 0.4em rgba(255, 210, 63, 0.5); }
+.rt-count { margin-top: 1.5em; font-weight: 800; color: var(--muted); }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Låten */
+.rt-song-head { display: flex; justify-content: space-between; align-items: center; gap: 1em; margin-bottom: 1.5vh; }
+.rt-theme-chip { font-size: 1.6em; font-weight: 900; padding: 0.2em 0.8em; border-radius: 999px; background: var(--panel-strong); border: 3px solid var(--thread); }
+.rt-songno { font-size: 1.3em; font-weight: 900; color: var(--muted); }
+.rt-listen { display: flex; flex-direction: column; align-items: center; gap: 0.6em; padding: 4vh 0 2vh; text-align: center; }
+.rt-eq { height: 5em; gap: 0.4em; }
+.rt-eq i { width: 1em; }
+.rt-listen-text { font-size: 2em; font-weight: 900; }
+.rt-answered { justify-content: center; }
+
+/* Facit */
+.rt-facit { text-align: center; background: var(--panel); border-radius: var(--radius); padding: 1em; margin-bottom: 1em; animation: pop 0.4s ease-out; }
+.rt-facit-answer { font-size: 3em; font-weight: 900; color: var(--accent); text-transform: capitalize; }
+.rt-facit-song { font-size: 1.3em; margin-top: 0.2em; }
+.rt-facit-why { margin-top: 0.4em; font-weight: 700; }
+.rt-answers { display: grid; gap: 0.4em; }
+.rt-answer { display: grid; grid-template-columns: 8em 1fr auto; align-items: center; gap: 0.6em; padding: 0.35em 0.8em; border-radius: 14px; background: var(--panel); font-size: 0.9em; }
+.rt-answer.right { background: rgba(46, 204, 113, 0.2); }
+.rt-answer.wrong { background: rgba(255, 92, 92, 0.14); }
+.rt-answer.none { opacity: 0.55; }
+.rt-parts { display: flex; flex-wrap: wrap; gap: 0.3em; }
+.rt-part { font-size: 0.85em; padding: 0.25em 0.8em; box-shadow: none; font-weight: 800; }
+.rt-part.ok { background: var(--good); color: #04140a; }
+.rt-part.no { background: rgba(255, 255, 255, 0.12); color: var(--text); text-decoration: line-through; text-decoration-color: var(--bad); }
+.rt-part i { font-weight: 600; opacity: 0.7; }
+.rt-points { font-weight: 900; }
+.rt-judge-hint { font-size: 0.65em; margin-top: 0.5em; text-align: center; }
+.standing.off { opacity: 0.5; }
+.rt-round-standings { max-width: 34em; margin: 1.2em auto 0; text-align: left; }
+.rt-round h2 { font-size: 2.2em; margin-top: 0.2em; }
+
+/* ---------------- Mobilen ---------------- */
+.rt-play section { display: flex; flex-direction: column; gap: 0.8rem; }
+.rt-play section.hidden { display: none; }
+.rt-play form { display: grid; gap: 0.6rem; }
+.rt-play input { font-size: 1.2rem; }
+.rt-m-theme { font-size: 1.6rem; font-weight: 900; text-align: center; }
+.rt-m-hard { display: grid; gap: 0.5rem; background: var(--panel); border-radius: 14px; padding: 0.7rem; }
+.rt-m-facit { text-align: center; background: var(--panel); border-radius: var(--radius); padding: 1rem; }
+.rt-m-answer { font-size: 2rem; font-weight: 900; color: var(--accent); text-transform: capitalize; }
+.rt-m-standings { margin-top: 1rem; text-align: left; }
+.rt-m-standings .standing { grid-template-columns: 2em 1fr 0 auto; }
+.standing.me { outline: 3px solid var(--accent); }
+.rt-play #s-result .result { text-align: center; }
+
+@media (max-width: 900px) {
+  .rt-answer { grid-template-columns: 1fr auto; }
+  .rt-parts { grid-column: 1 / -1; grid-row: 2; }
+  .rt-intro-name { font-size: 2.6em; }
+}
