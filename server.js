@@ -8,12 +8,13 @@ const { logoSvg } = require('./src/logos');
 const { createPortraits } = require('./src/portraits');
 const { Game } = require('./src/game');
 const { TimelineGame } = require('./src/timeline');
+const { ThemeGame, loadThemes } = require('./src/tema');
 const { CATEGORIES, DIFFICULTIES, MODES, ALL_CATEGORIES } = require('./src/categories');
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O som lätt förväxlas
 const GAME_MAX_IDLE_MS = 4 * 60 * 60 * 1000;
 
-function createServer({ bank = loadQuestions(), timing, timelineTiming, portraits = createPortraits({ log: console.warn }) } = {}) {
+function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, timelineTiming, themeTiming, portraits = createPortraits({ log: console.warn }) } = {}) {
   const personById = new Map();
   for (const list of Object.values(bank)) for (const q of list) if (q.person) personById.set(q.id, q.person);
   const usable = (q) => !q.person || portraits.usable(q.person);
@@ -29,6 +30,8 @@ function createServer({ bank = loadQuestions(), timing, timelineTiming, portrait
   app.get('/spela', (req, res) => res.sendFile(path.join(publicDir, 'play.html')));
   app.get('/latlinjen', (req, res) => res.sendFile(path.join(publicDir, 'latlinjen.html')));
   app.get('/latlinjen/spela', (req, res) => res.sendFile(path.join(publicDir, 'latlinjen-spela.html')));
+  app.get('/rodatraden', (req, res) => res.sendFile(path.join(publicDir, 'rodatraden.html')));
+  app.get('/rodatraden/spela', (req, res) => res.sendFile(path.join(publicDir, 'rodatraden-spela.html')));
   app.get('/logo/:slug.svg', (req, res) => {
     const svg = logoSvg(req.params.slug);
     if (!svg) return res.status(404).end();
@@ -77,10 +80,10 @@ function createServer({ bank = loadQuestions(), timing, timelineTiming, portrait
 
   function createGame(mode) {
     const code = newCode();
-    const game =
-      mode === 'latlinje'
-        ? new TimelineGame({ code, bank, timing: timelineTiming, onChange: broadcast })
-        : new Game({ code, bank, timing, usable, onChange: broadcast });
+    let game;
+    if (mode === 'latlinje') game = new TimelineGame({ code, bank, timing: timelineTiming, onChange: broadcast });
+    else if (mode === 'tema') game = new ThemeGame({ code, themes, timing: themeTiming, onChange: broadcast });
+    else game = new Game({ code, bank, timing, usable, onChange: broadcast });
     games.set(code, game);
     return game;
   }
@@ -104,7 +107,7 @@ function createServer({ bank = loadQuestions(), timing, timelineTiming, portrait
       leaveHostRooms();
       const mode = opts && opts.mode;
       const game = createGame(mode);
-      if (mode && mode !== 'latlinje') game.setMode(mode);
+      if (mode && mode !== 'latlinje' && mode !== 'tema') game.setMode(mode);
       socket.data = { role: 'host', code: game.code };
       socket.join(`host:${game.code}`);
       reply(ack, { ok: true, code: game.code, hostToken: game.hostToken });
@@ -136,6 +139,11 @@ function createServer({ bank = loadQuestions(), timing, timelineTiming, portrait
       'host:newSong': (g) => call(g, 'newSong'),
       'host:skipTurn': (g) => call(g, 'skipTurn'),
       'host:approveGuess': (g) => call(g, 'approveGuess'),
+      // Röda tråden
+      'host:pickTheme': (g, { themeId } = {}) => call(g, 'pickTheme', themeId),
+      'host:newTheme': (g) => call(g, 'newTheme'),
+      'host:finish': (g) => call(g, 'finish'),
+      'host:judge': (g, { playerId, what } = {}) => call(g, 'judge', playerId, what),
       'host:kick': (g, { playerId } = {}) => {
         const p = g.players.get(playerId);
         if (p) io.to(`player:${p.id}`).emit('kicked');
@@ -175,7 +183,7 @@ function createServer({ bank = loadQuestions(), timing, timelineTiming, portrait
 
     const playerActions = {
       'player:vote': (g, id, payload) => call(g, 'vote', id, payload),
-      'player:answer': (g, id, { index } = {}) => call(g, 'answer', id, index),
+      'player:answer': (g, id, payload = {}) => call(g, 'answer', id, g.kind === 'tema' ? payload : payload.index),
       // Låtlinjen
       'player:place': (g, id, payload) => call(g, 'place', id, payload || {}),
       'player:challenge': (g, id, { gap } = {}) => call(g, 'challenge', id, gap),

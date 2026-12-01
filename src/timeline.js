@@ -626,6 +626,7 @@ class TimelineGame {
 }
 
 module.exports = {
+  artistMatches,
   TimelineGame,
   DEFAULT_TIMING,
   SONG_SOURCES,

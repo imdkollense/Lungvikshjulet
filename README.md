@@ -36,6 +36,30 @@ I lobbyn väljer värden vilka låtlistor som ska ingå (samma låtar som i musi
 
 Låtlinjen behöver Spotify på värdskärmen. Inloggningen fungerar som i frågesporten och man kommer tillbaka till Låtlinjen efteråt. Låtarna spelas från början.
 
+## Röda tråden
+
+Ett musikquiz med teman (`/rodatraden`). Varje tema har tio låtar, och varje låt hänger ihop med temat genom titeln, texten eller artistens namn. Är temat djur och låten Eye of the Tiger är svaret *tiger*. Spelarna går med via **`/spela`** som vanligt.
+
+1. Värden väljer ett av 50 teman på tv:n, eller slumpar. Teman som redan spelats är gråa.
+2. Låtarna spelas via Spotify. Alla skriver kopplingen på mobilen. Facit visas när alla svarat eller tiden (30–90 s) tagit slut.
+3. Rätt koppling ger 1 poäng. Med **svår regel** (väljs i lobbyn) ger rätt låttitel och rätt artist 1 poäng var.
+4. Datorn rättar förlåtande: stavfel, ändelser (tigern, hästar) och svenska eller engelska ord. Värden kan klicka på ett svar på tv:n för att godkänna eller underkänna det.
+5. Efter tio låtar visas ställningen. Välj ett nytt tema, eller avsluta och kora vinnaren med fanfar och fyrverkerier.
+
+Spela i lag genom att använda en mobil per lag och skriva lagnamnet i stället för sitt namn.
+
+Temana ligger i [`questions/teman.json`](questions/teman.json):
+
+```json
+{ "id": "djur", "name": "Djur", "emoji": "🐾", "songs": [
+  { "song": "Eye of the Tiger", "artist": "Survivor", "answer": "tiger", "accept": ["tigrar", "tigers"], "clue": "titel" }
+] }
+```
+
+- `answer` visas som facit. `accept` är fler svar som räknas som rätt.
+- `clue` är `titel`, `artist` eller `text` och visas som förklaring. `why` (valfritt) är en egen förklaring, t.ex. för ordlekar.
+- Varje tema måste ha exakt tio låtar. Servern kontrollerar filen när den startar. `spotifyId` kan låsa en viss version av låten.
+
 ## Kategorier
 
 Musik, Historia, Vetenskap, Nöje, Aktuella nyheter, Företagslogotyper, Kända personer och Sport.

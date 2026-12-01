@@ -60,6 +60,10 @@
         location.replace('/latlinjen/spela');
         return;
       }
+      if (res.game === 'tema') {
+        location.replace('/rodatraden/spela');
+        return;
+      }
       joined = true;
       if (params.has('kod')) history.replaceState(null, '', '/spela');
     });

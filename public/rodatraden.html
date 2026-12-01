@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Röda tråden – värdskärm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/latlinjen.css">
+  <link rel="stylesheet" href="/rodatraden.css">
+</head>
+<body class="rt">
+  <canvas id="fireworks"></canvas>
+  <div class="host rt-host">
+    <header>
+      <div class="title">Röda <span>tråden</span> <span class="mode-name" id="head-theme"></span></div>
+      <div style="display:flex;gap:0.6em;align-items:center">
+        <div id="spotify-badge" class="badge spotify-badge hidden"></div>
+        <div id="code-badge" class="badge hidden"></div>
+      </div>
+    </header>
+
+    <main>
+      <p id="connecting" class="muted" style="text-align:center">Ansluter…</p>
+
+      <!-- Lobby -->
+      <section id="s-lobby" class="hidden">
+        <div class="lobby-grid">
+          <div class="join-card">
+            <img id="qr" alt="QR-kod för att gå med">
+            <div>Gå in på</div>
+            <div class="url" id="join-url"></div>
+            <div>och ange koden</div>
+            <div class="code" id="join-code"></div>
+          </div>
+          <div class="ll-lobby-side">
+            <h2>Väntar på spelare…</h2>
+            <div class="muted">Spelar ni i lag? En mobil per lag, skriv lagnamnet i stället för ditt namn.</div>
+            <div class="player-chips" id="lobby-players"></div>
+            <div class="ll-settings" id="settings"></div>
+            <div class="spotify-box hidden" id="spotify-box">
+              <div><b>🎵 Spotify</b> <span class="muted" id="spotify-text"></span></div>
+              <button id="btn-spotify" class="secondary">Logga in med Spotify</button>
+              <button id="btn-spotify-out" class="secondary hidden">Logga ut</button>
+            </div>
+            <details class="ll-rules">
+              <summary>Så spelar man</summary>
+              <ol>
+                <li>Värden väljer ett tema, till exempel <b>Djur</b>.</li>
+                <li>Tio låtar spelas. Varje låt hänger ihop med temat genom titeln, texten eller artistens namn.</li>
+                <li>Skriv kopplingen på mobilen. Hör du <i>Eye of the Tiger</i> när temat är djur, skriver du <b>tiger</b>.</li>
+                <li>Rätt koppling ger 1 poäng. Med <b>svår regel</b> ger rätt låttitel och rätt artist 1 poäng var.</li>
+                <li>Datorn rättar förlåtande. Värden kan klicka på ett svar för att godkänna eller underkänna det.</li>
+                <li>Efter tio låtar: välj ett nytt tema eller kora vinnaren.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+        <div class="actions"><button id="btn-start" disabled>Välj tema</button></div>
+      </section>
+
+      <!-- Välj tema -->
+      <section id="s-pick" class="hidden">
+        <div class="rt-pick-head">
+          <h2 id="pick-title">Välj ett tema</h2>
+          <div class="rt-pick-buttons">
+            <button id="btn-random">🎲 Slumpa tema</button>
+            <button id="btn-finish-pick" class="secondary hidden">🏆 Avsluta och kora vinnaren</button>
+          </div>
+        </div>
+        <div class="rt-themes" id="themes"></div>
+      </section>
+
+      <!-- Temat presenteras -->
+      <section id="s-intro" class="hidden">
+        <div class="rt-intro">
+          <div class="muted rt-intro-label" id="intro-label">Nästa tema är</div>
+          <div class="rt-intro-emoji" id="intro-emoji"></div>
+          <div class="rt-intro-name" id="intro-name"></div>
+          <div class="muted" id="intro-text">Lyssna efter kopplingen i titeln, texten eller artistens namn.</div>
+          <div class="rt-count" id="intro-count"></div>
+        </div>
+      </section>
+
+      <!-- Låten spelas -->
+      <section id="s-listen" class="hidden">
+        <div class="rt-song-head">
+          <div class="rt-theme-chip" id="listen-theme"></div>
+          <div class="rt-songno" id="listen-songno"></div>
+        </div>
+        <div class="rt-listen">
+          <div class="ll-eq rt-eq"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="rt-listen-text" id="listen-text">Lyssna…</div>
+          <div class="muted" id="listen-sub"></div>
+        </div>
+        <div class="timer"><div id="timer"></div></div>
+        <div class="player-chips rt-answered" id="answered"></div>
+        <div class="actions ll-host-actions">
+          <button id="btn-replay" class="secondary">🔁 Spela från början</button>
+          <button id="btn-reveal" class="secondary">⏭️ Visa facit</button>
+        </div>
+      </section>
+
+      <!-- Facit för en låt -->
+      <section id="s-reveal" class="hidden">
+        <div class="rt-song-head">
+          <div class="rt-theme-chip" id="reveal-theme"></div>
+          <div class="rt-songno" id="reveal-songno"></div>
+        </div>
+        <div class="reveal-grid">
+          <div>
+            <div class="rt-facit">
+              <div class="rt-facit-answer" id="facit-answer"></div>
+              <div class="rt-facit-song" id="facit-song"></div>
+              <div class="muted rt-facit-why" id="facit-why"></div>
+            </div>
+            <div class="rt-answers" id="answers"></div>
+            <div class="muted rt-judge-hint">Klicka på ett svar för att ändra rättningen.</div>
+          </div>
+          <div>
+            <h3 style="margin-bottom:0.5em">Ställning</h3>
+            <div class="standings" id="standings"></div>
+          </div>
+        </div>
+        <div class="actions ll-host-actions">
+          <button id="btn-next">Nästa låt</button>
+        </div>
+      </section>
+
+      <!-- Temat klart -->
+      <section id="s-round" class="hidden">
+        <div class="rt-round">
+          <div class="muted rt-intro-label">Temat är klart</div>
+          <h2 id="round-title"></h2>
+          <div class="standings rt-round-standings" id="round-standings"></div>
+          <div class="actions">
+            <button id="btn-new-theme">🎲 Nytt tema</button>
+            <button id="btn-finish" class="secondary">🏆 Avsluta och kora vinnaren</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final -->
+      <section id="s-final" class="hidden">
+        <div class="final">
+          <div class="winner-label" id="winner-label">Och vinnaren är…</div>
+          <div class="winner-name" id="winner-name"></div>
+          <div class="winner-score" id="winner-score"></div>
+          <div class="standings rt-round-standings" id="final-standings"></div>
+          <div class="actions">
+            <button id="btn-again">Spela igen</button>
+            <button id="btn-new" class="secondary">Nytt spel med ny kod</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="hint" id="hint">Tryck mellanslag för att gå vidare.</p>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/effects.js"></script>
+  <script src="/spotify.js"></script>
+  <script src="/rodatraden.js"></script>
+</body>
+</html>
