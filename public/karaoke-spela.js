@@ -1,0 +1,398 @@
+/* Karaoke, mobilen: välj låtar, och när det är din tur blir mobilen mikrofon och räknar poäng. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const socket = io();
+  const K = window.KaraokeScore;
+  const STORAGE_KEY = 'lungvikshjulet-player'; // samma som frågesporten, så att man går med via /spela
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
+  let state = null;
+  let canSearch = false;
+  let picked = null; // vald video innan den läggs i kön
+  let finishedPerf = null; // låten vars slutpoäng redan skickats
+
+  // ---------- Anslutning ----------
+  function saved() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function forget() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignorera */ }
+  }
+  const toJoin = (drop) => {
+    if (drop) forget();
+    mic.stop();
+    location.replace('/spela');
+  };
+
+  socket.on('connect', () => {
+    const s = saved();
+    if (!s || !s.token) return toJoin();
+    socket.emit('player:join', { code: s.code, name: s.name, token: s.token }, (res) => {
+      if (!res || res.error || res.game !== 'karaoke') toJoin(true);
+    });
+  });
+  socket.on('disconnect', () => {
+    $('connecting').textContent = 'Tappade anslutningen, försöker igen…';
+    $('connecting').classList.remove('hidden');
+  });
+  socket.on('kicked', () => toJoin(true));
+
+  fetch('/api/karaoke/meta').then((r) => r.json()).then((m) => {
+    canSearch = !!m.canSearch;
+    $('add-input').placeholder = canSearch ? 'Sök låt eller klistra in länk' : 'Klistra in YouTube-länk';
+    $('add-form').querySelector('button').textContent = canSearch ? 'Sök' : 'Lägg till';
+    showHelp();
+  }).catch(() => showHelp());
+
+  socket.on('state', (s) => {
+    if (s.game !== 'karaoke') return;
+    if (!s.me) return toJoin(true);
+    state = s;
+    $('connecting').classList.add('hidden');
+    render();
+  });
+
+  const show = (id) => {
+    for (const sec of document.querySelectorAll('main > section')) sec.classList.toggle('hidden', sec.id !== id);
+  };
+  const playerName = (id) => (state.players.find((p) => p.id === id) || { name: '?' }).name;
+  const names = (ids) => ids.map(playerName).join(' & ');
+
+  // ---------- Mikrofonen ----------
+  const mic = {
+    running: false,
+    stream: null,
+    ctx: null,
+    analyser: null,
+    buf: null,
+    timer: null,
+    floor: null,
+    last: 0,
+    lastSend: 0,
+    wake: null,
+    scorer: null, // aktiv poängräkning för en låt
+    perfId: null,
+    level: 0,
+    midi: null,
+
+    async start() {
+      if (this.running) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error(location.protocol === 'https:' ? 'Den här webbläsaren kan inte använda mikrofonen.' : 'Mikrofonen kräver en säker anslutning (https).');
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      // Ljudbehandling stängs av: den förvränger tonhöjden.
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      const src = this.ctx.createMediaStreamSource(this.stream);
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 2048;
+      src.connect(this.analyser);
+      this.buf = new Float32Array(this.analyser.fftSize);
+      this.floor = null;
+      this.last = performance.now();
+      this.running = true;
+      this.timer = setInterval(() => this.frame(), 50);
+      this.keepAwake();
+    },
+
+    async keepAwake() {
+      try {
+        if (navigator.wakeLock && !this.wake) {
+          this.wake = await navigator.wakeLock.request('screen');
+          this.wake.addEventListener('release', () => { this.wake = null; });
+        }
+      } catch (e) { /* inte alla webbläsare */ }
+    },
+
+    stop() {
+      clearInterval(this.timer);
+      this.timer = null;
+      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+      if (this.ctx) this.ctx.close().catch(() => {});
+      if (this.wake) this.wake.release().catch(() => {});
+      this.stream = null;
+      this.ctx = null;
+      this.wake = null;
+      this.running = false;
+      this.level = 0;
+      this.midi = null;
+    },
+
+    frame() {
+      const now = performance.now();
+      const dt = now - this.last;
+      this.last = now;
+      this.analyser.getFloatTimeDomainData(this.buf);
+      const r = K.rms(this.buf);
+      // Bakgrundsnivån (musiken i rummet) följs långsamt uppåt och snabbt nedåt.
+      if (this.floor == null) this.floor = Math.max(r, 0.0005);
+      else if (r < this.floor) this.floor = this.floor * 0.8 + r * 0.2;
+      else this.floor = this.floor * 0.997 + r * 0.003;
+      this.floor = Math.max(this.floor, 0.0005);
+      const aboveDb = 20 * Math.log10(Math.max(r, 1e-6) / this.floor);
+      let midi = null;
+      if (aboveDb > 6 && r > 0.004) {
+        const p = K.detectPitch(this.buf, this.ctx.sampleRate);
+        if (p && p.clarity > 0.85) midi = K.freqToMidi(p.freq);
+      }
+      this.level = Math.max(0, Math.min(1, aboveDb / 30));
+      this.midi = midi;
+      const scoring = this.scorer && state && state.phase === 'sing' && state.performance && state.performance.playing;
+      if (scoring) this.scorer.add({ dt, midi, aboveDb: midi != null ? aboveDb : 0 });
+      if (now - this.lastSend > 200 && state && state.singing && ['ready', 'countdown', 'sing'].includes(state.phase)) {
+        this.lastSend = now;
+        const res = this.scorer ? this.scorer.result() : { score: 0, parts: {} };
+        socket.emit('player:live', { level: this.level, midi, score: res.score, parts: res.parts });
+        updateSingUi(res.score);
+      }
+      updateLevels();
+    },
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && mic.running) mic.keepAwake();
+  });
+
+  function updateLevels() {
+    const w = `${Math.round(mic.level * 100)}%`;
+    $('mic-level').firstElementChild.style.width = w;
+    $('sing-level').style.width = w;
+    $('sing-note').textContent = mic.midi != null ? `♪ ${K.midiToName(mic.midi)}` : '';
+  }
+  function updateSingUi(score) {
+    $('sing-score').textContent = score;
+  }
+
+  async function startMic() {
+    $('mic-error').textContent = '';
+    $('btn-mic').disabled = true;
+    try {
+      await mic.start();
+      socket.emit('player:micReady', { ok: true });
+      render();
+    } catch (e) {
+      const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      $('mic-error').textContent = denied
+        ? 'Mikrofonen är blockerad. Tillåt mikrofon för sajten i webbläsarens inställningar och ladda om sidan.'
+        : (e && e.message) || 'Mikrofonen gick inte att starta.';
+    } finally {
+      $('btn-mic').disabled = false;
+    }
+  }
+  $('btn-mic').onclick = startMic;
+
+  // Skickar slutpoängen en gång per låt och stänger mikrofonen.
+  function finishScoring() {
+    if (mic.scorer && mic.perfId) {
+      finishedPerf = mic.perfId;
+      const res = mic.scorer.result();
+      socket.emit('player:finalScore', { score: res.score, parts: res.parts, key: res.key });
+    }
+    mic.scorer = null;
+    mic.perfId = null;
+    mic.stop();
+  }
+
+  // ---------- Vyer ----------
+  function render() {
+    const s = state;
+    $('me-name').textContent = s.me.name;
+    $('me-score').classList.toggle('hidden', !s.me.best);
+    $('me-score').textContent = `Bäst: ${s.me.best}`;
+    const perf = s.performance;
+
+    if (s.singing && perf) {
+      // Ny låt: förbered poängräkningen.
+      if (mic.perfId !== perf.id && finishedPerf !== perf.id) {
+        mic.perfId = perf.id;
+        mic.scorer = new K.Scorer();
+      }
+      if (s.phase === 'scoring') finishScoring();
+    } else if (mic.scorer || mic.running) {
+      finishScoring();
+    }
+
+    if (s.phase === 'final') return renderFinal();
+    if (s.phase === 'result' && s.result) return renderResult();
+    if (s.singing && perf && ['ready', 'countdown', 'sing'].includes(s.phase)) {
+      if (!mic.running || s.phase === 'ready') return renderMic();
+      return renderSing();
+    }
+    if (s.singing && perf && s.phase === 'scoring') {
+      show('s-sing');
+      $('sing-status').textContent = '🎶 Räknar poäng…';
+      $('sing-note').textContent = '';
+      $('sing-level').style.width = '0';
+      return;
+    }
+    renderHome();
+  }
+
+  function renderMic() {
+    show('s-mic');
+    const perf = state.performance;
+    const others = perf.singers.filter((x) => x.id !== state.me.id).map((x) => x.id);
+    $('mic-title').textContent = others.length ? `Duett med ${names(others)}! 🎤` : 'Din tur! 🎤';
+    $('mic-song').textContent = perf.title;
+    $('btn-mic').classList.toggle('hidden', mic.running);
+    $('mic-level').classList.toggle('hidden', !mic.running);
+    const waiting = perf.singers.filter((x) => !x.ready).map((x) => x.id);
+    $('mic-status').textContent = mic.running
+      ? (waiting.length ? `Redo! Sjung lite för att testa. Väntar på ${names(waiting)}…` : 'Redo! Låten startar strax.')
+      : state.phase === 'ready' ? 'Tryck för att slå på mikrofonen. Tillåt mikrofon om mobilen frågar.' : 'Låten har börjat! Tryck för att sjunga med poäng.';
+  }
+
+  function renderSing() {
+    show('s-sing');
+    const perf = state.performance;
+    $('sing-song').textContent = perf.title;
+    $('sing-status').textContent = state.phase === 'countdown' ? 'Snart börjar låten…'
+      : perf.playing ? '🔴 Poängen räknas' : '⏸ Väntar på att videon ska spela';
+  }
+
+  function showHelp() {
+    const q = $('add-input').value.trim();
+    const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${q} karaoke`.trim())}`;
+    $('add-help').innerHTML = canSearch
+      ? 'Sök på låten, så letas karaokeversioner med text fram.'
+      : `Öppna <a href="${yt}" target="_blank" rel="noopener">YouTube</a>, sök på låten och <b>karaoke</b>, tryck <b>Dela → Kopiera länk</b> och klistra in här.`;
+  }
+  $('add-input').addEventListener('input', () => {
+    if (!canSearch) showHelp();
+  });
+
+  function renderHome() {
+    show('s-home');
+    const s = state;
+    const perf = s.performance;
+    let now = '';
+    if (perf) now = `🎤 ${esc(names(perf.singers.map((x) => x.id)))} sjunger <b>${esc(perf.title)}</b>`;
+    else if (s.queue[0]) now = `Näst på tur: ${esc(names(s.queue[0].singers))} med <b>${esc(s.queue[0].title)}</b>`;
+    if (s.notice && !perf) now = `⚠️ ${esc(s.notice)}${now ? `<br>${now}` : ''}`;
+    $('now').innerHTML = now;
+
+    const cheering = perf && ['countdown', 'sing'].includes(s.phase);
+    $('cheer').classList.toggle('hidden', !cheering);
+    if (cheering && !$('cheer').children.length) {
+      $('cheer').innerHTML = s.cheers.map((e) => `<button type="button" data-cheer="${e}">${e}</button>`).join('');
+    }
+
+    const me = s.me.id;
+    $('queue').innerHTML = s.queue.length
+      ? s.queue.map((e, i) => {
+        const mine = e.singers.includes(me);
+        const btn = mine
+          ? `<button class="secondary" data-leave="${e.id}">${e.addedBy === me ? 'Ta bort' : 'Hoppa av'}</button>`
+          : e.singers.length < 4 ? `<button class="secondary" data-join="${e.id}">Sjung med</button>` : '';
+        return `<div class="ko-m-entry ${mine ? 'mine' : ''}"><div class="no">${i + 1}</div>
+          <div><div class="t">${esc(e.title)}</div><div class="who">🎤 ${esc(names(e.singers))}</div></div>${btn}</div>`;
+      }).join('')
+      : '<div class="muted">Kön är tom. Bli först!</div>';
+  }
+
+  $('cheer').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-cheer]');
+    if (!b) return;
+    socket.emit('player:cheer', { emoji: b.dataset.cheer });
+    if (navigator.vibrate) navigator.vibrate(20);
+  });
+
+  $('queue').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.join) socket.emit('player:joinSong', { entryId: b.dataset.join }, showError);
+    if (b.dataset.leave) socket.emit('player:leaveSong', { entryId: b.dataset.leave }, showError);
+  });
+
+  function showError(res) {
+    $('add-error').textContent = (res && res.error) || '';
+  }
+
+  // ---------- Välj låt ----------
+  function showPreview(v) {
+    picked = v;
+    $('results').innerHTML = '';
+    $('preview').classList.remove('hidden');
+    $('preview').innerHTML = `<img src="${thumb(v.videoId)}" alt="">
+      <div class="t">${esc(v.title || 'YouTube-video')}</div>
+      <div class="row"><button type="button" id="btn-add">🎤 Lägg till i kön</button><button type="button" class="secondary" id="btn-cancel">Avbryt</button></div>`;
+    $('btn-add').onclick = () => {
+      socket.emit('player:addSong', { video: picked.videoId, title: picked.title }, (res) => {
+        if (res && res.error) return showError(res);
+        picked = null;
+        $('preview').classList.add('hidden');
+        $('add-input').value = '';
+        showError(null);
+        if (!canSearch) showHelp();
+      });
+    };
+    $('btn-cancel').onclick = () => {
+      picked = null;
+      $('preview').classList.add('hidden');
+    };
+  }
+
+  $('add-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = $('add-input').value.trim();
+    if (!text) return;
+    showError(null);
+    $('add-input').blur();
+    const v = await fetch(`/api/karaoke/video?v=${encodeURIComponent(text)}`).then((r) => r.json()).catch(() => ({ error: 'Nätverksfel.' }));
+    if (!v.error) {
+      if (v.embeddable === false) return showError({ error: 'Den videon får inte spelas på andra sajter. Välj en annan version.' });
+      return showPreview(v);
+    }
+    if (!canSearch) return showError(v);
+    $('results').innerHTML = '<div class="muted">Söker…</div>';
+    $('preview').classList.add('hidden');
+    const res = await fetch(`/api/karaoke/sok?q=${encodeURIComponent(text)}`).then((r) => r.json()).catch(() => ({ error: 'Nätverksfel.' }));
+    if (res.error) {
+      $('results').innerHTML = '';
+      return showError(res);
+    }
+    $('results').innerHTML = res.results.length
+      ? res.results.map((r) => `<button type="button" class="ko-m-result" data-video="${esc(r.videoId)}" data-title="${esc(r.title)}"><img src="${esc(r.thumb)}" alt=""><span>${esc(r.title)}<small>${esc(r.channel)}</small></span></button>`).join('')
+      : '<div class="muted">Inga träffar. Prova att skriva både låt och artist.</div>';
+  });
+
+  $('results').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-video]');
+    if (b) showPreview({ videoId: b.dataset.video, title: b.dataset.title });
+  });
+
+  // ---------- Resultat och final ----------
+  function cardHtml(sc) {
+    const rt = K.rating(sc.score);
+    return `<div class="ko-m-card">
+      <div><b>${esc(playerName(sc.playerId))}</b></div>
+      <div class="big">${sc.score}</div>
+      <div class="big" style="font-size:1.4rem;color:inherit">${rt.emoji} ${rt.text}</div>
+      <div class="bars">${Object.entries(K.PART_LABELS).map(([k, label]) => `<div class="bar"><span>${label}</span><i><b style="width:${sc.parts[k]}%"></b></i><span>${sc.parts[k]}</span></div>`).join('')}</div>
+    </div>`;
+  }
+
+  function renderResult() {
+    show('s-result');
+    const r = state.result;
+    const mine = r.scores.find((x) => x.playerId === state.me.id);
+    const others = r.scores.filter((x) => x !== mine);
+    $('result').innerHTML = `<div class="muted" style="text-align:center">${esc(r.title)}</div>
+      ${r.newRecord ? '<div class="big" style="text-align:center">🏆 Nytt rekord!</div>' : ''}
+      ${mine ? cardHtml(mine) : ''}
+      ${others.map(cardHtml).join('')}`;
+  }
+
+  function renderFinal() {
+    show('s-final');
+    const winners = state.winnerIds.map(playerName);
+    $('final-title').textContent = state.winnerIds.includes(state.me.id) ? 'Du vann! 🎉' : `${winners.join(' & ')} vann!`;
+    $('final-standings').innerHTML = state.standings
+      .filter((p) => p.songs > 0)
+      .map((p) => `<div class="standing ${p.id === state.me.id ? 'me' : ''}"><span>${p.rank}.</span><span>${esc(p.name)}</span><span>${p.score}</span></div>`)
+      .join('');
+  }
+})();

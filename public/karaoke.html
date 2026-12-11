@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karaoke – värdskärm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/karaoke.css">
+</head>
+<body class="ko">
+  <canvas id="fireworks"></canvas>
+  <div id="cheers" class="ko-cheers"></div>
+  <div class="host ko-host">
+    <header>
+      <div class="title">🎤 <span>Karaoke</span> <span class="mode-name" id="head-song"></span></div>
+      <div id="code-badge" class="badge hidden"></div>
+    </header>
+
+    <main>
+      <p id="connecting" class="muted" style="text-align:center">Ansluter…</p>
+
+      <!-- Kön -->
+      <section id="s-queue" class="hidden">
+        <div class="ko-queue-grid">
+          <div class="ko-col">
+            <div class="join-card ko-join">
+              <img id="qr" alt="QR-kod för att gå med">
+              <div class="url" id="join-url"></div>
+              <div class="code" id="join-code"></div>
+            </div>
+            <div class="ko-setting">
+              <div class="ll-setting-label">Låtlängd</div>
+              <div class="ko-toggles" id="settings"></div>
+            </div>
+          </div>
+
+          <div class="ko-col ko-queue-col">
+            <div class="ko-notice hidden" id="notice"></div>
+            <h2>Kön <span class="muted" id="queue-count"></span></h2>
+            <div class="ko-queue" id="queue"></div>
+            <form class="ko-add" id="add-form" autocomplete="off">
+              <input id="add-input" placeholder="Klistra in YouTube-länk eller sök">
+              <button type="submit" class="secondary">Lägg till</button>
+            </form>
+            <div class="ko-add-singers" id="add-singers"></div>
+            <div class="ko-results" id="add-results"></div>
+            <div class="error" id="add-error"></div>
+          </div>
+
+          <div class="ko-col">
+            <h2>Topplistan</h2>
+            <div class="standings ko-top" id="top"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btn-start">▶ Nästa låt</button>
+          <button id="btn-finish" class="secondary hidden">🏆 Avsluta och kora vinnaren</button>
+        </div>
+      </section>
+
+      <!-- Scenen: video + sångare -->
+      <section id="s-stage" class="hidden">
+        <div class="ko-stage">
+          <div class="ko-video-wrap">
+            <div id="yt"></div>
+            <div class="ko-overlay hidden" id="overlay">
+              <div class="ko-overlay-box">
+                <div class="ko-overlay-title" id="overlay-title"></div>
+                <div class="ko-overlay-text" id="overlay-text"></div>
+                <div class="player-chips ko-ready-chips" id="overlay-chips"></div>
+                <div class="actions" id="overlay-actions"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ko-singers" id="singers"></div>
+        </div>
+        <div class="ko-stage-bar">
+          <div class="ko-now" id="now-title"></div>
+          <div class="ko-limit hidden" id="limit"></div>
+          <button id="btn-end" class="secondary">⏹ Avsluta låten</button>
+          <button id="btn-cancel" class="secondary">✕ Hoppa över</button>
+        </div>
+      </section>
+
+      <!-- Resultat -->
+      <section id="s-result" class="hidden">
+        <div class="ko-result">
+          <div class="ko-record hidden" id="record">🏆 Nytt rekord för kvällen!</div>
+          <div class="muted ko-result-song" id="result-song"></div>
+          <div class="ko-result-cards" id="result-cards"></div>
+          <div class="actions">
+            <button id="btn-back">Tillbaka till kön</button>
+          </div>
+          <div class="muted ko-auto" id="result-auto"></div>
+        </div>
+      </section>
+
+      <!-- Final -->
+      <section id="s-final" class="hidden">
+        <div class="final">
+          <div class="winner-label">Kvällens karaokestjärna är…</div>
+          <div class="winner-name" id="winner-name"></div>
+          <div class="winner-score" id="winner-score"></div>
+          <div class="standings ko-final-standings" id="final-standings"></div>
+          <div class="actions">
+            <button id="btn-again">Sjung en runda till</button>
+            <button id="btn-new" class="secondary">Nytt spel med ny kod</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="hint hidden" id="hint">Tryck mellanslag för att gå vidare.</p>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/effects.js"></script>
+  <script src="/karaoke-score.js"></script>
+  <script src="/karaoke.js"></script>
+</body>
+</html>

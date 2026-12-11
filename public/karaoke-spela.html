@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12082b">
+  <title>Karaoke</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/karaoke.css">
+</head>
+<body class="ko">
+  <div class="play ko-play">
+    <header>
+      <div class="name" id="me-name">Karaoke</div>
+      <div class="badge hidden" id="me-score"></div>
+    </header>
+
+    <main>
+      <p id="connecting" class="muted" style="text-align:center">Ansluter…</p>
+
+      <!-- Kön och välj låt -->
+      <section id="s-home" class="hidden">
+        <div class="ko-now-box" id="now"></div>
+        <div class="ko-m-cheers hidden" id="cheer"></div>
+
+        <h3>Välj en låt att sjunga</h3>
+        <form class="ko-m-add" id="add-form" autocomplete="off">
+          <input id="add-input" placeholder="Klistra in YouTube-länk" enterkeyhint="search">
+          <button type="submit">Sök</button>
+        </form>
+        <div class="ko-m-help muted" id="add-help"></div>
+        <div class="error" id="add-error"></div>
+        <div class="ko-m-preview hidden" id="preview"></div>
+        <div class="ko-m-results" id="results"></div>
+
+        <h3>Kön</h3>
+        <div class="ko-m-queue" id="queue"></div>
+      </section>
+
+      <!-- Sätt på mikrofonen -->
+      <section id="s-mic" class="hidden">
+        <div class="center">
+          <div class="big" id="mic-title">Din tur! 🎤</div>
+          <div class="muted" id="mic-song"></div>
+          <button class="ko-mic-btn" id="btn-mic"><span class="e">🎤</span>Starta mikrofonen</button>
+          <div class="ko-m-level hidden" id="mic-level"><div></div></div>
+          <div class="ko-m-status" id="mic-status"></div>
+          <div class="error" id="mic-error"></div>
+        </div>
+      </section>
+
+      <!-- Sjung -->
+      <section id="s-sing" class="hidden">
+        <div class="center">
+          <div class="muted" id="sing-song"></div>
+          <div class="ko-m-score" id="sing-score">0</div>
+          <div class="ko-m-note" id="sing-note"></div>
+          <div class="ko-m-level"><div id="sing-level"></div></div>
+          <div class="ko-m-status" id="sing-status"></div>
+          <div class="muted">Håll mobilen nära munnen, som en mikrofon. Låt skärmen vara på.</div>
+        </div>
+      </section>
+
+      <!-- Resultat -->
+      <section id="s-result" class="hidden">
+        <div id="result"></div>
+      </section>
+
+      <!-- Final -->
+      <section id="s-final" class="hidden">
+        <div class="center">
+          <div class="huge">🏆</div>
+          <div class="big" id="final-title"></div>
+          <div class="standings" id="final-standings"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/karaoke-score.js"></script>
+  <script src="/karaoke-spela.js"></script>
+</body>
+</html>
