@@ -117,3 +117,20 @@ Bra att veta:
 - [x] Musik via Spotify (värden loggar in med Spotify Premium)
 - [ ] Frågebank med cirka 500 frågor per kategori
 - [ ] Driftsättning på Render
+
+## Karaoke
+
+Sjung till YouTube på tv:n (`/karaoke`). Mobilen är mikrofon och ger poäng på sången. Spelarna går med via **`/spela`** som vanligt.
+
+1. Öppna `/karaoke` på datorn som är kopplad till tv:n och ljudanläggningen.
+2. Spelarna lägger till låtar från mobilen: klistra in en länk från YouTube-appen (**Dela → Kopiera länk**), eller sök om sökning är påslagen (se nedan). Välj gärna en karaokeversion med text. Andra kan trycka **Sjung med** för duett (upp till fyra sångare).
+3. Värden startar nästa låt. Sångarna trycker på 🎤 i mobilen och tillåter mikrofonen. När alla är redo räknar tv:n ner och videon startar.
+4. Under låten visar tv:n varje sångares poäng, ton och en tonkurva live. Publiken kan skicka 👏 🔥 ❤️ som flyger över skärmen.
+5. När videon är slut (eller tiden gått, välj 60/90/120 s eller hela låten) visas poängen 0–1000 med betyg och delbetyg. Topplistan visar kvällens bästa insatser.
+6. Avsluta när ni vill: kvällens karaokestjärna (bästa enskilda insats) koras med fanfar och fyrverkerier.
+
+**Så räknas poängen.** Mobilen kan inte höra vilka toner låten har, så den bedömer sången i sig: *tonsäkerhet* (hur nära varje hållen ton ligger en riktig halvton), *tonart* (om tonerna håller sig i en dur- eller mollskala), *stabilitet* (inget fladder på tonerna), *närvaro* (hur stor del av låten du sjunger) och *energi* (hur tydligt rösten hörs över musiken). Analysen sker helt i mobilens webbläsare (`public/karaoke-score.js`), inget ljud skickas någonstans.
+
+**Tips.** Håll mobilen nära munnen som en mikrofon och låt skärmen vara på. Mikrofon kräver https, vilket Render har. Vissa YouTube-videor får inte spelas på andra sajter; då säger tv:n till och man väljer en annan version.
+
+**Sökning (valfritt).** Lägg in miljövariabeln `YOUTUBE_API_KEY` i Render (en gratis nyckel för YouTube Data API v3 från Google Cloud Console). Då kan man söka på låtar direkt i mobilen, och sökningen letar automatiskt efter karaokeversioner. Gratiskvoten räcker till ungefär 100 sökningar per dag. Utan nyckel fungerar inklistrade länkar.

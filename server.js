@@ -9,12 +9,14 @@ const { createPortraits } = require('./src/portraits');
 const { Game } = require('./src/game');
 const { TimelineGame } = require('./src/timeline');
 const { ThemeGame, loadThemes } = require('./src/tema');
+const { KaraokeGame } = require('./src/karaoke');
+const { createYouTube } = require('./src/youtube');
 const { CATEGORIES, DIFFICULTIES, MODES, ALL_CATEGORIES } = require('./src/categories');
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O som lätt förväxlas
 const GAME_MAX_IDLE_MS = 4 * 60 * 60 * 1000;
 
-function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, timelineTiming, themeTiming, portraits = createPortraits({ log: console.warn }) } = {}) {
+function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, timelineTiming, themeTiming, portraits = createPortraits({ log: console.warn }), youtube = createYouTube(), karaokeTiming } = {}) {
   const personById = new Map();
   for (const list of Object.values(bank)) for (const q of list) if (q.person) personById.set(q.id, q.person);
   const usable = (q) => !q.person || portraits.usable(q.person);
@@ -32,6 +34,11 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
   app.get('/latlinjen/spela', (req, res) => res.sendFile(path.join(publicDir, 'latlinjen-spela.html')));
   app.get('/rodatraden', (req, res) => res.sendFile(path.join(publicDir, 'rodatraden.html')));
   app.get('/rodatraden/spela', (req, res) => res.sendFile(path.join(publicDir, 'rodatraden-spela.html')));
+  app.get('/karaoke', (req, res) => res.sendFile(path.join(publicDir, 'karaoke.html')));
+  app.get('/karaoke/spela', (req, res) => res.sendFile(path.join(publicDir, 'karaoke-spela.html')));
+  app.get('/api/karaoke/sok', async (req, res) => res.json(await youtube.search(req.query.q)));
+  app.get('/api/karaoke/video', async (req, res) => res.json(await youtube.video(req.query.v)));
+  app.get('/api/karaoke/meta', (req, res) => res.json({ canSearch: youtube.canSearch }));
   app.get('/logo/:slug.svg', (req, res) => {
     const svg = logoSvg(req.params.slug);
     if (!svg) return res.status(404).end();
@@ -82,6 +89,7 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
     const code = newCode();
     let game;
     if (mode === 'latlinje') game = new TimelineGame({ code, bank, timing: timelineTiming, onChange: broadcast });
+    else if (mode === 'karaoke') game = new KaraokeGame({ code, timing: karaokeTiming, onChange: broadcast });
     else if (mode === 'tema') game = new ThemeGame({ code, themes, timing: themeTiming, onChange: broadcast });
     else game = new Game({ code, bank, timing, usable, onChange: broadcast });
     games.set(code, game);
@@ -107,7 +115,7 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       leaveHostRooms();
       const mode = opts && opts.mode;
       const game = createGame(mode);
-      if (mode && mode !== 'latlinje' && mode !== 'tema') game.setMode(mode);
+      if (mode && !['latlinje', 'tema', 'karaoke'].includes(mode)) game.setMode(mode);
       socket.data = { role: 'host', code: game.code };
       socket.join(`host:${game.code}`);
       reply(ack, { ok: true, code: game.code, hostToken: game.hostToken });
@@ -144,6 +152,16 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       'host:newTheme': (g) => call(g, 'newTheme'),
       'host:finish': (g) => call(g, 'finish'),
       'host:judge': (g, { playerId, what } = {}) => call(g, 'judge', playerId, what),
+      // Karaoke
+      'host:addSong': (g, payload = {}) => call(g, 'addSong', null, payload),
+      'host:removeSong': (g, payload) => call(g, 'removeSong', payload || {}),
+      'host:moveSong': (g, payload) => call(g, 'moveSong', payload || {}),
+      'host:startSong': (g, payload) => call(g, 'startSong', payload || {}),
+      'host:forceStart': (g) => call(g, 'forceStart'),
+      'host:playback': (g, payload) => call(g, 'playback', payload || {}),
+      'host:endSong': (g) => call(g, 'endSong'),
+      'host:cancelSong': (g, { reason } = {}) => call(g, 'cancelPerformance', reason),
+      'host:backToQueue': (g) => call(g, 'backToQueue'),
       'host:kick': (g, { playerId } = {}) => {
         const p = g.players.get(playerId);
         if (p) io.to(`player:${p.id}`).emit('kicked');
@@ -190,6 +208,12 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       'player:pass': (g, id) => call(g, 'pass', id),
       'player:skipSong': (g, id) => call(g, 'skipSong', id),
       'player:buy': (g, id) => call(g, 'buy', id),
+      // Karaoke
+      'player:addSong': (g, id, payload = {}) => call(g, 'addSong', id, { video: payload.video, title: payload.title }),
+      'player:joinSong': (g, id, payload) => call(g, 'joinSong', id, payload || {}),
+      'player:leaveSong': (g, id, payload) => call(g, 'leaveSong', id, payload || {}),
+      'player:micReady': (g, id, payload) => call(g, 'micReady', id, payload || {}),
+      'player:finalScore': (g, id, payload) => call(g, 'finalScore', id, payload || {}),
     };
     for (const [event, action] of Object.entries(playerActions)) {
       socket.on(event, (payload, ack) => {
@@ -199,6 +223,25 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
         reply(ack, action(game, socket.data.playerId, payload || undefined));
       });
     }
+
+    // Karaoke: löpande poäng och tonhöjd från sångarens mobil, flera gånger per sekund.
+    // Skickas direkt till tv:n utan att hela spelläget skickas ut.
+    socket.on('player:live', (payload) => {
+      const game = playerGame();
+      if (!game || game.kind !== 'karaoke') return;
+      const live = game.live(socket.data.playerId, payload || {});
+      if (live) io.to(`host:${game.code}`).emit('karaoke:live', live);
+    });
+    // Publiken skickar applåder och hjärtan till tv:n.
+    const lastCheer = new Map();
+    socket.on('player:cheer', ({ emoji } = {}) => {
+      const game = playerGame();
+      if (!game || game.kind !== 'karaoke' || !game.performance || !game.cheers || !game.cheers.includes(emoji)) return;
+      const t = Date.now();
+      if (t - (lastCheer.get(socket.id) || 0) < 300) return;
+      lastCheer.set(socket.id, t);
+      io.to(`host:${game.code}`).emit('karaoke:cheer', { emoji, name: game.players.get(socket.data.playerId).name });
+    });
 
     socket.on('player:leave', (_, ack) => {
       const game = playerGame();

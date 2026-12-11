@@ -64,6 +64,10 @@
         location.replace('/rodatraden/spela');
         return;
       }
+      if (res.game === 'karaoke') {
+        location.replace('/karaoke/spela');
+        return;
+      }
       joined = true;
       if (params.has('kod')) history.replaceState(null, '', '/spela');
     });

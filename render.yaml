@@ -9,3 +9,5 @@ services:
     envVars:
       - key: SPOTIFY_CLIENT_ID
         sync: false
+      - key: YOUTUBE_API_KEY # valfri: låtsökning i karaoke
+        sync: false
