@@ -177,6 +177,25 @@ test('låtlängd: låten avslutas när tiden gått, pauser räknas inte', async 
   assert.equal(game.phase, 'scoring');
 });
 
+test('blockerad video: låten hoppas över, samma video tas ur kön och nästa låt startar', () => {
+  const { game, ids } = setup(['Anna', 'Bo']);
+  game.addSong(ids[0], { video: VID, title: 'Final Countdown' });
+  game.addSong(ids[0], { video: VID, title: 'Samma igen' });
+  game.addSong(ids[1], { video: 'abcdefghijk', title: 'Bos låt' });
+  game.startSong();
+  assert.ok(game.videoError({ videoId: 'fel_videoid', reason: 'x' }).error);
+  const res = game.videoError({ videoId: VID, reason: 'får inte spelas på andra sajter' });
+  assert.equal(res.videoId, VID);
+  assert.equal(game.phase, 'ready');
+  assert.equal(game.performance.entry.title, 'Bos låt');
+  assert.equal(game.queue.length, 0);
+  assert.match(game.notice, /Final Countdown gick inte att spela \(får inte spelas på andra sajter\)\. Anna: välj en annan version\./);
+  // Tom kö: tillbaka till kön med meddelandet kvar.
+  game.videoError({ videoId: 'abcdefghijk' });
+  assert.equal(game.phase, 'queue');
+  assert.match(game.notice, /Bos låt/);
+});
+
 test('sångare som lämnar tas bort ur kön och låten avbryts om ingen är kvar', () => {
   const { game, ids } = setup(['Anna', 'Bo']);
   const a = game.addSong(ids[0], { video: VID });
@@ -213,10 +232,25 @@ test('youtube: titel via oEmbed, inbäddning avstängd och sökning med nyckel',
       if (url.includes('blockedvid1')) return { ok: false, status: 401 };
       return { ok: true, status: 200, json: async () => ({ title: 'Dancing Queen (Karaoke)', author_name: 'Sing King' }) };
     }
+    if (url.includes('/videos?')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ items: [
+          { id: VID, status: { embeddable: true, privacyStatus: 'public' }, contentDetails: {} },
+          { id: 'notembedabl', status: { embeddable: false, privacyStatus: 'public' }, contentDetails: {} },
+          { id: 'blockedinse', status: { embeddable: true, privacyStatus: 'public' }, contentDetails: { regionRestriction: { blocked: ['SE', 'NO'] } } },
+          { id: 'onlyinusaaa', status: { embeddable: true, privacyStatus: 'public' }, contentDetails: { regionRestriction: { allowed: ['US'] } } },
+          { id: 'agelimit001', status: { embeddable: true, privacyStatus: 'public' }, contentDetails: { contentRating: { ytRating: 'ytAgeRestricted' } } },
+          { id: 'reportedbad', status: { embeddable: true, privacyStatus: 'public' }, contentDetails: {} },
+        ] }),
+      };
+    }
+    const item = (id, title) => ({ id: { videoId: id }, snippet: { title, channelTitle: 'Kanal', thumbnails: {} } });
     return {
       ok: true,
       status: 200,
-      json: async () => ({ items: [{ id: { videoId: VID }, snippet: { title: 'ABBA &amp; friends', channelTitle: 'Kanal', thumbnails: {} } }] }),
+      json: async () => ({ items: [item(VID, 'ABBA &amp; friends'), item('notembedabl', 'X'), item('blockedinse', 'X'), item('onlyinusaaa', 'X'), item('agelimit001', 'X'), item('reportedbad', 'Spärrad')] }),
     };
   };
   const yt = createYouTube({ apiKey: 'nyckel', fetchImpl });
@@ -224,10 +258,17 @@ test('youtube: titel via oEmbed, inbäddning avstängd och sökning med nyckel',
   assert.equal((await yt.video('blockedvid1')).embeddable, false);
   assert.ok((await yt.video('nej')).error);
   const s = await yt.search('dancing queen');
+  // Bara videor som går att spela här finns kvar.
+  assert.deepEqual(s.results.map((r) => r.videoId), [VID, 'reportedbad']);
   assert.equal(s.results[0].title, 'ABBA & friends');
-  assert.ok(calls.some((u) => u.includes('dancing+queen+karaoke')));
-  await yt.search('dancing queen');
-  assert.equal(calls.filter((u) => u.includes('googleapis')).length, 1); // cache
+  const searchUrl = calls.find((u) => u.includes('/search?'));
+  assert.ok(searchUrl.includes('dancing+queen+karaoke'));
+  assert.ok(searchUrl.includes('videoEmbeddable=true') && searchUrl.includes('videoSyndicated=true') && searchUrl.includes('regionCode=SE'));
+  // En video som tv:n inte fick spela döljs i nästa sökning, även från cachen.
+  yt.markBlocked('reportedbad');
+  assert.deepEqual((await yt.search('dancing queen')).results.map((r) => r.videoId), [VID]);
+  assert.equal((await yt.video('reportedbad')).embeddable, false);
+  assert.equal(calls.filter((u) => u.includes('googleapis')).length, 2); // sökning + videos, sedan cache
   const noKey = createYouTube({ apiKey: '', fetchImpl });
   assert.ok((await noKey.search('x')).noKey);
 });

@@ -271,7 +271,7 @@
     let now = '';
     if (perf) now = `🎤 ${esc(names(perf.singers.map((x) => x.id)))} sjunger <b>${esc(perf.title)}</b>`;
     else if (s.queue[0]) now = `Näst på tur: ${esc(names(s.queue[0].singers))} med <b>${esc(s.queue[0].title)}</b>`;
-    if (s.notice && !perf) now = `⚠️ ${esc(s.notice)}${now ? `<br>${now}` : ''}`;
+    if (s.notice) now = `⚠️ ${esc(s.notice)}${now ? `<br>${now}` : ''}`;
     $('now').innerHTML = now;
 
     const cheering = perf && ['countdown', 'sing'].includes(s.phase);

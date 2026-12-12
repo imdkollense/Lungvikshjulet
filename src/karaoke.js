@@ -39,6 +39,7 @@ function parseVideoId(input) {
 }
 
 const cleanTitle = (t) => (typeof t === 'string' ? t.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE) : '');
+const cleanNotice = (t) => String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
 const clampInt = (v, min, max) => Math.max(min, Math.min(max, Math.round(Number(v) || 0)));
 
 function cleanParts(parts) {
@@ -411,16 +412,34 @@ class KaraokeGame {
     return { ok: true };
   }
 
-  // Videon gick inte att spela (t.ex. inbäddning avstängd). Låten tas bort och tv:n går tillbaka till kön.
+  // Värden hoppar över låten. Tv:n går tillbaka till kön.
   cancelPerformance(reason = 'Låten avbröts.') {
     if (!this.performance) return { error: 'Ingen låt pågår.' };
     this.clearTimers();
     this.performance = null;
-    this.notice = cleanTitle(reason);
+    this.notice = cleanNotice(reason);
     this.phase = 'queue';
     this.endsAt = 0;
     this.changed();
     return { ok: true };
+  }
+
+  // Videon gick inte att spela (t.ex. inbäddning avstängd). Låten tas bort, och samma video
+  // tas bort ur kön, och nästa låt startar direkt så att festen inte stannar upp.
+  videoError({ videoId, reason } = {}) {
+    const perf = this.performance;
+    if (!perf || (videoId && perf.entry.videoId !== videoId)) return { error: 'Ingen sådan låt pågår.' };
+    const blocked = perf.entry.videoId;
+    const who = [...perf.singers.keys()].map((id) => (this.players.get(id) || { name: '?' }).name).join(' & ');
+    this.queue = this.queue.filter((e) => e.videoId !== blocked);
+    this.cancelPerformance(`${perf.entry.title} gick inte att spela${reason ? ` (${reason})` : ''}. ${who}: välj en annan version.`);
+    if (this.queue.length) {
+      const notice = this.notice;
+      this.startSong();
+      this.notice = notice; // startSong nollställer meddelandet, men alla ska se varför låten hoppades över
+      this.changed();
+    }
+    return { ok: true, videoId: blocked };
   }
 
   // Mellanslag på tv:n.

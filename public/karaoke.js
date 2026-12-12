@@ -281,9 +281,9 @@
 
   function onYtError(ev) {
     if (!state || !state.performance) return;
-    const reason = { 100: 'Videon finns inte längre på YouTube.', 101: 'Videon får inte spelas på andra sajter. Välj en annan version.', 150: 'Videon får inte spelas på andra sajter. Välj en annan version.' }[ev.data]
-      || 'Videon gick inte att spela.';
-    socket.emit('host:cancelSong', { reason: `${state.performance.title}: ${reason}` });
+    const reason = { 100: 'finns inte längre', 101: 'får inte spelas på andra sajter', 150: 'får inte spelas på andra sajter' }[ev.data] || '';
+    ytVideo = null;
+    socket.emit('host:videoError', { videoId: state.performance.videoId, reason });
   }
 
   function cueVideo(id) {
@@ -355,7 +355,8 @@
     if (state.phase === 'ready') {
       cueVideo(perf.videoId);
       const chips = perf.singers.map((x) => ({ name: playerName(x.id), done: x.ready }));
-      overlay('🎤 Gör er redo!', `${names(perf.singers.map((x) => x.id))}: tryck på mikrofonknappen i mobilen.`, chips,
+      const skipped = state.notice ? `⚠️ ${state.notice} ` : '';
+      overlay('🎤 Gör er redo!', `${skipped}${names(perf.singers.map((x) => x.id))}: tryck på mikrofonknappen i mobilen.`, chips,
         '<button id="btn-force" class="secondary">Starta ändå</button>');
       $('btn-force').onclick = () => socket.emit('host:forceStart');
       if (window.ytLoadFailed) $('overlay-text').textContent += ' (YouTube gick inte att ladda, kontrollera nätverket.)';

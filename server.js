@@ -162,6 +162,11 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       'host:endSong': (g) => call(g, 'endSong'),
       'host:cancelSong': (g, { reason } = {}) => call(g, 'cancelPerformance', reason),
       'host:backToQueue': (g) => call(g, 'backToQueue'),
+      'host:videoError': (g, payload = {}) => {
+        const res = call(g, 'videoError', payload);
+        if (res.ok) youtube.markBlocked(res.videoId);
+        return res;
+      },
       'host:kick': (g, { playerId } = {}) => {
         const p = g.players.get(playerId);
         if (p) io.to(`player:${p.id}`).emit('kicked');
