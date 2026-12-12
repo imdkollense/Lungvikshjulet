@@ -91,6 +91,7 @@
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       if (this.ctx.state === 'suspended') await this.ctx.resume();
       const src = this.ctx.createMediaStreamSource(this.stream);
+      this.source = src;
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 2048;
       src.connect(this.analyser);
@@ -114,16 +115,17 @@
     stop() {
       clearInterval(this.timer);
       this.timer = null;
+      voice.close();
       if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
       if (this.ctx) this.ctx.close().catch(() => {});
       if (this.wake) this.wake.release().catch(() => {});
       this.stream = null;
+      this.source = null;
       this.ctx = null;
       this.wake = null;
       this.running = false;
       this.level = 0;
       this.midi = null;
-      voice.close();
     },
 
     frame() {
@@ -157,13 +159,22 @@
     },
   };
 
-  // ---------- Rösten till tv:ns högtalare (WebRTC) ----------
-  // Mikrofonljudet skickas direkt till tv-datorn. Servern förmedlar bara uppkopplingen.
-  const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  // ---------- Rösten till tv:ns högtalare ----------
+  // Först försöker mobilen skicka ljudet direkt till tv-datorn (WebRTC, kortast fördröjning).
+  // Kommer den uppkopplingen inte igång inom några sekunder (olika nät, nätverk som blockerar,
+  // mobildata) skickas rösten i stället via servern som komprimerat ljud. Det fungerar alltid
+  // men ger lite längre fördröjning.
+  const RELAY_RATE = 16000; // samplingsfrekvens för ljudet via servern
+  const DIRECT_TIMEOUT_MS = 5000;
+  let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+  fetch('/api/karaoke/ice').then((r) => r.json()).then((d) => { if (Array.isArray(d.iceServers)) iceServers = d.iceServers; }).catch(() => {});
+
   const voice = {
     pc: null,
     sid: null, // id för uppkopplingen, så att svar på en gammal uppkoppling inte blandas ihop
-    state: 'av',
+    state: 'av', // av | connecting | direct | server
+    relay: null, // { proc, mute } när ljudet går via servern
+    timer: null,
 
     wanted() {
       return !!(mic.running && mic.stream && state && state.singing && state.settings.voice);
@@ -171,25 +182,78 @@
 
     async connect() {
       this.close();
-      if (!this.wanted() || !window.RTCPeerConnection) return;
-      const pc = new RTCPeerConnection(RTC_CONFIG);
+      if (!this.wanted()) return;
+      this.state = 'connecting';
+      updateVoiceStatus();
       const sid = Math.random().toString(36).slice(2, 10);
-      this.pc = pc;
       this.sid = sid;
+      this.timer = setTimeout(() => {
+        if (this.sid === sid && this.state !== 'direct') this.startRelay();
+      }, DIRECT_TIMEOUT_MS);
+      if (!window.RTCPeerConnection) return this.startRelay();
+      const pc = new RTCPeerConnection({ iceServers });
+      this.pc = pc;
       for (const t of mic.stream.getAudioTracks()) pc.addTrack(t, mic.stream);
       pc.onicecandidate = (e) => {
         if (e.candidate && this.sid === sid) socket.emit('player:rtc', { sid, candidate: e.candidate.toJSON() });
       };
       pc.onconnectionstatechange = () => {
-        this.state = pc.connectionState;
+        if (this.sid !== sid) return;
+        if (pc.connectionState === 'connected') {
+          this.stopRelay();
+          this.state = 'direct';
+        } else if (['failed', 'disconnected'].includes(pc.connectionState)) {
+          this.startRelay();
+        }
         updateVoiceStatus();
       };
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      if (this.sid !== sid) return;
-      socket.emit('player:rtc', { sid, sdp: pc.localDescription.toJSON() });
-      this.state = 'connecting';
+      try {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        if (this.sid !== sid) return;
+        socket.emit('player:rtc', { sid, sdp: pc.localDescription.toJSON() });
+      } catch (e) {
+        this.startRelay();
+      }
+    },
+
+    // Reservvägen: ta ljudet från mikrofonen, sampla ner och skicka små paket via servern.
+    startRelay() {
+      if (this.relay || !mic.ctx || !mic.source) return;
+      const ctx = mic.ctx;
+      const proc = ctx.createScriptProcessor(2048, 1, 1);
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      const ratio = ctx.sampleRate / RELAY_RATE;
+      proc.onaudioprocess = (e) => {
+        if (this.state !== 'server') return;
+        const input = e.inputBuffer.getChannelData(0);
+        const n = Math.floor(input.length / ratio);
+        const out = new Int16Array(n);
+        for (let i = 0; i < n; i += 1) {
+          // Medelvärde över ursprungssamplen ger ett enkelt filter mot vikning.
+          const a = Math.floor(i * ratio);
+          const b = Math.min(input.length, Math.floor((i + 1) * ratio));
+          let sum = 0;
+          for (let j = a; j < b; j += 1) sum += input[j];
+          const v = Math.max(-1, Math.min(1, sum / Math.max(1, b - a)));
+          out[i] = v * 32767;
+        }
+        socket.emit('player:pcm', out.buffer);
+      };
+      mic.source.connect(proc);
+      proc.connect(mute).connect(ctx.destination); // vissa webbläsare kör bara noder som är kopplade till utgången
+      this.relay = { proc, mute };
+      this.state = 'server';
       updateVoiceStatus();
+    },
+
+    stopRelay() {
+      if (!this.relay) return;
+      try { mic.source && mic.source.disconnect(this.relay.proc); } catch (e) { /* redan frånkopplad */ }
+      this.relay.proc.disconnect();
+      this.relay.proc.onaudioprocess = null;
+      this.relay = null;
     },
 
     async signal(data) {
@@ -203,11 +267,13 @@
 
     // Kopplar upp eller ner när inställningen eller mikrofonen ändras.
     sync() {
-      if (this.wanted() && !this.pc) this.connect().catch(() => {});
-      else if (!this.wanted() && this.pc) this.close();
+      if (this.wanted() && !this.sid) this.connect().catch(() => this.startRelay());
+      else if (!this.wanted() && this.sid) this.close();
     },
 
     close() {
+      clearTimeout(this.timer);
+      this.stopRelay();
       if (this.pc) this.pc.close();
       this.pc = null;
       this.sid = null;
@@ -219,9 +285,9 @@
 
   function updateVoiceStatus() {
     const text = !state || !state.settings.voice ? ''
-      : voice.state === 'connected' ? '🔊 Din röst hörs i högtalarna'
-        : voice.state === 'failed' ? '🔇 Rösten når inte högtalarna (samma wifi som tv-datorn?)'
-          : voice.pc ? '🔊 Kopplar rösten till högtalarna…' : '';
+      : voice.state === 'direct' ? '🔊 Din röst hörs i högtalarna'
+        : voice.state === 'server' ? '🔊 Din röst hörs i högtalarna (via servern)'
+          : voice.state === 'connecting' ? '🔊 Kopplar rösten till högtalarna…' : '';
     for (const id of ['mic-voice', 'sing-voice']) $(id).textContent = text;
   }
 

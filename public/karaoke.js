@@ -399,14 +399,63 @@
     reportedPlaying = null;
   }
 
-  // ---------- Sångarnas röst i högtalarna (WebRTC) ----------
-  // Mobilen skickar mikrofonljudet direkt hit. Ljudet spelas i datorns ljudutgång, alltså anläggningen.
-  const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
-  const VOLUME_KEY = 'lungvikshjulet-karaoke-volym';
-  const voices = new Map(); // spelar-id -> { pc, audio, connected }
+  // ---------- Sångarnas röst i högtalarna ----------
+  // Rösten kommer antingen direkt från mobilen (WebRTC) eller, om det inte går, som små ljudpaket
+  // via servern. Den spelas i datorns ljudutgång, alltså anläggningen.
+  const RELAY_RATE = 16000;
+  const VOLUME_KEY = 'lungvikshjulet-karaoke-rostvolym';
+  const MAX_VOLUME = 500; // procent. Mobilens mikrofon ger ofta svag signal (särskilt iPhone), så det behövs förstärkning.
+  const voices = new Map(); // spelar-id -> { pc, sid, audio, connected, analyser }
+  const relays = new Map(); // spelar-id -> { next, last, analyser }
   const asked = new Set(); // sångare vi bett koppla upp igen (t.ex. efter omladdning av tv:n)
-  let volume = Number(localStorage.getItem(VOLUME_KEY) || 80);
-  if (!Number.isFinite(volume)) volume = 80;
+  let volume = Number(localStorage.getItem(VOLUME_KEY) || 250);
+  if (!Number.isFinite(volume)) volume = 250;
+  let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+  fetch('/api/karaoke/ice').then((r) => r.json()).then((d) => { if (Array.isArray(d.iceServers)) iceServers = d.iceServers; }).catch(() => {});
+  let blocked = false; // webbläsaren stoppade ljudet tills någon klickar
+
+  // Ljudgraf: röst -> master (volym, upp till 500 %) -> kompressor -> högtalarna.
+  // Kompressorn tar ner topparna så att den förstärkta rösten inte spricker.
+  let master = null;
+  function audioCtx() {
+    const ctx = window.Effects.unlockAudio();
+    if (ctx && !master) {
+      master = ctx.createGain();
+      master.gain.value = volume / 100;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -20;
+      comp.knee.value = 10;
+      comp.ratio.value = 8;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.15;
+      master.connect(comp).connect(ctx.destination);
+    }
+    return ctx;
+  }
+  function meter(ctx) {
+    const a = ctx.createAnalyser();
+    a.fftSize = 512;
+    return a;
+  }
+  function levelOf(analyser) {
+    if (!analyser) return 0;
+    const buf = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i += 1) sum += buf[i] * buf[i];
+    const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-6);
+    return Math.max(0, Math.min(1, (db + 60) / 50));
+  }
+
+  // Klick var som helst låser upp ljudet om webbläsaren har stoppat det.
+  function unlock() {
+    const ctx = audioCtx();
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+    for (const v of voices.values()) if (v.audio && v.audio.paused) v.audio.play().then(() => { blocked = false; }).catch(() => {});
+    blocked = false;
+  }
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', unlock);
 
   function closeVoice(id) {
     const v = voices.get(id);
@@ -416,8 +465,9 @@
       v.audio.srcObject = null;
       v.audio.remove();
     }
+    if (v.analyser) v.analyser.disconnect();
+    if (v.source) v.source.disconnect();
     voices.delete(id);
-    markSinger(id);
   }
 
   socket.on('karaoke:rtc', async ({ from, data }) => {
@@ -426,28 +476,38 @@
       closeVoice(from);
       const singing = state.performance && state.performance.singers.some((x) => x.id === from);
       if (!state.settings.voice || !singing) return;
-      const pc = new RTCPeerConnection(RTC_CONFIG);
+      const pc = new RTCPeerConnection({ iceServers });
       const sid = data.sid;
-      const v = { pc, sid, audio: null, connected: false };
+      const v = { pc, sid, audio: null, connected: false, analyser: null };
       voices.set(from, v);
       pc.onicecandidate = (e) => {
         if (e.candidate) socket.emit('host:rtc', { to: from, data: { sid, candidate: e.candidate.toJSON() } });
       };
       pc.onconnectionstatechange = () => {
         v.connected = pc.connectionState === 'connected';
-        markSinger(from);
       };
       pc.ontrack = (e) => {
         // Be webbläsaren spela upp så fort som möjligt i stället för att buffra.
         try { e.receiver.jitterBufferTarget = 0; } catch (err) { /* äldre webbläsare */ }
         try { e.receiver.playoutDelayHint = 0; } catch (err) { /* äldre webbläsare */ }
+        const stream = e.streams[0] || new MediaStream([e.track]);
+        // Ljudet spelas via Web Audio för att kunna förstärkas. Ett tyst audio-element behövs ändå,
+        // annars hämtar Chrome inte ljudet från uppkopplingen.
         const audio = document.createElement('audio');
         audio.autoplay = true;
-        audio.srcObject = e.streams[0] || new MediaStream([e.track]);
-        audio.volume = volume / 100;
+        audio.muted = true;
+        audio.srcObject = stream;
         document.body.appendChild(audio);
         v.audio = audio;
         audio.play().catch(() => {});
+        const ctx = audioCtx();
+        if (ctx) {
+          v.analyser = meter(ctx);
+          v.source = ctx.createMediaStreamSource(stream);
+          v.source.connect(v.analyser);
+          v.analyser.connect(master);
+          if (ctx.state !== 'running') blocked = true;
+        }
       };
       try {
         await pc.setRemoteDescription(data.sdp);
@@ -463,12 +523,48 @@
     }
   });
 
+  // Reservvägen: ljudpaket via servern spelas upp i följd med en liten buffert.
+  socket.on('karaoke:pcm', ({ from, buf }) => {
+    if (!state || !state.settings.voice) return;
+    const ctx = audioCtx();
+    if (!ctx) return;
+    let r = relays.get(from);
+    if (!r) {
+      r = { next: 0, last: 0, analyser: meter(ctx) };
+      r.analyser.connect(master);
+      relays.set(from, r);
+    }
+    r.last = performance.now();
+    if (ctx.state !== 'running') {
+      blocked = true;
+      return;
+    }
+    const pcm = new Int16Array(buf);
+    const ab = ctx.createBuffer(1, pcm.length, RELAY_RATE);
+    const ch = ab.getChannelData(0);
+    for (let i = 0; i < pcm.length; i += 1) ch[i] = pcm[i] / 32768;
+    const src = ctx.createBufferSource();
+    src.buffer = ab;
+    src.connect(r.analyser);
+    const now = ctx.currentTime;
+    // Håll bufferten kort: hamnar vi efter eller för långt fram börjar vi om.
+    if (r.next < now + 0.02 || r.next > now + 0.4) r.next = now + 0.1;
+    src.start(r.next);
+    r.next += ab.duration;
+  });
+
   // Stänger röster som inte ska höras längre och ber sångare som saknar uppkoppling att försöka igen.
   function syncVoices() {
     const perf = state.performance;
     const onStage = perf && ['ready', 'countdown', 'sing'].includes(state.phase);
     const singers = onStage ? perf.singers.map((x) => x.id) : [];
     for (const id of [...voices.keys()]) if (!state.settings.voice || !singers.includes(id)) closeVoice(id);
+    for (const [id, r] of [...relays]) {
+      if (!state.settings.voice || !singers.includes(id)) {
+        r.analyser.disconnect();
+        relays.delete(id);
+      }
+    }
     if (!onStage) asked.clear();
     if (!state.settings.voice) return;
     for (const x of onStage ? perf.singers : []) {
@@ -477,18 +573,40 @@
         asked.add(x.id);
         setTimeout(() => {
           const still = state && state.settings.voice && state.performance && state.performance.singers.some((y) => y.id === x.id);
-          if (still && !voices.has(x.id)) socket.emit('host:rtc', { to: x.id, data: { restart: true } });
+          const r = relays.get(x.id);
+          if (still && !voices.has(x.id) && !(r && performance.now() - r.last < 1500)) socket.emit('host:rtc', { to: x.id, data: { restart: true } });
         }, 3000);
       }
     }
   }
 
-  function markSinger(id) {
-    const el = $(`singer-${id}`);
-    if (!el) return;
+  // Status och nivåmätare per sångare, så att man ser om rösten kommer fram.
+  function voiceStatus(id) {
+    if (!state.settings.voice) return { text: '🔇 Rösten är avstängd', level: 0 };
+    const r = relays.get(id);
+    if (r && performance.now() - r.last < 1500) return { text: '🔊 Via servern', level: levelOf(r.analyser), ok: true };
     const v = voices.get(id);
-    el.querySelector('.mic-on').textContent = v && v.connected ? '🔊' : '';
+    if (v && v.connected) return { text: '🔊 Direkt via wifi', level: levelOf(v.analyser), ok: true };
+    const singer = state.performance && state.performance.singers.find((x) => x.id === id);
+    if (!singer || !singer.ready) return { text: '🎤 Väntar på mikrofonen', level: 0 };
+    return { text: '⏳ Kopplar upp rösten…', level: 0 };
   }
+
+  setInterval(() => {
+    if (!state || !state.performance) return;
+    for (const x of state.performance.singers) {
+      const el = $(`singer-${x.id}`);
+      if (!el) continue;
+      const st = voiceStatus(x.id);
+      el.querySelector('.mic-on').textContent = st.ok ? '🔊' : '';
+      el.querySelector('.voice-st').textContent = st.text;
+      el.querySelector('.voice-lv div').style.width = `${Math.round(st.level * 100)}%`;
+    }
+    const ctx = window.Effects.unlockAudio && master ? master.context : null;
+    const needClick = state.settings.voice && ['ready', 'countdown', 'sing'].includes(state.phase)
+      && (blocked || (ctx && ctx.state !== 'running'));
+    $('sound-unlock').classList.toggle('hidden', !needClick);
+  }, 120);
 
   function renderVoiceControls() {
     const on = state.settings.voice;
@@ -496,6 +614,7 @@
       b.classList.toggle('on', on);
       b.textContent = on ? '🔊 Röst i högtalarna: på' : '🔇 Röst i högtalarna: av';
     }
+    for (const el of document.querySelectorAll('[data-volume-val]')) el.textContent = `${volume} %`;
     for (const r of document.querySelectorAll('[data-volume]')) {
       if (document.activeElement !== r) r.value = volume;
       r.disabled = !on;
@@ -511,8 +630,9 @@
     if (!r) return;
     volume = Number(r.value);
     try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch (err) { /* ignorera */ }
-    for (const v of voices.values()) if (v.audio) v.audio.volume = volume / 100;
+    if (master) master.gain.value = volume / 100;
     for (const other of document.querySelectorAll('[data-volume]')) if (other !== r) other.value = volume;
+    for (const el of document.querySelectorAll('[data-volume-val]')) el.textContent = `${volume} %`;
   });
 
   // ---------- Scenen ----------
@@ -579,11 +699,12 @@
 
   function buildSingers(perf) {
     $('singers').classList.toggle('many', perf.singers.length > 1);
-    setTimeout(() => perf.singers.forEach((x) => markSinger(x.id)));
     $('singers').innerHTML = perf.singers.map((x, i) => `<div class="ko-singer" id="singer-${x.id}" style="--c:${colorOf(i)}">
         <div class="name">${esc(playerName(x.id))}<span class="mic-on"></span></div>
         <div class="score">0</div>
         <div class="note">&nbsp;</div>
+        <div class="voice-st"></div>
+        <div class="ko-level voice-lv" title="Rösten i högtalarna"><div></div></div>
         <div class="ko-level"><div></div></div>
         <canvas></canvas>
         <div class="bars">${Object.entries(PART_LABELS).map(([k, label]) => `<div class="bar"><span>${label}</span><i><b data-part="${k}" style="width:0"></b></i></div>`).join('')}</div>
