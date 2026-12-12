@@ -6,7 +6,7 @@
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      ctx = new AC();
+      ctx = new AC({ latencyHint: 'interactive' }); // kortast möjliga buffert (viktigt för karaokerösten)
     }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;

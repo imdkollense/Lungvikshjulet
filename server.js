@@ -272,6 +272,9 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       io.to(`host:${game.code}`).volatile.emit('karaoke:pcm', { from: socket.data.playerId, buf });
     });
 
+    // Tv:n mäter svarstiden mot servern för att kunna uppskatta röstens fördröjning via servern.
+    socket.on('karaoke:ping', (_, ack) => reply(ack, { ok: true }));
+
     // Publiken skickar applåder och hjärtan till tv:n.
     const lastCheer = new Map();
     socket.on('player:cheer', ({ emoji } = {}) => {
