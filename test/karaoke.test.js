@@ -177,6 +177,25 @@ test('låtlängd: låten avslutas när tiden gått, pauser räknas inte', async 
   assert.equal(game.phase, 'scoring');
 });
 
+test('blockerad video: låten hoppas över, samma video tas ur kön och nästa låt startar', () => {
+  const { game, ids } = setup(['Anna', 'Bo']);
+  game.addSong(ids[0], { video: VID, title: 'Final Countdown' });
+  game.addSong(ids[0], { video: VID, title: 'Samma igen' });
+  game.addSong(ids[1], { video: 'abcdefghijk', title: 'Bos låt' });
+  game.startSong();
+  assert.ok(game.videoError({ videoId: 'fel_videoid', reason: 'x' }).error);
+  const res = game.videoError({ videoId: VID, reason: 'får inte spelas på andra sajter' });
+  assert.equal(res.videoId, VID);
+  assert.equal(game.phase, 'ready');
+  assert.equal(game.performance.entry.title, 'Bos låt');
+  assert.equal(game.queue.length, 0);
+  assert.match(game.notice, /Final Countdown gick inte att spela \(får inte spelas på andra sajter\)\. Anna: välj en annan version\./);
+  // Tom kö: tillbaka till kön med meddelandet kvar.
+  game.videoError({ videoId: 'abcdefghijk' });
+  assert.equal(game.phase, 'queue');
+  assert.match(game.notice, /Bos låt/);
+});
+
 test('sångare som lämnar tas bort ur kön och låten avbryts om ingen är kvar', () => {
   const { game, ids } = setup(['Anna', 'Bo']);
   const a = game.addSong(ids[0], { video: VID });
@@ -213,10 +232,25 @@ test('youtube: titel via oEmbed, inbäddning avstängd och sökning med nyckel',
       if (url.includes('blockedvid1')) return { ok: false, status: 401 };
       return { ok: true, status: 200, json: async () => ({ title: 'Dancing Queen (Karaoke)', author_name: 'Sing King' }) };
     }
+    if (url.includes('/videos?')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ items: [
+          { id: VID, status: { embeddable: true, privacyStatus: 'public' }, contentDetails: {} },
+          { id: 'notembedabl', status: { embeddable: false, privacyStatus: 'public' }, contentDetails: {} },
+          { id: 'blockedinse', status: { embeddable: true, privacyStatus: 'public' }, contentDetails: { regionRestriction: { blocked: ['SE', 'NO'] } } },
+          { id: 'onlyinusaaa', status: { embeddable: true, privacyStatus: 'public' }, contentDetails: { regionRestriction: { allowed: ['US'] } } },
+          { id: 'agelimit001', status: { embeddable: true, privacyStatus: 'public' }, contentDetails: { contentRating: { ytRating: 'ytAgeRestricted' } } },
+          { id: 'reportedbad', status: { embeddable: true, privacyStatus: 'public' }, contentDetails: {} },
+        ] }),
+      };
+    }
+    const item = (id, title) => ({ id: { videoId: id }, snippet: { title, channelTitle: 'Kanal', thumbnails: {} } });
     return {
       ok: true,
       status: 200,
-      json: async () => ({ items: [{ id: { videoId: VID }, snippet: { title: 'ABBA &amp; friends', channelTitle: 'Kanal', thumbnails: {} } }] }),
+      json: async () => ({ items: [item(VID, 'ABBA &amp; friends'), item('notembedabl', 'X'), item('blockedinse', 'X'), item('onlyinusaaa', 'X'), item('agelimit001', 'X'), item('reportedbad', 'Spärrad')] }),
     };
   };
   const yt = createYouTube({ apiKey: 'nyckel', fetchImpl });
@@ -224,10 +258,17 @@ test('youtube: titel via oEmbed, inbäddning avstängd och sökning med nyckel',
   assert.equal((await yt.video('blockedvid1')).embeddable, false);
   assert.ok((await yt.video('nej')).error);
   const s = await yt.search('dancing queen');
+  // Bara videor som går att spela här finns kvar.
+  assert.deepEqual(s.results.map((r) => r.videoId), [VID, 'reportedbad']);
   assert.equal(s.results[0].title, 'ABBA & friends');
-  assert.ok(calls.some((u) => u.includes('dancing+queen+karaoke')));
-  await yt.search('dancing queen');
-  assert.equal(calls.filter((u) => u.includes('googleapis')).length, 1); // cache
+  const searchUrl = calls.find((u) => u.includes('/search?'));
+  assert.ok(searchUrl.includes('dancing+queen+karaoke'));
+  assert.ok(searchUrl.includes('videoEmbeddable=true') && searchUrl.includes('videoSyndicated=true') && searchUrl.includes('regionCode=SE'));
+  // En video som tv:n inte fick spela döljs i nästa sökning, även från cachen.
+  yt.markBlocked('reportedbad');
+  assert.deepEqual((await yt.search('dancing queen')).results.map((r) => r.videoId), [VID]);
+  assert.equal((await yt.video('reportedbad')).embeddable, false);
+  assert.equal(calls.filter((u) => u.includes('googleapis')).length, 2); // sökning + videos, sedan cache
   const noKey = createYouTube({ apiKey: '', fetchImpl });
   assert.ok((await noKey.search('x')).noKey);
 });
@@ -291,6 +332,85 @@ test('karaoke via websockets: tv, sångare och publik', async () => {
     host.close();
     singer.close();
     fan.close();
+    for (const g of serverGames.values()) g.destroy();
+    io.close();
+    server.close();
+  }
+});
+
+// ---------- Låtlistan ----------
+
+test('låtlistan i questions/karaoke.json är giltig och har alla kategorier fyllda', () => {
+  const { loadCatalog, validateCatalog } = require('../src/catalog');
+  const data = loadCatalog();
+  assert.ok(data.songs.length >= 150);
+  for (const c of data.categories) assert.ok(data.songs.filter((s) => s.cat === c.id).length >= 10, c.id);
+  assert.ok(validateCatalog({ categories: [{ id: 'a', name: 'A' }], songs: [{ id: 'x', song: 'S', artist: 'A', cat: 'b' }] }).some((e) => e.includes('okänd kategori')));
+});
+
+test('låtlistan letar upp en spelbar video en gång och byter om den blockeras', async () => {
+  const { createCatalog } = require('../src/catalog');
+  const data = {
+    categories: [{ id: 'pop', name: 'Pop', emoji: '🎵' }],
+    songs: [
+      { id: 'abba', song: 'Dancing Queen', artist: 'ABBA', cat: 'pop' },
+      { id: 'fast', song: 'Fast', artist: 'X', cat: 'pop', videoId: 'fastvideo01' },
+    ],
+  };
+  let searches = 0;
+  const blocked = new Set();
+  const youtube = {
+    canSearch: true,
+    isBlocked: (id) => blocked.has(id),
+    search: async (q) => {
+      searches += 1;
+      assert.equal(q, 'ABBA Dancing Queen karaoke');
+      return { results: [{ videoId: blocked.has('first000001') ? 'second00002' : 'first000001' }] };
+    },
+  };
+  const cat = createCatalog({ data, youtube });
+  assert.deepEqual(await cat.resolve('fast'), { videoId: 'fastvideo01', title: 'X – Fast' });
+  const [a, b] = await Promise.all([cat.resolve('abba'), cat.resolve('abba')]);
+  assert.deepEqual(a, { videoId: 'first000001', title: 'ABBA – Dancing Queen' });
+  assert.deepEqual(b, a);
+  assert.equal(searches, 1);
+  blocked.add('first000001');
+  assert.equal((await cat.resolve('abba')).videoId, 'second00002');
+  assert.ok((await cat.resolve('finns-inte')).error);
+  const noKey = createCatalog({ data, youtube: { ...youtube, canSearch: false } });
+  assert.match((await noKey.resolve('abba')).error, /YOUTUBE_API_KEY/);
+  assert.equal(noKey.list().canPlay, false);
+});
+
+test('låtlistan via websockets: mobilen och tv:n lägger till låtar', async () => {
+  const youtube = {
+    canSearch: true,
+    isBlocked: () => false,
+    markBlocked: () => {},
+    search: async () => ({ results: [{ videoId: VID }] }),
+    video: async () => ({ error: 'x' }),
+  };
+  const { server, io, games: serverGames } = createServer({ youtube });
+  await new Promise((r) => server.listen(0, r));
+  const url = `http://localhost:${server.address().port}`;
+  const host = connect(url);
+  const p = connect(url);
+  try {
+    const created = await emit(host, 'host:create', { mode: 'karaoke' });
+    const j = await emit(p, 'player:join', { code: created.code, name: 'Peter' });
+    const list = await fetch(`${url}/api/karaoke/katalog`).then((r) => r.json());
+    assert.ok(list.canPlay);
+    const song = list.songs.find((s) => s.song === 'The Final Countdown');
+    assert.ok((await emit(p, 'player:addCatalog', { songId: song.id })).ok);
+    assert.match((await emit(host, 'host:addCatalog', { songId: song.id, singers: [] })).error, /Välj vem/);
+    assert.ok((await emit(host, 'host:addCatalog', { songId: song.id, singers: [j.playerId] })).ok);
+    const g = serverGames.get(created.code);
+    assert.equal(g.queue.length, 2);
+    assert.equal(g.queue[0].title, 'Europe – The Final Countdown');
+    assert.equal(g.queue[0].videoId, VID);
+  } finally {
+    host.close();
+    p.close();
     for (const g of serverGames.values()) g.destroy();
     io.close();
     server.close();

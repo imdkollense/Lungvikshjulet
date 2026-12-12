@@ -41,6 +41,7 @@
             <div class="ko-notice hidden" id="notice"></div>
             <h2>Kön <span class="muted" id="queue-count"></span></h2>
             <div class="ko-queue" id="queue"></div>
+            <button type="button" class="ko-cat-open hidden" id="btn-catalog">📖 Välj ur låtlistan</button>
             <form class="ko-add" id="add-form" autocomplete="off">
               <input id="add-input" placeholder="Klistra in YouTube-länk eller sök">
               <button type="submit" class="secondary">Lägg till</button>
@@ -112,6 +113,21 @@
         </div>
       </section>
 
+      <!-- Låtlistan -->
+      <div class="ko-catalog hidden" id="catalog">
+        <div class="ko-catalog-box">
+          <div class="ko-catalog-head">
+            <h2>📖 Låtlistan</h2>
+            <input id="cat-filter" placeholder="Filtrera på låt eller artist" autocomplete="off">
+            <button type="button" class="secondary" id="btn-catalog-close">✕ Stäng</button>
+          </div>
+          <div class="ko-add-singers" id="cat-singers"></div>
+          <div class="ko-cat-tabs" id="cat-tabs"></div>
+          <div class="ko-cat-songs" id="cat-songs"></div>
+          <div class="ko-cat-status" id="cat-status"></div>
+        </div>
+      </div>
+
       <p class="hint hidden" id="hint">Tryck mellanslag för att gå vidare.</p>
     </main>
   </div>
@@ -119,6 +135,7 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/effects.js"></script>
   <script src="/karaoke-score.js"></script>
+  <script src="/karaoke-katalog.js"></script>
   <script src="/karaoke.js"></script>
 </body>
 </html>

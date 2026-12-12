@@ -1,0 +1,1040 @@
+{
+ "categories": [
+  {
+   "id": "svenskt",
+   "name": "Svenska klassiker",
+   "emoji": "🇸🇪"
+  },
+  {
+   "id": "schlager",
+   "name": "Schlager & Melodifestivalen",
+   "emoji": "🪩"
+  },
+  {
+   "id": "70",
+   "name": "70-tal",
+   "emoji": "🕺"
+  },
+  {
+   "id": "80",
+   "name": "80-tal",
+   "emoji": "📼"
+  },
+  {
+   "id": "90",
+   "name": "90-tal",
+   "emoji": "💿"
+  },
+  {
+   "id": "00",
+   "name": "2000-tal",
+   "emoji": "📱"
+  },
+  {
+   "id": "nya",
+   "name": "2010-tal och nyare",
+   "emoji": "✨"
+  },
+  {
+   "id": "rock",
+   "name": "Rock & hårdrock",
+   "emoji": "🎸"
+  },
+  {
+   "id": "duett",
+   "name": "Duetter",
+   "emoji": "💞"
+  },
+  {
+   "id": "film",
+   "name": "Film, musikal & Disney",
+   "emoji": "🎬"
+  }
+ ],
+ "songs": [
+  {
+   "id": "lasse-berghagen-stockholm-i-mitt-hjarta",
+   "song": "Stockholm i mitt hjärta",
+   "artist": "Lasse Berghagen",
+   "cat": "svenskt"
+  },
+  {
+   "id": "ted-gardestad-sol-vind-och-vatten",
+   "song": "Sol, vind och vatten",
+   "artist": "Ted Gärdestad",
+   "cat": "svenskt"
+  },
+  {
+   "id": "ted-gardestad-jag-vill-ha-en-egen-mane",
+   "song": "Jag vill ha en egen måne",
+   "artist": "Ted Gärdestad",
+   "cat": "svenskt"
+  },
+  {
+   "id": "lars-winnerback-hugger-i-sten",
+   "song": "Hugger i sten",
+   "artist": "Lars Winnerbäck",
+   "cat": "svenskt"
+  },
+  {
+   "id": "hakan-hellstrom-kann-ingen-sorg-for-mig-",
+   "song": "Känn ingen sorg för mig Göteborg",
+   "artist": "Håkan Hellström",
+   "cat": "svenskt"
+  },
+  {
+   "id": "kent-dom-andra",
+   "song": "Dom andra",
+   "artist": "Kent",
+   "cat": "svenskt"
+  },
+  {
+   "id": "tomas-ledin-sommaren-ar-kort",
+   "song": "Sommaren är kort",
+   "artist": "Tomas Ledin",
+   "cat": "svenskt"
+  },
+  {
+   "id": "tomas-ledin-en-del-av-mitt-hjarta",
+   "song": "En del av mitt hjärta",
+   "artist": "Tomas Ledin",
+   "cat": "svenskt"
+  },
+  {
+   "id": "eva-dahlgren-angeln-i-rummet",
+   "song": "Ängeln i rummet",
+   "artist": "Eva Dahlgren",
+   "cat": "svenskt"
+  },
+  {
+   "id": "ulf-lundell-oppna-landskap",
+   "song": "Öppna landskap",
+   "artist": "Ulf Lundell",
+   "cat": "svenskt"
+  },
+  {
+   "id": "gyllene-tider-sommartider",
+   "song": "Sommartider",
+   "artist": "Gyllene Tider",
+   "cat": "svenskt"
+  },
+  {
+   "id": "gyllene-tider-nar-vi-tva-blir-en",
+   "song": "När vi två blir en",
+   "artist": "Gyllene Tider",
+   "cat": "svenskt"
+  },
+  {
+   "id": "magnus-uggla-jag-och-min-far",
+   "song": "Jag och min far",
+   "artist": "Magnus Uggla",
+   "cat": "svenskt"
+  },
+  {
+   "id": "magnus-uggla-varning-pa-stan",
+   "song": "Varning på stan",
+   "artist": "Magnus Uggla",
+   "cat": "svenskt"
+  },
+  {
+   "id": "lisa-nilsson-himlen-runt-hornet",
+   "song": "Himlen runt hörnet",
+   "artist": "Lisa Nilsson",
+   "cat": "svenskt"
+  },
+  {
+   "id": "petter-logiskt",
+   "song": "Logiskt",
+   "artist": "Petter",
+   "cat": "svenskt"
+  },
+  {
+   "id": "laleh-some-die-young",
+   "song": "Some Die Young",
+   "artist": "Laleh",
+   "cat": "svenskt"
+  },
+  {
+   "id": "veronica-maggio-jag-kommer",
+   "song": "Jag kommer",
+   "artist": "Veronica Maggio",
+   "cat": "svenskt"
+  },
+  {
+   "id": "miss-li-dancing-the-whole-way-home",
+   "song": "Dancing the Whole Way Home",
+   "artist": "Miss Li",
+   "cat": "svenskt"
+  },
+  {
+   "id": "peter-lemarc-little-willie-john",
+   "song": "Little Willie John",
+   "artist": "Peter LeMarc",
+   "cat": "svenskt"
+  },
+  {
+   "id": "bo-kaspers-orkester-undantag",
+   "song": "Undantag",
+   "artist": "Bo Kaspers Orkester",
+   "cat": "svenskt"
+  },
+  {
+   "id": "kikki-danielsson-papaya-coconut",
+   "song": "Papaya Coconut",
+   "artist": "Kikki Danielsson",
+   "cat": "svenskt"
+  },
+  {
+   "id": "abba-waterloo",
+   "song": "Waterloo",
+   "artist": "ABBA",
+   "cat": "schlager"
+  },
+  {
+   "id": "carola-fangad-av-en-stormvind",
+   "song": "Fångad av en stormvind",
+   "artist": "Carola",
+   "cat": "schlager"
+  },
+  {
+   "id": "loreen-euphoria",
+   "song": "Euphoria",
+   "artist": "Loreen",
+   "cat": "schlager"
+  },
+  {
+   "id": "mans-zelmerlow-heroes",
+   "song": "Heroes",
+   "artist": "Måns Zelmerlöw",
+   "cat": "schlager"
+  },
+  {
+   "id": "herreys-diggi-loo-diggi-ley",
+   "song": "Diggi-loo diggi-ley",
+   "artist": "Herreys",
+   "cat": "schlager"
+  },
+  {
+   "id": "charlotte-perrelli-hero",
+   "song": "Hero",
+   "artist": "Charlotte Perrelli",
+   "cat": "schlager"
+  },
+  {
+   "id": "lena-philipsson-det-gor-ont",
+   "song": "Det gör ont",
+   "artist": "Lena Philipsson",
+   "cat": "schlager"
+  },
+  {
+   "id": "arvingarna-eloise",
+   "song": "Eloise",
+   "artist": "Arvingarna",
+   "cat": "schlager"
+  },
+  {
+   "id": "lotta-engberg-fyra-bugg-en-coca-cola",
+   "song": "Fyra Bugg & en Coca Cola",
+   "artist": "Lotta Engberg",
+   "cat": "schlager"
+  },
+  {
+   "id": "sanna-nielsen-undo",
+   "song": "Undo",
+   "artist": "Sanna Nielsen",
+   "cat": "schlager"
+  },
+  {
+   "id": "danny-saucedo-amazing",
+   "song": "Amazing",
+   "artist": "Danny Saucedo",
+   "cat": "schlager"
+  },
+  {
+   "id": "linda-bengtzing-alla-flickor",
+   "song": "Alla flickor",
+   "artist": "Linda Bengtzing",
+   "cat": "schlager"
+  },
+  {
+   "id": "shirley-clamp-min-karlek",
+   "song": "Min kärlek",
+   "artist": "Shirley Clamp",
+   "cat": "schlager"
+  },
+  {
+   "id": "after-dark-la-dolce-vita",
+   "song": "La dolce vita",
+   "artist": "After Dark",
+   "cat": "schlager"
+  },
+  {
+   "id": "martin-stenmarck-7milakliv",
+   "song": "7milakliv",
+   "artist": "Martin Stenmarck",
+   "cat": "schlager"
+  },
+  {
+   "id": "thorsten-flinck-jag-ringer-pa-fredag",
+   "song": "Jag ringer på fredag",
+   "artist": "Thorsten Flinck",
+   "cat": "schlager"
+  },
+  {
+   "id": "cornelia-jakobs-hold-me-closer",
+   "song": "Hold Me Closer",
+   "artist": "Cornelia Jakobs",
+   "cat": "schlager"
+  },
+  {
+   "id": "loreen-tattoo",
+   "song": "Tattoo",
+   "artist": "Loreen",
+   "cat": "schlager"
+  },
+  {
+   "id": "abba-dancing-queen",
+   "song": "Dancing Queen",
+   "artist": "ABBA",
+   "cat": "70"
+  },
+  {
+   "id": "abba-mamma-mia",
+   "song": "Mamma Mia",
+   "artist": "ABBA",
+   "cat": "70"
+  },
+  {
+   "id": "queen-bohemian-rhapsody",
+   "song": "Bohemian Rhapsody",
+   "artist": "Queen",
+   "cat": "70"
+  },
+  {
+   "id": "gloria-gaynor-i-will-survive",
+   "song": "I Will Survive",
+   "artist": "Gloria Gaynor",
+   "cat": "70"
+  },
+  {
+   "id": "bee-gees-stayin-alive",
+   "song": "Stayin' Alive",
+   "artist": "Bee Gees",
+   "cat": "70"
+  },
+  {
+   "id": "elton-john-your-song",
+   "song": "Your Song",
+   "artist": "Elton John",
+   "cat": "70"
+  },
+  {
+   "id": "village-people-y-m-c-a",
+   "song": "Y.M.C.A.",
+   "artist": "Village People",
+   "cat": "70"
+  },
+  {
+   "id": "boney-m-rasputin",
+   "song": "Rasputin",
+   "artist": "Boney M.",
+   "cat": "70"
+  },
+  {
+   "id": "fleetwood-mac-dreams",
+   "song": "Dreams",
+   "artist": "Fleetwood Mac",
+   "cat": "70"
+  },
+  {
+   "id": "abba-take-a-chance-on-me",
+   "song": "Take a Chance on Me",
+   "artist": "ABBA",
+   "cat": "70"
+  },
+  {
+   "id": "rod-stewart-da-ya-think-i-m-sexy",
+   "song": "Da Ya Think I'm Sexy?",
+   "artist": "Rod Stewart",
+   "cat": "70"
+  },
+  {
+   "id": "earth-wind-fire-september",
+   "song": "September",
+   "artist": "Earth, Wind & Fire",
+   "cat": "70"
+  },
+  {
+   "id": "donna-summer-hot-stuff",
+   "song": "Hot Stuff",
+   "artist": "Donna Summer",
+   "cat": "70"
+  },
+  {
+   "id": "neil-diamond-sweet-caroline",
+   "song": "Sweet Caroline",
+   "artist": "Neil Diamond",
+   "cat": "70"
+  },
+  {
+   "id": "john-denver-take-me-home-country-roads",
+   "song": "Take Me Home, Country Roads",
+   "artist": "John Denver",
+   "cat": "70"
+  },
+  {
+   "id": "europe-the-final-countdown",
+   "song": "The Final Countdown",
+   "artist": "Europe",
+   "cat": "80"
+  },
+  {
+   "id": "roxette-it-must-have-been-love",
+   "song": "It Must Have Been Love",
+   "artist": "Roxette",
+   "cat": "80"
+  },
+  {
+   "id": "roxette-the-look",
+   "song": "The Look",
+   "artist": "Roxette",
+   "cat": "80"
+  },
+  {
+   "id": "a-ha-take-on-me",
+   "song": "Take On Me",
+   "artist": "a-ha",
+   "cat": "80"
+  },
+  {
+   "id": "whitney-houston-i-wanna-dance-with-someb",
+   "song": "I Wanna Dance with Somebody",
+   "artist": "Whitney Houston",
+   "cat": "80"
+  },
+  {
+   "id": "cyndi-lauper-girls-just-want-to-have-fun",
+   "song": "Girls Just Want to Have Fun",
+   "artist": "Cyndi Lauper",
+   "cat": "80"
+  },
+  {
+   "id": "bon-jovi-livin-on-a-prayer",
+   "song": "Livin' on a Prayer",
+   "artist": "Bon Jovi",
+   "cat": "80"
+  },
+  {
+   "id": "journey-don-t-stop-believin",
+   "song": "Don't Stop Believin'",
+   "artist": "Journey",
+   "cat": "80"
+  },
+  {
+   "id": "michael-jackson-billie-jean",
+   "song": "Billie Jean",
+   "artist": "Michael Jackson",
+   "cat": "80"
+  },
+  {
+   "id": "madonna-like-a-prayer",
+   "song": "Like a Prayer",
+   "artist": "Madonna",
+   "cat": "80"
+  },
+  {
+   "id": "bonnie-tyler-total-eclipse-of-the-heart",
+   "song": "Total Eclipse of the Heart",
+   "artist": "Bonnie Tyler",
+   "cat": "80"
+  },
+  {
+   "id": "toto-africa",
+   "song": "Africa",
+   "artist": "Toto",
+   "cat": "80"
+  },
+  {
+   "id": "queen-i-want-to-break-free",
+   "song": "I Want to Break Free",
+   "artist": "Queen",
+   "cat": "80"
+  },
+  {
+   "id": "wham-last-christmas",
+   "song": "Last Christmas",
+   "artist": "Wham!",
+   "cat": "80"
+  },
+  {
+   "id": "kim-wilde-kids-in-america",
+   "song": "Kids in America",
+   "artist": "Kim Wilde",
+   "cat": "80"
+  },
+  {
+   "id": "tears-for-fears-everybody-wants-to-rule-",
+   "song": "Everybody Wants to Rule the World",
+   "artist": "Tears for Fears",
+   "cat": "80"
+  },
+  {
+   "id": "rick-astley-never-gonna-give-you-up",
+   "song": "Never Gonna Give You Up",
+   "artist": "Rick Astley",
+   "cat": "80"
+  },
+  {
+   "id": "dolly-parton-9-to-5",
+   "song": "9 to 5",
+   "artist": "Dolly Parton",
+   "cat": "80"
+  },
+  {
+   "id": "backstreet-boys-i-want-it-that-way",
+   "song": "I Want It That Way",
+   "artist": "Backstreet Boys",
+   "cat": "90"
+  },
+  {
+   "id": "spice-girls-wannabe",
+   "song": "Wannabe",
+   "artist": "Spice Girls",
+   "cat": "90"
+  },
+  {
+   "id": "britney-spears-baby-one-more-time",
+   "song": "...Baby One More Time",
+   "artist": "Britney Spears",
+   "cat": "90"
+  },
+  {
+   "id": "ace-of-base-all-that-she-wants",
+   "song": "All That She Wants",
+   "artist": "Ace of Base",
+   "cat": "90"
+  },
+  {
+   "id": "dr-alban-it-s-my-life",
+   "song": "It's My Life",
+   "artist": "Dr. Alban",
+   "cat": "90"
+  },
+  {
+   "id": "aqua-barbie-girl",
+   "song": "Barbie Girl",
+   "artist": "Aqua",
+   "cat": "90"
+  },
+  {
+   "id": "oasis-wonderwall",
+   "song": "Wonderwall",
+   "artist": "Oasis",
+   "cat": "90"
+  },
+  {
+   "id": "alanis-morissette-ironic",
+   "song": "Ironic",
+   "artist": "Alanis Morissette",
+   "cat": "90"
+  },
+  {
+   "id": "celine-dion-my-heart-will-go-on",
+   "song": "My Heart Will Go On",
+   "artist": "Celine Dion",
+   "cat": "90"
+  },
+  {
+   "id": "no-doubt-don-t-speak",
+   "song": "Don't Speak",
+   "artist": "No Doubt",
+   "cat": "90"
+  },
+  {
+   "id": "hanson-mmmbop",
+   "song": "MMMBop",
+   "artist": "Hanson",
+   "cat": "90"
+  },
+  {
+   "id": "cher-believe",
+   "song": "Believe",
+   "artist": "Cher",
+   "cat": "90"
+  },
+  {
+   "id": "las-ketchup-the-ketchup-song-asereje",
+   "song": "The Ketchup Song (Aserejé)",
+   "artist": "Las Ketchup",
+   "cat": "90"
+  },
+  {
+   "id": "robbie-williams-angels",
+   "song": "Angels",
+   "artist": "Robbie Williams",
+   "cat": "90"
+  },
+  {
+   "id": "eagle-eye-cherry-save-tonight",
+   "song": "Save Tonight",
+   "artist": "Eagle-Eye Cherry",
+   "cat": "90"
+  },
+  {
+   "id": "the-cardigans-lovefool",
+   "song": "Lovefool",
+   "artist": "The Cardigans",
+   "cat": "90"
+  },
+  {
+   "id": "4-non-blondes-what-s-up",
+   "song": "What's Up?",
+   "artist": "4 Non Blondes",
+   "cat": "90"
+  },
+  {
+   "id": "vengaboys-we-like-to-party",
+   "song": "We Like to Party!",
+   "artist": "Vengaboys",
+   "cat": "90"
+  },
+  {
+   "id": "kelly-clarkson-since-u-been-gone",
+   "song": "Since U Been Gone",
+   "artist": "Kelly Clarkson",
+   "cat": "00"
+  },
+  {
+   "id": "beyonce-crazy-in-love",
+   "song": "Crazy in Love",
+   "artist": "Beyoncé",
+   "cat": "00"
+  },
+  {
+   "id": "the-killers-mr-brightside",
+   "song": "Mr. Brightside",
+   "artist": "The Killers",
+   "cat": "00"
+  },
+  {
+   "id": "amy-winehouse-rehab",
+   "song": "Rehab",
+   "artist": "Amy Winehouse",
+   "cat": "00"
+  },
+  {
+   "id": "lady-gaga-poker-face",
+   "song": "Poker Face",
+   "artist": "Lady Gaga",
+   "cat": "00"
+  },
+  {
+   "id": "avril-lavigne-complicated",
+   "song": "Complicated",
+   "artist": "Avril Lavigne",
+   "cat": "00"
+  },
+  {
+   "id": "katy-perry-i-kissed-a-girl",
+   "song": "I Kissed a Girl",
+   "artist": "Katy Perry",
+   "cat": "00"
+  },
+  {
+   "id": "robyn-with-every-heartbeat",
+   "song": "With Every Heartbeat",
+   "artist": "Robyn",
+   "cat": "00"
+  },
+  {
+   "id": "shakira-hips-don-t-lie",
+   "song": "Hips Don't Lie",
+   "artist": "Shakira",
+   "cat": "00"
+  },
+  {
+   "id": "black-eyed-peas-i-gotta-feeling",
+   "song": "I Gotta Feeling",
+   "artist": "Black Eyed Peas",
+   "cat": "00"
+  },
+  {
+   "id": "kylie-minogue-can-t-get-you-out-of-my-he",
+   "song": "Can't Get You Out of My Head",
+   "artist": "Kylie Minogue",
+   "cat": "00"
+  },
+  {
+   "id": "westlife-uptown-girl",
+   "song": "Uptown Girl",
+   "artist": "Westlife",
+   "cat": "00"
+  },
+  {
+   "id": "christina-aguilera-beautiful",
+   "song": "Beautiful",
+   "artist": "Christina Aguilera",
+   "cat": "00"
+  },
+  {
+   "id": "darin-insanity",
+   "song": "Insanity",
+   "artist": "Darin",
+   "cat": "00"
+  },
+  {
+   "id": "the-ark-it-takes-a-fool-to-remain-sane",
+   "song": "It Takes a Fool to Remain Sane",
+   "artist": "The Ark",
+   "cat": "00"
+  },
+  {
+   "id": "alcazar-crying-at-the-discoteque",
+   "song": "Crying at the Discoteque",
+   "artist": "Alcazar",
+   "cat": "00"
+  },
+  {
+   "id": "adele-rolling-in-the-deep",
+   "song": "Rolling in the Deep",
+   "artist": "Adele",
+   "cat": "nya"
+  },
+  {
+   "id": "adele-someone-like-you",
+   "song": "Someone Like You",
+   "artist": "Adele",
+   "cat": "nya"
+  },
+  {
+   "id": "ed-sheeran-perfect",
+   "song": "Perfect",
+   "artist": "Ed Sheeran",
+   "cat": "nya"
+  },
+  {
+   "id": "ed-sheeran-shape-of-you",
+   "song": "Shape of You",
+   "artist": "Ed Sheeran",
+   "cat": "nya"
+  },
+  {
+   "id": "bruno-mars-uptown-funk",
+   "song": "Uptown Funk",
+   "artist": "Bruno Mars",
+   "cat": "nya"
+  },
+  {
+   "id": "pharrell-williams-happy",
+   "song": "Happy",
+   "artist": "Pharrell Williams",
+   "cat": "nya"
+  },
+  {
+   "id": "taylor-swift-shake-it-off",
+   "song": "Shake It Off",
+   "artist": "Taylor Swift",
+   "cat": "nya"
+  },
+  {
+   "id": "lewis-capaldi-someone-you-loved",
+   "song": "Someone You Loved",
+   "artist": "Lewis Capaldi",
+   "cat": "nya"
+  },
+  {
+   "id": "dua-lipa-levitating",
+   "song": "Levitating",
+   "artist": "Dua Lipa",
+   "cat": "nya"
+  },
+  {
+   "id": "harry-styles-as-it-was",
+   "song": "As It Was",
+   "artist": "Harry Styles",
+   "cat": "nya"
+  },
+  {
+   "id": "miley-cyrus-flowers",
+   "song": "Flowers",
+   "artist": "Miley Cyrus",
+   "cat": "nya"
+  },
+  {
+   "id": "avicii-wake-me-up",
+   "song": "Wake Me Up",
+   "artist": "Avicii",
+   "cat": "nya"
+  },
+  {
+   "id": "zara-larsson-lush-life",
+   "song": "Lush Life",
+   "artist": "Zara Larsson",
+   "cat": "nya"
+  },
+  {
+   "id": "tove-lo-habits-stay-high",
+   "song": "Habits (Stay High)",
+   "artist": "Tove Lo",
+   "cat": "nya"
+  },
+  {
+   "id": "icona-pop-i-love-it",
+   "song": "I Love It",
+   "artist": "Icona Pop",
+   "cat": "nya"
+  },
+  {
+   "id": "billie-eilish-bad-guy",
+   "song": "Bad Guy",
+   "artist": "Billie Eilish",
+   "cat": "nya"
+  },
+  {
+   "id": "the-weeknd-blinding-lights",
+   "song": "Blinding Lights",
+   "artist": "The Weeknd",
+   "cat": "nya"
+  },
+  {
+   "id": "maneskin-beggin",
+   "song": "Beggin'",
+   "artist": "Måneskin",
+   "cat": "nya"
+  },
+  {
+   "id": "bon-jovi-it-s-my-life",
+   "song": "It's My Life",
+   "artist": "Bon Jovi",
+   "cat": "rock"
+  },
+  {
+   "id": "ac-dc-highway-to-hell",
+   "song": "Highway to Hell",
+   "artist": "AC/DC",
+   "cat": "rock"
+  },
+  {
+   "id": "guns-n-roses-sweet-child-o-mine",
+   "song": "Sweet Child o' Mine",
+   "artist": "Guns N' Roses",
+   "cat": "rock"
+  },
+  {
+   "id": "queen-we-will-rock-you",
+   "song": "We Will Rock You",
+   "artist": "Queen",
+   "cat": "rock"
+  },
+  {
+   "id": "survivor-eye-of-the-tiger",
+   "song": "Eye of the Tiger",
+   "artist": "Survivor",
+   "cat": "rock"
+  },
+  {
+   "id": "nirvana-smells-like-teen-spirit",
+   "song": "Smells Like Teen Spirit",
+   "artist": "Nirvana",
+   "cat": "rock"
+  },
+  {
+   "id": "the-rolling-stones-i-can-t-get-no-satisf",
+   "song": "(I Can't Get No) Satisfaction",
+   "artist": "The Rolling Stones",
+   "cat": "rock"
+  },
+  {
+   "id": "kiss-i-was-made-for-lovin-you",
+   "song": "I Was Made for Lovin' You",
+   "artist": "Kiss",
+   "cat": "rock"
+  },
+  {
+   "id": "twisted-sister-we-re-not-gonna-take-it",
+   "song": "We're Not Gonna Take It",
+   "artist": "Twisted Sister",
+   "cat": "rock"
+  },
+  {
+   "id": "joan-jett-the-blackhearts-i-love-rock-n-",
+   "song": "I Love Rock 'n' Roll",
+   "artist": "Joan Jett & The Blackhearts",
+   "cat": "rock"
+  },
+  {
+   "id": "the-beatles-hey-jude",
+   "song": "Hey Jude",
+   "artist": "The Beatles",
+   "cat": "rock"
+  },
+  {
+   "id": "deep-purple-smoke-on-the-water",
+   "song": "Smoke on the Water",
+   "artist": "Deep Purple",
+   "cat": "rock"
+  },
+  {
+   "id": "linkin-park-in-the-end",
+   "song": "In the End",
+   "artist": "Linkin Park",
+   "cat": "rock"
+  },
+  {
+   "id": "green-day-boulevard-of-broken-dreams",
+   "song": "Boulevard of Broken Dreams",
+   "artist": "Green Day",
+   "cat": "rock"
+  },
+  {
+   "id": "hellacopters-by-the-grace-of-god",
+   "song": "By the Grace of God",
+   "artist": "Hellacopters",
+   "cat": "rock"
+  },
+  {
+   "id": "john-travolta-olivia-newton-john-you-re-",
+   "song": "You're the One That I Want",
+   "artist": "John Travolta & Olivia Newton-John",
+   "cat": "duett"
+  },
+  {
+   "id": "elton-john-kiki-dee-don-t-go-breaking-my",
+   "song": "Don't Go Breaking My Heart",
+   "artist": "Elton John & Kiki Dee",
+   "cat": "duett"
+  },
+  {
+   "id": "lady-gaga-bradley-cooper-shallow",
+   "song": "Shallow",
+   "artist": "Lady Gaga & Bradley Cooper",
+   "cat": "duett"
+  },
+  {
+   "id": "kenny-rogers-dolly-parton-islands-in-the",
+   "song": "Islands in the Stream",
+   "artist": "Kenny Rogers & Dolly Parton",
+   "cat": "duett"
+  },
+  {
+   "id": "marvin-gaye-tammi-terrell-ain-t-no-mount",
+   "song": "Ain't No Mountain High Enough",
+   "artist": "Marvin Gaye & Tammi Terrell",
+   "cat": "duett"
+  },
+  {
+   "id": "bill-medley-jennifer-warnes-i-ve-had-the",
+   "song": "(I've Had) The Time of My Life",
+   "artist": "Bill Medley & Jennifer Warnes",
+   "cat": "duett"
+  },
+  {
+   "id": "meat-loaf-paradise-by-the-dashboard-ligh",
+   "song": "Paradise by the Dashboard Light",
+   "artist": "Meat Loaf",
+   "cat": "duett"
+  },
+  {
+   "id": "sonny-cher-i-got-you-babe",
+   "song": "I Got You Babe",
+   "artist": "Sonny & Cher",
+   "cat": "duett"
+  },
+  {
+   "id": "shakira-wyclef-jean-hips-don-t-lie",
+   "song": "Hips Don't Lie",
+   "artist": "Shakira & Wyclef Jean",
+   "cat": "duett"
+  },
+  {
+   "id": "peter-joback-sissel-guld-och-grona-skoga",
+   "song": "Guld och gröna skogar",
+   "artist": "Peter Jöback & Sissel",
+   "cat": "duett"
+  },
+  {
+   "id": "lisa-nilsson-mauro-scocco-ingen-kan-alsk",
+   "song": "Ingen kan älska som vi",
+   "artist": "Lisa Nilsson & Mauro Scocco",
+   "cat": "duett"
+  },
+  {
+   "id": "robbie-williams-nicole-kidman-somethin-s",
+   "song": "Somethin' Stupid",
+   "artist": "Robbie Williams & Nicole Kidman",
+   "cat": "duett"
+  },
+  {
+   "id": "frozen-let-it-go",
+   "song": "Let It Go",
+   "artist": "Frozen",
+   "cat": "film"
+  },
+  {
+   "id": "mamma-mia-lay-all-your-love-on-me",
+   "song": "Lay All Your Love on Me",
+   "artist": "Mamma Mia!",
+   "cat": "film"
+  },
+  {
+   "id": "grease-summer-nights",
+   "song": "Summer Nights",
+   "artist": "Grease",
+   "cat": "film"
+  },
+  {
+   "id": "lejonkungen-hakuna-matata",
+   "song": "Hakuna Matata",
+   "artist": "Lejonkungen",
+   "cat": "film"
+  },
+  {
+   "id": "den-lilla-sjojungfrun-under-the-sea",
+   "song": "Under the Sea",
+   "artist": "Den lilla sjöjungfrun",
+   "cat": "film"
+  },
+  {
+   "id": "the-greatest-showman-this-is-me",
+   "song": "This Is Me",
+   "artist": "The Greatest Showman",
+   "cat": "film"
+  },
+  {
+   "id": "encanto-we-don-t-talk-about-bruno",
+   "song": "We Don't Talk About Bruno",
+   "artist": "Encanto",
+   "cat": "film"
+  },
+  {
+   "id": "dirty-dancing-hungry-eyes",
+   "song": "Hungry Eyes",
+   "artist": "Dirty Dancing",
+   "cat": "film"
+  },
+  {
+   "id": "moana-how-far-i-ll-go",
+   "song": "How Far I'll Go",
+   "artist": "Moana",
+   "cat": "film"
+  },
+  {
+   "id": "aladdin-a-whole-new-world",
+   "song": "A Whole New World",
+   "artist": "Aladdin",
+   "cat": "film"
+  },
+  {
+   "id": "fame-fame",
+   "song": "Fame",
+   "artist": "Fame",
+   "cat": "film"
+  },
+  {
+   "id": "top-gun-take-my-breath-away",
+   "song": "Take My Breath Away",
+   "artist": "Top Gun",
+   "cat": "film"
+  }
+ ]
+}

@@ -4,8 +4,15 @@ const { parseVideoId } = require('./karaoke');
 
 const CACHE_MS = 6 * 60 * 60 * 1000;
 
-function createYouTube({ apiKey = process.env.YOUTUBE_API_KEY, fetchImpl = globalThis.fetch, now = Date.now } = {}) {
+const REGION = 'SE';
+
+function createYouTube({ apiKey = process.env.YOUTUBE_API_KEY, fetchImpl = globalThis.fetch, now = Date.now, region = REGION } = {}) {
   const cache = new Map();
+  // Videor som tv:n inte fick spela. Visas inte i sökningen igen så länge servern är igång.
+  const blocked = new Set();
+  const markBlocked = (id) => {
+    if (id) blocked.add(id);
+  };
   const cached = async (key, fn) => {
     const hit = cache.get(key);
     if (hit && now() - hit.at < CACHE_MS) return hit.value;
@@ -19,6 +26,7 @@ function createYouTube({ apiKey = process.env.YOUTUBE_API_KEY, fetchImpl = globa
   function video(input) {
     const id = parseVideoId(input);
     if (!id) return Promise.resolve({ error: 'Det där ser inte ut som en YouTube-länk.' });
+    if (blocked.has(id)) return Promise.resolve({ videoId: id, title: '', embeddable: false });
     return cached(`v:${id}`, async () => {
       const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`;
       try {
@@ -40,12 +48,14 @@ function createYouTube({ apiKey = process.env.YOUTUBE_API_KEY, fetchImpl = globa
     if (!apiKey) return { error: 'Sökning är inte påslagen. Klistra in en länk från YouTube i stället.', noKey: true };
     if (!query) return { results: [] };
     const full = /karaoke|lyrics|text/i.test(query) ? query : `${query} karaoke`;
-    return cached(`s:${full.toLowerCase()}`, async () => {
+    const found = await cached(`s:${full.toLowerCase()}`, async () => {
       const params = new URLSearchParams({
         part: 'snippet',
         type: 'video',
         videoEmbeddable: 'true',
-        maxResults: '10',
+        videoSyndicated: 'true',
+        regionCode: region,
+        maxResults: '20',
         safeSearch: 'moderate',
         q: full,
         key: apiKey,
@@ -62,14 +72,42 @@ function createYouTube({ apiKey = process.env.YOUTUBE_API_KEY, fetchImpl = globa
             channel: decodeEntities(it.snippet.channelTitle || ''),
             thumb: (it.snippet.thumbnails && it.snippet.thumbnails.default && it.snippet.thumbnails.default.url) || `https://i.ytimg.com/vi/${it.id.videoId}/default.jpg`,
           }));
-        return { results };
+        return { results: await playable(results) };
       } catch (e) {
         return { error: 'Sökningen misslyckades.' };
       }
     });
+    if (found.error) return found;
+    return { results: found.results.filter((r) => !blocked.has(r.videoId)).slice(0, 10) };
   }
 
-  return { video, search, canSearch: !!apiKey };
+  // Sökningens filter räcker inte alltid. Fråga YouTube om varje video (kostar bara 1 enhet av kvoten)
+  // och släng de som inte får bäddas in, är spärrade i Sverige eller åldersbegränsade (de går inte att bädda in).
+  async function playable(results) {
+    if (!results.length) return results;
+    const params = new URLSearchParams({ part: 'status,contentDetails', id: results.map((r) => r.videoId).join(','), key: apiKey });
+    let items;
+    try {
+      const res = await fetchImpl(`https://www.googleapis.com/youtube/v3/videos?${params}`, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) return results;
+      items = (await res.json()).items || [];
+    } catch (e) {
+      return results;
+    }
+    const ok = new Set(items.filter((it) => {
+      const st = it.status || {};
+      const cd = it.contentDetails || {};
+      const rr = cd.regionRestriction || {};
+      if (st.embeddable === false || (st.privacyStatus && st.privacyStatus !== 'public')) return false;
+      if (Array.isArray(rr.blocked) && rr.blocked.includes(region)) return false;
+      if (Array.isArray(rr.allowed) && !rr.allowed.includes(region)) return false;
+      if (cd.contentRating && cd.contentRating.ytRating === 'ytAgeRestricted') return false;
+      return true;
+    }).map((it) => it.id));
+    return results.filter((r) => ok.has(r.videoId));
+  }
+
+  return { video, search, markBlocked, isBlocked: (id) => blocked.has(id), canSearch: !!apiKey };
 }
 
 function decodeEntities(s) {
