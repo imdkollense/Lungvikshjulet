@@ -95,8 +95,15 @@ body.ko { --mic: #36d1dc; }
 .ko-voice { display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; }
 .ko-voice input[type=range] { width: 7em; padding: 0; accent-color: var(--mic); background: transparent; border: 0; }
 .ko-voice input[type=range]:disabled { opacity: 0.3; }
+.ko-vol-val { font-weight: 800; font-size: 0.7em; min-width: 3.5em; font-variant-numeric: tabular-nums; }
 .ko-stage-bar .ko-voice .ko-toggle { font-size: 0.7em; }
 .ko-singer .name .mic-on { font-size: 0.8em; margin-left: 0.3em; }
+
+/* Ljudstatus per sångare */
+.ko-singer .voice-st { font-size: 0.65em; font-weight: 800; color: var(--muted); }
+.ko-singer .voice-lv { height: 0.35em; }
+.ko-singer .voice-lv div { background: var(--good); transition: width 0.1s; }
+.ko-unlock { position: fixed; top: 1.2vh; left: 50%; transform: translateX(-50%); z-index: 20; font-size: 1.1em; background: var(--bad); color: #fff; box-shadow: 0 0.4em 1.5em rgba(0, 0, 0, 0.5); animation: pulse 1s infinite alternate; }
 
 /* Applåder från publiken */
 .ko-cheers { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }

@@ -11,3 +11,9 @@ services:
         sync: false
       - key: YOUTUBE_API_KEY # valfri: låtsökning i karaoke
         sync: false
+      - key: TURN_URL # valfri: TURN-server för karaokerösten, t.ex. turn:example.com:3478
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false

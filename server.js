@@ -41,6 +41,14 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
   app.get('/api/karaoke/sok', async (req, res) => res.json(await youtube.search(req.query.q)));
   app.get('/api/karaoke/video', async (req, res) => res.json(await youtube.video(req.query.v)));
   app.get('/api/karaoke/katalog', (req, res) => res.set('Cache-Control', 'public, max-age=300').json(catalog.list()));
+  // STUN-servrar för röstens direktuppkoppling, och en TURN-server om en sådan är inställd.
+  app.get('/api/karaoke/ice', (req, res) => {
+    const iceServers = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+    if (process.env.TURN_URL) {
+      iceServers.push({ urls: process.env.TURN_URL.split(',').map((u) => u.trim()).filter(Boolean), username: process.env.TURN_USERNAME || '', credential: process.env.TURN_CREDENTIAL || '' });
+    }
+    res.json({ iceServers });
+  });
   app.get('/api/karaoke/meta', (req, res) => res.json({ canSearch: youtube.canSearch }));
   app.get('/logo/:slug.svg', (req, res) => {
     const svg = logoSvg(req.params.slug);
@@ -252,6 +260,16 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       const game = socket.data && socket.data.role === 'host' && findGame(socket.data.code);
       if (!game || game.kind !== 'karaoke' || !game.players.has(to) || !rtcOk(data)) return;
       io.to(`player:${to}`).emit('karaoke:rtc', { data });
+    });
+
+    // Reservvägen för rösten: små ljudpaket (16 kHz, 16 bitar) från sångarens mobil till tv:n.
+    // volatile: hellre tappa ett paket än att ljudet hamnar efter.
+    socket.on('player:pcm', (buf) => {
+      const game = playerGame();
+      if (!game || game.kind !== 'karaoke' || !game.settings.voice) return;
+      if (!game.performance || !game.performance.singers.has(socket.data.playerId)) return;
+      if (!(buf instanceof Buffer || buf instanceof ArrayBuffer) || buf.byteLength > 16384 || buf.byteLength % 2) return;
+      io.to(`host:${game.code}`).volatile.emit('karaoke:pcm', { from: socket.data.playerId, buf });
     });
 
     // Publiken skickar applåder och hjärtan till tv:n.

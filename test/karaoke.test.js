@@ -466,3 +466,38 @@ test('webrtc-signalering skickas mellan sångarens mobil och tv:n', async () => 
     server.close();
   }
 });
+
+test('reservvägen: ljudpaket från sångaren går via servern till tv:n, bara under låten', async () => {
+  const youtube = { canSearch: false, isBlocked: () => false, markBlocked: () => {}, search: async () => ({}), video: async () => ({}) };
+  const { server, io, games: serverGames } = createServer({ youtube });
+  await new Promise((r) => server.listen(0, r));
+  const url = `http://localhost:${server.address().port}`;
+  const host = connect(url);
+  const p = connect(url);
+  try {
+    const created = await emit(host, 'host:create', { mode: 'karaoke' });
+    const j = await emit(p, 'player:join', { code: created.code, name: 'Peter' });
+    const ice = await fetch(`${url}/api/karaoke/ice`).then((r) => r.json());
+    assert.ok(ice.iceServers[0].urls.length >= 1);
+    let got = 0;
+    host.on('karaoke:pcm', ({ from, buf }) => {
+      assert.equal(from, j.playerId);
+      assert.equal(buf.byteLength, 1364);
+      got += 1;
+    });
+    const chunk = new Int16Array(682).buffer;
+    p.emit('player:pcm', chunk); // ingen låt pågår: släpps inte igenom
+    await emit(p, 'player:addSong', { video: VID });
+    await emit(host, 'host:startSong', {});
+    p.emit('player:pcm', chunk);
+    p.emit('player:pcm', new Int16Array(10000).buffer); // för stort
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(got, 1);
+  } finally {
+    host.close();
+    p.close();
+    for (const g of serverGames.values()) g.destroy();
+    io.close();
+    server.close();
+  }
+});

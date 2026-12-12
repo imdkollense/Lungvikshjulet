@@ -13,6 +13,7 @@
 <body class="ko">
   <canvas id="fireworks"></canvas>
   <div id="cheers" class="ko-cheers"></div>
+  <button type="button" id="sound-unlock" class="ko-unlock hidden">🔇 Klicka här för att släppa fram sångarnas röst i högtalarna</button>
   <div class="host ko-host">
     <header>
       <div class="title">🎤 <span>Karaoke</span> <span class="mode-name" id="head-song"></span></div>
@@ -37,7 +38,7 @@
               <div class="ll-setting-label">Sångarnas röst</div>
               <div class="ko-voice">
             <button type="button" class="ko-toggle" data-voice>🔊 Röst i högtalarna</button>
-            <input type="range" min="0" max="100" step="5" data-volume aria-label="Röstvolym">
+            <input type="range" min="0" max="500" step="10" data-volume aria-label="Röstvolym"><span class="ko-vol-val" data-volume-val></span>
           </div>
             </div>
           </div>
@@ -88,7 +89,7 @@
           <div class="ko-limit hidden" id="limit"></div>
           <div class="ko-voice">
             <button type="button" class="ko-toggle" data-voice>🔊 Röst i högtalarna</button>
-            <input type="range" min="0" max="100" step="5" data-volume aria-label="Röstvolym">
+            <input type="range" min="0" max="500" step="10" data-volume aria-label="Röstvolym"><span class="ko-vol-val" data-volume-val></span>
           </div>
           <button id="btn-end" class="secondary">⏹ Avsluta låten</button>
           <button id="btn-cancel" class="secondary">✕ Hoppa över</button>
