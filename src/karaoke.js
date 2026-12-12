@@ -10,6 +10,7 @@ const DEFAULT_TIMING = {
   resultMs: 25000, // resultatet visas innan tv:n går tillbaka till kön
 };
 const MAX_SECONDS = [0, 60, 90, 120]; // 0 = hela låten
+const MIC_SOURCES = ['mobil', 'dator']; // var sångaren sjunger: i mobilen eller i en mikrofon kopplad till tv-datorn
 const MAX_SINGERS = 4;
 const MAX_QUEUE = 50;
 const MAX_TITLE = 100;
@@ -61,7 +62,7 @@ class KaraokeGame {
     this.timer = null;
     this.limitTimer = null;
     this.lastActivity = now();
-    this.settings = { maxSeconds: 0, voice: true }; // voice: sångarnas röst spelas i tv:ns högtalare
+    this.settings = { maxSeconds: 0, voice: true, micSource: 'mobil' }; // voice: sångarnas röst spelas i tv:ns högtalare
     this.cheers = CHEERS;
     this.notice = '';
     this.resetForNewGame();
@@ -164,9 +165,15 @@ class KaraokeGame {
 
   // ---------- Inställningar ----------
 
-  setSettings({ maxSeconds, voice } = {}) {
+  setSettings({ maxSeconds, voice, micSource } = {}) {
     // Rösten i högtalarna kan slås av och på när som helst, t.ex. om det börjar tjuta.
     if (voice !== undefined) this.settings.voice = !!voice;
+    const busy = ['ready', 'countdown', 'sing', 'scoring'].includes(this.phase);
+    if (micSource !== undefined) {
+      if (!MIC_SOURCES.includes(micSource)) return { error: 'Okänd mikrofon.' };
+      if (busy && micSource !== this.settings.micSource) return { error: 'Byt mikrofon mellan låtarna.' };
+      this.settings.micSource = micSource;
+    }
     if (maxSeconds !== undefined && (this.phase === 'sing' || this.phase === 'countdown')) return { error: 'Vänta tills låten är slut.' };
     if (maxSeconds !== undefined) {
       if (!MAX_SECONDS.includes(maxSeconds)) return { error: 'Ogiltig längd.' };
@@ -332,7 +339,8 @@ class KaraokeGame {
   }
 
   // Löpande poäng från en sångares mobil. Sparas tyst (ingen full uppdatering) och skickas vidare till tv:n.
-  live(playerId, data = {}) {
+  live(playerId, data = {}, fromHost = false) {
+    if ((this.settings.micSource === 'dator') !== fromHost) return null;
     const perf = this.performance;
     if (!perf || !['sing', 'scoring'].includes(this.phase)) return null;
     const s = perf.singers.get(playerId);
@@ -352,6 +360,25 @@ class KaraokeGame {
 
   // Slutpoäng från mobilen när låten är slut.
   finalScore(playerId, data = {}) {
+    if (this.settings.micSource !== 'mobil') return { error: 'Poängen räknas vid tv:n.' };
+    return this.setFinal(playerId, data);
+  }
+
+  // Mikrofonen sitter i tv-datorn: tv:n räknar poängen och den gäller alla som sjunger låten.
+  hostLive(data = {}) {
+    const perf = this.performance;
+    if (this.settings.micSource !== 'dator' || !perf) return null;
+    return [...perf.singers.keys()].map((id) => this.live(id, data, true)).filter(Boolean);
+  }
+
+  hostFinal(data = {}) {
+    const perf = this.performance;
+    if (this.settings.micSource !== 'dator' || !perf) return { error: 'Ingen låt med datorns mikrofon pågår.' };
+    for (const id of [...perf.singers.keys()]) this.setFinal(id, data);
+    return { ok: true };
+  }
+
+  setFinal(playerId, data = {}) {
     const perf = this.performance;
     if (!perf || !['sing', 'scoring'].includes(this.phase)) return { error: 'Ingen låt pågår.' };
     const s = perf.singers.get(playerId);
@@ -533,4 +560,4 @@ class KaraokeGame {
   }
 }
 
-module.exports = { KaraokeGame, parseVideoId, DEFAULT_TIMING, MAX_SECONDS, MAX_SINGERS, CHEERS };
+module.exports = { KaraokeGame, parseVideoId, DEFAULT_TIMING, MAX_SECONDS, MAX_SINGERS, CHEERS, MIC_SOURCES };

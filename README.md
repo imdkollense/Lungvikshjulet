@@ -135,6 +135,16 @@ Sjung till YouTube på tv:n (`/karaoke`). Mobilen är mikrofon och ger poäng p�
 
 **Fördröjning.** Tv:n visar uppmätt fördröjning per sångare, till exempel *Direkt via wifi · ≈ 40 ms + ljudutgång 30 ms*. Den första siffran är vägen från mobilen. Den andra är datorns egen ljudutgång, som kan bli stor med HDMI till tv eller soundbar och mycket stor med Bluetooth (150–250 ms). 🐢 *Via servern* är alltid långsammare eftersom ljudet går fram och tillbaka till Render. Lägsta fördröjning får man med mobil och dator på samma wifi och datorns ljud via kabel (3,5 mm, USB-ljudkort eller optisk) till förstärkaren. Vill man ha helt fördröjningsfri röst kopplar man en riktig mikrofon till förstärkaren eller mixern och stänger av *Röst i högtalarna*. Mobilen räknar poäng ändå.
 
+**Mikrofon vid datorn (USB).** Under *Mikrofon* på tv-sidan väljer man *📱 Mobilen* (som förut) eller *🎙️ Datorns mikrofon*. Med datorns mikrofon väljer man enhet i listan (till exempel en USB-mikrofon eller mottagaren till en trådlös mikrofon), och nivåmätaren visar att den tar emot ljud. Tv-sidan räknar då poängen för den som står på tur, mobilen visar bara *Ta mikrofonen vid tv:n*. Är *Röst i högtalarna* på spelas mikrofonen direkt i webbläsarens ljudutgång, utan någon väg via wifi eller server. Valet av enhet sparas i webbläsaren. Byt läge mellan låtarna, inte mitt i en.
+
+**Windows "Lyssna på den här enheten".** Ett alternativ är att låta Windows själv spela upp mikrofonen, vilket ofta ger något kortare fördröjning än webbläsaren:
+
+1. Högerklicka på högtalarikonen → *Ljudinställningar* → *Fler ljudinställningar* (eller kör `mmsys.cpl`).
+2. Fliken *Inspelning* → välj USB-mikrofonen → *Egenskaper*.
+3. Fliken *Lyssna* → kryssa i *Lyssna på den här enheten* → välj samma uppspelningsenhet som tv:n/soundbaren → *OK*.
+
+Använd **antingen** Windows-lyssningen **eller** *Röst i högtalarna* i spelet, aldrig båda, annars hörs rösten dubbelt med en liten förskjutning. Med Windows-lyssningen: stäng av *Röst i högtalarna* (poängen räknas ändå). Volymen styrs då under fliken *Nivåer* i samma fönster. Fördröjningen genom HDMI till tv eller soundbar finns kvar i båda fallen; den slipper man bara med en mikrofon som går direkt in i en förstärkare eller mixer.
+
 Valfritt: med en egen TURN-server (miljövariablerna `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL`) går direktvägen även mellan olika nät.
 
 **Tips.** Håll mobilen nära munnen som en mikrofon och låt skärmen vara på. Mikrofon kräver https, vilket Render har. Vissa YouTube-videor får inte spelas på andra sajter; då säger tv:n till och man väljer en annan version.
