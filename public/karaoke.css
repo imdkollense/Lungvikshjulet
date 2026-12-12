@@ -91,6 +91,13 @@ body.ko { --mic: #36d1dc; }
 .ko-now { flex: 1; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ko-limit { font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
 
+/* Rösten i högtalarna */
+.ko-voice { display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; }
+.ko-voice input[type=range] { width: 7em; padding: 0; accent-color: var(--mic); background: transparent; border: 0; }
+.ko-voice input[type=range]:disabled { opacity: 0.3; }
+.ko-stage-bar .ko-voice .ko-toggle { font-size: 0.7em; }
+.ko-singer .name .mic-on { font-size: 0.8em; margin-left: 0.3em; }
+
 /* Applåder från publiken */
 .ko-cheers { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
 .ko-cheer { position: absolute; bottom: -2em; font-size: 3vw; text-align: center; animation: rise 3.2s ease-out forwards; }

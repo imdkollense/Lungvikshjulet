@@ -416,3 +416,53 @@ test('låtlistan via websockets: mobilen och tv:n lägger till låtar', async ()
     server.close();
   }
 });
+
+// ---------- Rösten i högtalarna ----------
+
+test('rösten i högtalarna kan slås av och på även mitt i en låt', () => {
+  const { game, ids } = setup(['Anna']);
+  assert.equal(game.hostView().settings.voice, true);
+  game.addSong(ids[0], { video: VID });
+  game.startSong();
+  game.forceStart();
+  game.clearTimers();
+  game.phase = 'sing';
+  assert.ok(game.setSettings({ voice: false }).ok);
+  assert.equal(game.playerView(ids[0]).settings.voice, false);
+  assert.ok(game.setSettings({ maxSeconds: 60 }).error);
+});
+
+test('webrtc-signalering skickas mellan sångarens mobil och tv:n', async () => {
+  const youtube = { canSearch: false, isBlocked: () => false, markBlocked: () => {}, search: async () => ({}), video: async () => ({}) };
+  const { server, io, games: serverGames } = createServer({ youtube });
+  await new Promise((r) => server.listen(0, r));
+  const url = `http://localhost:${server.address().port}`;
+  const host = connect(url);
+  const p = connect(url);
+  const other = connect(url);
+  try {
+    const created = await emit(host, 'host:create', { mode: 'karaoke' });
+    const j = await emit(p, 'player:join', { code: created.code, name: 'Peter' });
+    const toHost = new Promise((r) => host.once('karaoke:rtc', r));
+    p.emit('player:rtc', { sid: 'a', sdp: { type: 'offer', sdp: 'v=0' } });
+    assert.deepEqual(await toHost, { from: j.playerId, data: { sid: 'a', sdp: { type: 'offer', sdp: 'v=0' } } });
+    const toPlayer = new Promise((r) => p.once('karaoke:rtc', r));
+    host.emit('host:rtc', { to: j.playerId, data: { sid: 'a', sdp: { type: 'answer', sdp: 'v=0' } } });
+    assert.equal((await toPlayer).data.sdp.type, 'answer');
+    // En mobil kan inte låtsas vara tv:n, och för stora meddelanden släpps inte igenom.
+    let leaked = false;
+    p.once('karaoke:rtc', () => { leaked = true; });
+    other.emit('host:rtc', { to: j.playerId, data: { restart: true } });
+    p.emit('player:rtc', { big: 'x'.repeat(30000) });
+    host.emit('host:rtc', { to: j.playerId, data: { big: 'x'.repeat(30000) } });
+    await new Promise((r) => setTimeout(r, 100));
+    assert.equal(leaked, false);
+  } finally {
+    host.close();
+    p.close();
+    other.close();
+    for (const g of serverGames.values()) g.destroy();
+    io.close();
+    server.close();
+  }
+});

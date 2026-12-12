@@ -240,6 +240,20 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       const live = game.live(socket.data.playerId, payload || {});
       if (live) io.to(`host:${game.code}`).emit('karaoke:live', live);
     });
+    // Karaoke: WebRTC-signalering så att sångarens röst kan spelas i tv:ns högtalare.
+    // Servern skickar bara vidare erbjudanden och nätverksadresser, ljudet går direkt mellan mobil och tv.
+    const rtcOk = (data) => data && typeof data === 'object' && JSON.stringify(data).length < 20000;
+    socket.on('player:rtc', (data) => {
+      const game = playerGame();
+      if (!game || game.kind !== 'karaoke' || !rtcOk(data)) return;
+      io.to(`host:${game.code}`).emit('karaoke:rtc', { from: socket.data.playerId, data });
+    });
+    socket.on('host:rtc', ({ to, data } = {}) => {
+      const game = socket.data && socket.data.role === 'host' && findGame(socket.data.code);
+      if (!game || game.kind !== 'karaoke' || !game.players.has(to) || !rtcOk(data)) return;
+      io.to(`player:${to}`).emit('karaoke:rtc', { data });
+    });
+
     // Publiken skickar applåder och hjärtan till tv:n.
     const lastCheer = new Map();
     socket.on('player:cheer', ({ emoji } = {}) => {
