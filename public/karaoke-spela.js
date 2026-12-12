@@ -221,7 +221,7 @@
     startRelay() {
       if (this.relay || !mic.ctx || !mic.source) return;
       const ctx = mic.ctx;
-      const proc = ctx.createScriptProcessor(2048, 1, 1);
+      const proc = ctx.createScriptProcessor(1024, 1, 1); // ca 21 ms per paket
       const mute = ctx.createGain();
       mute.gain.value = 0;
       const ratio = ctx.sampleRate / RELAY_RATE;

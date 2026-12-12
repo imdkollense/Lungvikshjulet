@@ -512,6 +512,7 @@
       try {
         await pc.setRemoteDescription(data.sdp);
         const answer = await pc.createAnswer();
+        answer.sdp = lowLatencyOpus(answer.sdp);
         await pc.setLocalDescription(answer);
         socket.emit('host:rtc', { to: from, data: { sid, sdp: pc.localDescription.toJSON() } });
       } catch (e) {
@@ -548,7 +549,7 @@
     src.connect(r.analyser);
     const now = ctx.currentTime;
     // Håll bufferten kort: hamnar vi efter eller för långt fram börjar vi om.
-    if (r.next < now + 0.02 || r.next > now + 0.4) r.next = now + 0.1;
+    if (r.next < now + 0.01 || r.next > now + 0.2) r.next = now + 0.05;
     src.start(r.next);
     r.next += ab.duration;
   });
@@ -580,13 +581,76 @@
     }
   }
 
+  // Ber mobilen skicka Opus i 10 ms-paket (i stället för 20) och utan DTX. Sparar några millisekunder.
+  function lowLatencyOpus(sdp) {
+    const m = sdp.match(/a=rtpmap:(\d+) opus\/48000/i);
+    if (!m) return sdp;
+    const pt = m[1];
+    sdp = sdp.replace(new RegExp(`a=fmtp:${pt} ([^\r\n]*)`), (line, params) => {
+      const kept = params.split(';').map((x) => x.trim()).filter((x) => x && !/^(minptime|usedtx)=/.test(x));
+      return `a=fmtp:${pt} ${[...kept, 'minptime=10', 'usedtx=0'].join(';')}`;
+    });
+    if (!/a=ptime:/.test(sdp)) sdp = sdp.replace(/(a=rtpmap:\d+ opus\/48000[^\r\n]*\r?\n)/i, '$1a=ptime:10\r\n');
+    return sdp;
+  }
+
+  // ---------- Uppmätt fördröjning ----------
+  // Direkt: halva tur-och-retur-tiden + mottagarens buffert + ljudpaketet. Via servern: svarstiden mot
+  // servern + buffert. Till det kommer datorns ljudutgång (t.ex. HDMI eller Bluetooth), som visas separat.
+  let serverRtt = 0;
+  setInterval(() => {
+    const t = performance.now();
+    socket.emit('karaoke:ping', null, () => { serverRtt = performance.now() - t; });
+  }, 3000);
+
+  function outputLatencyMs() {
+    const ctx = master && master.context;
+    if (!ctx) return 0;
+    return Math.round(((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000);
+  }
+
+  setInterval(async () => {
+    for (const v of voices.values()) {
+      if (!v.connected) continue;
+      try {
+        const stats = await v.pc.getStats();
+        let rtt = 0;
+        let jb = null;
+        stats.forEach((st) => {
+          if (st.type === 'candidate-pair' && st.nominated && st.currentRoundTripTime != null) rtt = st.currentRoundTripTime;
+          if (st.type === 'inbound-rtp' && st.kind === 'audio') jb = st;
+        });
+        let buffer = 0;
+        if (jb && jb.jitterBufferEmittedCount) {
+          const prev = v.lastJb;
+          const dDelay = prev ? jb.jitterBufferDelay - prev.delay : jb.jitterBufferDelay;
+          const dCount = prev ? jb.jitterBufferEmittedCount - prev.count : jb.jitterBufferEmittedCount;
+          if (dCount > 0) buffer = dDelay / dCount;
+          v.lastJb = { delay: jb.jitterBufferDelay, count: jb.jitterBufferEmittedCount };
+        }
+        v.latency = Math.round((rtt / 2 + buffer) * 1000 + 15); // + ljudpaket och kodning
+      } catch (e) { /* uppkopplingen stängd */ }
+    }
+  }, 1000);
+
+  function latencyText(ms) {
+    if (!ms) return '';
+    const out = outputLatencyMs();
+    return out > 15 ? ` · ≈ ${ms} ms + ljudutgång ${out} ms` : ` · ≈ ${ms} ms`;
+  }
+
   // Status och nivåmätare per sångare, så att man ser om rösten kommer fram.
   function voiceStatus(id) {
     if (!state.settings.voice) return { text: '🔇 Rösten är avstängd', level: 0 };
     const r = relays.get(id);
-    if (r && performance.now() - r.last < 1500) return { text: '🔊 Via servern', level: levelOf(r.analyser), ok: true };
+    if (r && performance.now() - r.last < 1500) {
+      const ctx = master && master.context;
+      const lead = ctx ? Math.max(0, r.next - ctx.currentTime) : 0.05;
+      const ms = Math.round(serverRtt + lead * 1000 + 21);
+      return { text: `🐢 Via servern${latencyText(ms)}`, level: levelOf(r.analyser), ok: true };
+    }
     const v = voices.get(id);
-    if (v && v.connected) return { text: '🔊 Direkt via wifi', level: levelOf(v.analyser), ok: true };
+    if (v && v.connected) return { text: `🔊 Direkt via wifi${latencyText(v.latency)}`, level: levelOf(v.analyser), ok: true };
     const singer = state.performance && state.performance.singers.find((x) => x.id === id);
     if (!singer || !singer.ready) return { text: '🎤 Väntar på mikrofonen', level: 0 };
     return { text: '⏳ Kopplar upp rösten…', level: 0 };
