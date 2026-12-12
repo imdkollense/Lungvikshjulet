@@ -133,4 +133,12 @@ Sjung till YouTube på tv:n (`/karaoke`). Mobilen är mikrofon och ger poäng p�
 
 **Tips.** Håll mobilen nära munnen som en mikrofon och låt skärmen vara på. Mikrofon kräver https, vilket Render har. Vissa YouTube-videor får inte spelas på andra sajter; då säger tv:n till och man väljer en annan version.
 
-**Sökning (valfritt).** Lägg in miljövariabeln `YOUTUBE_API_KEY` i Render (en gratis nyckel för YouTube Data API v3 från Google Cloud Console). Då kan man söka på låtar direkt i mobilen, och sökningen letar automatiskt efter karaokeversioner. Gratiskvoten räcker till ungefär 100 sökningar per dag. Utan nyckel fungerar inklistrade länkar.
+**Låtlistan.** Knappen *📖 Välj ur låtlistan* på tv:n (och *Bläddra i låtlistan* i mobilen) visar ett 160-tal karaokeklassiker i kategorier: svenska klassiker, schlager och Melodifestivalen, 70-, 80-, 90- och 2000-tal, 2010-tal och nyare, rock, duetter samt film och musikal. På tv:n väljer man först vem som sjunger. När en låt väljs första gången letar servern upp en karaokeversion som får spelas på andra sajter och kommer ihåg den. Låtlistan ligger i [`questions/karaoke.json`](questions/karaoke.json). En låt kan få ett fast `videoId` om man vill välja exakt vilken video som spelas:
+
+```json
+{ "id": "europe-the-final-countdown", "song": "The Final Countdown", "artist": "Europe", "cat": "80", "videoId": "xxxxxxxxxxx" }
+```
+
+**Videor som inte får spelas.** Sökningen visar bara videor som YouTube säger får bäddas in och spelas i Sverige. Om tv:n ändå nekas en video hoppar spelet automatiskt till nästa låt i kön, visar ett meddelande till sångaren och döljer videon i kommande sökningar.
+
+**Sökning (valfritt).** Lägg in miljövariabeln `YOUTUBE_API_KEY` i Render (en gratis nyckel för YouTube Data API v3 från Google Cloud Console). Då kan man söka på låtar direkt i mobilen, och sökningen letar automatiskt efter karaokeversioner. Gratiskvoten räcker till ungefär 100 sökningar per dag. Låtlistan använder samma sökning första gången en låt väljs, och kräver alltså nyckeln. Utan nyckel fungerar inklistrade länkar.

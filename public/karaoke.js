@@ -57,6 +57,10 @@
     state = s;
     $('connecting').classList.add('hidden');
     render();
+    if (!$('catalog').classList.contains('hidden')) {
+      if (s.phase === 'queue') renderCatSingers();
+      else $('catalog').classList.add('hidden');
+    }
     prev = { phase: s.phase, perfId: s.performance ? s.performance.id : null };
   });
 
@@ -223,6 +227,74 @@
     $('add-results').innerHTML = res.results.length
       ? res.results.map((r) => `<button type="button" class="ko-result-row" data-video="${esc(r.videoId)}" data-title="${esc(r.title)}"><img src="${esc(r.thumb)}" alt=""><span>${esc(r.title)}<small>${esc(r.channel)}</small></span></button>`).join('')
       : '<div class="muted">Inga träffar.</div>';
+  });
+
+  // ---------- Låtlistan ----------
+  const catalog = window.KaraokeCatalog;
+  let catTab = 'alla';
+  catalog.load().then((d) => $('btn-catalog').classList.toggle('hidden', !d.canPlay)).catch(() => {});
+
+  function renderCatalog() {
+    if ($('catalog').classList.contains('hidden')) return;
+    catalog.load().then((data) => {
+      $('cat-tabs').innerHTML = [{ id: 'alla', name: 'Alla', emoji: '🎵' }, ...data.categories]
+        .map((c) => `<button type="button" class="${catTab === c.id ? 'on' : ''}" data-cat="${c.id}">${c.emoji} ${esc(c.name)}</button>`).join('');
+      const list = catalog.songs(catTab, $('cat-filter').value);
+      $('cat-songs').innerHTML = list.length
+        ? list.map((s) => `<button type="button" class="ko-cat-song" data-song="${esc(s.id)}"><b>${esc(s.song)}</b><small>${esc(s.artist)}</small></button>`).join('')
+        : '<div class="muted">Inga låtar matchar.</div>';
+    });
+    renderCatSingers();
+  }
+
+  function renderCatSingers() {
+    if (!state) return;
+    $('cat-singers').innerHTML = state.players.length
+      ? `<span class="muted">Vem sjunger?</span>${state.players.map((p) => `<button type="button" class="${addSingers.has(p.id) ? 'on' : ''}" data-singer="${p.id}">${esc(p.name)}</button>`).join('')}`
+      : '<span class="muted">Ingen har gått med än. Skanna QR-koden med mobilen först.</span>';
+  }
+
+  function catStatus(text, err) {
+    $('cat-status').textContent = text;
+    $('cat-status').classList.toggle('err', !!err);
+  }
+
+  $('btn-catalog').onclick = () => {
+    $('catalog').classList.remove('hidden');
+    catStatus('Välj sångare och klicka på en låt för att lägga den i kön.');
+    renderCatalog();
+  };
+  $('btn-catalog-close').onclick = () => $('catalog').classList.add('hidden');
+  $('cat-filter').addEventListener('input', renderCatalog);
+  $('cat-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-cat]');
+    if (!b) return;
+    catTab = b.dataset.cat;
+    renderCatalog();
+  });
+  $('cat-singers').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-singer]');
+    if (!b) return;
+    if (addSingers.has(b.dataset.singer)) addSingers.delete(b.dataset.singer);
+    else addSingers.add(b.dataset.singer);
+    renderCatSingers();
+    if (state.phase === 'queue') renderQueue();
+  });
+  $('cat-songs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-song]');
+    if (!b || b.classList.contains('busy')) return;
+    if (!addSingers.size) return catStatus('Välj vem som ska sjunga först.', true);
+    b.classList.add('busy');
+    catStatus('Letar upp en karaokeversion…');
+    socket.emit('host:addCatalog', { songId: b.dataset.song, singers: [...addSingers] }, (res) => {
+      b.classList.remove('busy');
+      if (!res || res.error) return catStatus((res && res.error) || 'Något gick fel.', true);
+      b.classList.add('added');
+      catStatus(`${b.querySelector('b').textContent} ligger nu i kön.`);
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') $('catalog').classList.add('hidden');
   });
 
   $('add-results').addEventListener('click', (e) => {
@@ -545,7 +617,7 @@
   };
 
   document.addEventListener('keydown', (e) => {
-    if (e.code !== 'Space' || !state) return;
+    if (e.code !== 'Space' || !state || !$('catalog').classList.contains('hidden')) return;
     if (['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement && document.activeElement.tagName)) return;
     if (!['queue', 'ready', 'result'].includes(state.phase)) return;
     e.preventDefault();

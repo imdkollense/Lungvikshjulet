@@ -11,6 +11,10 @@
   let canSearch = false;
   let picked = null; // vald video innan den läggs i kön
   let finishedPerf = null; // låten vars slutpoäng redan skickats
+  let browsing = false; // låtlistan är öppen
+  let catTab = 'alla';
+  const catalog = window.KaraokeCatalog;
+  catalog.load().then((d) => $('btn-catalog').classList.toggle('hidden', !d.canPlay)).catch(() => {});
 
   // ---------- Anslutning ----------
   function saved() {
@@ -228,8 +232,58 @@
       $('sing-level').style.width = '0';
       return;
     }
+    if (browsing) {
+      if ($('s-catalog').classList.contains('hidden')) renderCatalog();
+      return;
+    }
     renderHome();
   }
+
+  // ---------- Låtlistan ----------
+  function renderCatalog() {
+    show('s-catalog');
+    catalog.load().then((data) => {
+      $('cat-tabs').innerHTML = [{ id: 'alla', name: 'Alla', emoji: '🎵' }, ...data.categories]
+        .map((c) => `<button type="button" class="${catTab === c.id ? 'on' : ''}" data-cat="${c.id}">${c.emoji} ${esc(c.name)}</button>`).join('');
+      const list = catalog.songs(catTab, $('cat-filter').value);
+      $('cat-songs').innerHTML = list.length
+        ? list.map((s) => `<button type="button" class="ko-m-song" data-song="${esc(s.id)}">${esc(s.song)}<small>${esc(s.artist)}</small></button>`).join('')
+        : '<div class="muted">Inga låtar matchar.</div>';
+    });
+  }
+  $('btn-catalog').onclick = () => {
+    browsing = true;
+    $('cat-error').textContent = '';
+    render();
+    window.scrollTo(0, 0);
+  };
+  $('btn-catalog-back').onclick = () => {
+    browsing = false;
+    render();
+  };
+  $('cat-filter').addEventListener('input', renderCatalog);
+  $('cat-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-cat]');
+    if (!b) return;
+    catTab = b.dataset.cat;
+    renderCatalog();
+  });
+  $('cat-songs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-song]');
+    if (!b || b.classList.contains('busy')) return;
+    b.classList.add('busy');
+    $('cat-error').textContent = '';
+    socket.emit('player:addCatalog', { songId: b.dataset.song }, (res) => {
+      b.classList.remove('busy');
+      if (!res || res.error) {
+        $('cat-error').textContent = (res && res.error) || 'Något gick fel.';
+        return;
+      }
+      browsing = false;
+      render();
+      window.scrollTo(0, 0);
+    });
+  });
 
   function renderMic() {
     show('s-mic');

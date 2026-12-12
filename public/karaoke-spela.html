@@ -27,6 +27,7 @@
         <div class="ko-m-cheers hidden" id="cheer"></div>
 
         <h3>Välj en låt att sjunga</h3>
+        <button type="button" class="ko-m-open hidden" id="btn-catalog">📖 Bläddra i låtlistan</button>
         <form class="ko-m-add" id="add-form" autocomplete="off">
           <input id="add-input" placeholder="Klistra in YouTube-länk" enterkeyhint="search">
           <button type="submit">Sök</button>
@@ -38,6 +39,15 @@
 
         <h3>Kön</h3>
         <div class="ko-m-queue" id="queue"></div>
+      </section>
+
+      <!-- Låtlistan -->
+      <section id="s-catalog" class="hidden">
+        <button type="button" class="secondary" id="btn-catalog-back">← Tillbaka</button>
+        <input id="cat-filter" placeholder="Filtrera på låt eller artist" autocomplete="off">
+        <div class="ko-m-tabs" id="cat-tabs"></div>
+        <div class="error" id="cat-error"></div>
+        <div class="ko-m-songs" id="cat-songs"></div>
       </section>
 
       <!-- Sätt på mikrofonen -->
@@ -82,6 +92,7 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/karaoke-score.js"></script>
+  <script src="/karaoke-katalog.js"></script>
   <script src="/karaoke-spela.js"></script>
 </body>
 </html>

@@ -107,7 +107,7 @@ function createYouTube({ apiKey = process.env.YOUTUBE_API_KEY, fetchImpl = globa
     return results.filter((r) => ok.has(r.videoId));
   }
 
-  return { video, search, markBlocked, canSearch: !!apiKey };
+  return { video, search, markBlocked, isBlocked: (id) => blocked.has(id), canSearch: !!apiKey };
 }
 
 function decodeEntities(s) {

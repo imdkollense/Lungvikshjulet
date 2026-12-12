@@ -337,3 +337,82 @@ test('karaoke via websockets: tv, sångare och publik', async () => {
     server.close();
   }
 });
+
+// ---------- Låtlistan ----------
+
+test('låtlistan i questions/karaoke.json är giltig och har alla kategorier fyllda', () => {
+  const { loadCatalog, validateCatalog } = require('../src/catalog');
+  const data = loadCatalog();
+  assert.ok(data.songs.length >= 150);
+  for (const c of data.categories) assert.ok(data.songs.filter((s) => s.cat === c.id).length >= 10, c.id);
+  assert.ok(validateCatalog({ categories: [{ id: 'a', name: 'A' }], songs: [{ id: 'x', song: 'S', artist: 'A', cat: 'b' }] }).some((e) => e.includes('okänd kategori')));
+});
+
+test('låtlistan letar upp en spelbar video en gång och byter om den blockeras', async () => {
+  const { createCatalog } = require('../src/catalog');
+  const data = {
+    categories: [{ id: 'pop', name: 'Pop', emoji: '🎵' }],
+    songs: [
+      { id: 'abba', song: 'Dancing Queen', artist: 'ABBA', cat: 'pop' },
+      { id: 'fast', song: 'Fast', artist: 'X', cat: 'pop', videoId: 'fastvideo01' },
+    ],
+  };
+  let searches = 0;
+  const blocked = new Set();
+  const youtube = {
+    canSearch: true,
+    isBlocked: (id) => blocked.has(id),
+    search: async (q) => {
+      searches += 1;
+      assert.equal(q, 'ABBA Dancing Queen karaoke');
+      return { results: [{ videoId: blocked.has('first000001') ? 'second00002' : 'first000001' }] };
+    },
+  };
+  const cat = createCatalog({ data, youtube });
+  assert.deepEqual(await cat.resolve('fast'), { videoId: 'fastvideo01', title: 'X – Fast' });
+  const [a, b] = await Promise.all([cat.resolve('abba'), cat.resolve('abba')]);
+  assert.deepEqual(a, { videoId: 'first000001', title: 'ABBA – Dancing Queen' });
+  assert.deepEqual(b, a);
+  assert.equal(searches, 1);
+  blocked.add('first000001');
+  assert.equal((await cat.resolve('abba')).videoId, 'second00002');
+  assert.ok((await cat.resolve('finns-inte')).error);
+  const noKey = createCatalog({ data, youtube: { ...youtube, canSearch: false } });
+  assert.match((await noKey.resolve('abba')).error, /YOUTUBE_API_KEY/);
+  assert.equal(noKey.list().canPlay, false);
+});
+
+test('låtlistan via websockets: mobilen och tv:n lägger till låtar', async () => {
+  const youtube = {
+    canSearch: true,
+    isBlocked: () => false,
+    markBlocked: () => {},
+    search: async () => ({ results: [{ videoId: VID }] }),
+    video: async () => ({ error: 'x' }),
+  };
+  const { server, io, games: serverGames } = createServer({ youtube });
+  await new Promise((r) => server.listen(0, r));
+  const url = `http://localhost:${server.address().port}`;
+  const host = connect(url);
+  const p = connect(url);
+  try {
+    const created = await emit(host, 'host:create', { mode: 'karaoke' });
+    const j = await emit(p, 'player:join', { code: created.code, name: 'Peter' });
+    const list = await fetch(`${url}/api/karaoke/katalog`).then((r) => r.json());
+    assert.ok(list.canPlay);
+    const song = list.songs.find((s) => s.song === 'The Final Countdown');
+    assert.ok((await emit(p, 'player:addCatalog', { songId: song.id })).ok);
+    assert.match((await emit(host, 'host:addCatalog', { songId: song.id, singers: [] })).error, /Välj vem/);
+    assert.ok((await emit(host, 'host:addCatalog', { songId: song.id, singers: [j.playerId] })).ok);
+    const g = serverGames.get(created.code);
+    assert.equal(g.queue.length, 2);
+    assert.equal(g.queue[0].title, 'Europe – The Final Countdown');
+    assert.equal(g.queue[0].videoId, VID);
+  } finally {
+    host.close();
+    p.close();
+    for (const g of serverGames.values()) g.destroy();
+    io.close();
+    server.close();
+  }
+});

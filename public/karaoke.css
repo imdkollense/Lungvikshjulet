@@ -36,6 +36,27 @@ body.ko { --mic: #36d1dc; }
 .ko-top .standing { grid-template-columns: 1.6em 1fr auto; font-size: 0.85em; }
 .ko-top .song { grid-column: 2 / 4; font-size: 0.75em; color: var(--muted); font-weight: 600; margin-top: -0.3em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
+/* Låtlistan */
+.ko-cat-open { width: 100%; margin-top: 0.9em; font-size: 0.85em; background: var(--mic); color: #04141a; box-shadow: none; }
+.ko-catalog { position: fixed; inset: 0; z-index: 10; background: rgba(10, 4, 26, 0.82); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; }
+.ko-catalog-box { width: 100%; height: 100%; background: var(--bg2); border-radius: var(--radius); padding: 1.2em 1.4em; display: flex; flex-direction: column; gap: 0.6em; box-shadow: 0 1em 3em rgba(0, 0, 0, 0.5); }
+.ko-catalog-head { display: grid; grid-template-columns: auto 1fr auto; gap: 1em; align-items: center; }
+.ko-catalog-head input { font-size: 0.8em; padding: 0.6em 0.9em; }
+.ko-catalog-head button { font-size: 0.75em; padding: 0.5em 1em; }
+.ko-catalog .ko-add-singers { font-size: 0.75em; margin: 0; }
+.ko-cat-tabs { display: flex; flex-wrap: wrap; gap: 0.4em; }
+.ko-cat-tabs button { font-size: 0.7em; padding: 0.45em 1em; background: var(--panel); color: var(--text); box-shadow: none; }
+.ko-cat-tabs button.on { background: var(--accent); color: #1d1040; }
+.ko-cat-songs { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 0.45em; align-content: start; padding-right: 0.3em; }
+.ko-cat-song { text-align: left; background: var(--panel); color: var(--text); box-shadow: none; padding: 0.55em 0.8em; border-radius: 12px; font-size: 0.75em; line-height: 1.2; }
+.ko-cat-song:hover { background: var(--panel-strong); }
+.ko-cat-song b { display: block; }
+.ko-cat-song small { color: var(--muted); font-weight: 700; }
+.ko-cat-song.busy { opacity: 0.5; }
+.ko-cat-song.added { background: rgba(46, 204, 113, 0.3); }
+.ko-cat-status { min-height: 1.3em; font-weight: 800; font-size: 0.8em; }
+.ko-cat-status.err { color: var(--bad); }
+
 /* Scenen */
 .ko-host main:has(#s-stage:not(.hidden)) { justify-content: flex-start; }
 .ko-stage { display: grid; grid-template-columns: 1fr 16em; gap: 1.2vw; align-items: stretch; height: calc(100vh - 4vh - 4.6em); }
@@ -138,6 +159,16 @@ body.ko { --mic: #36d1dc; }
 .ko-m-card .bar b { display: block; height: 100%; background: var(--mic); }
 .ko-play .standing.me { outline: 3px solid var(--accent); }
 .ko-play .standing { grid-template-columns: 2em 1fr auto; }
+
+/* Låtlistan i mobilen */
+.ko-m-open { background: var(--mic); color: #04141a; box-shadow: none; }
+.ko-m-tabs { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.2rem; }
+.ko-m-tabs button { flex: none; font-size: 0.85rem; padding: 0.45em 0.9em; background: var(--panel); color: var(--text); box-shadow: none; }
+.ko-m-tabs button.on { background: var(--accent); color: #1d1040; }
+.ko-m-songs { display: grid; gap: 0.4rem; }
+.ko-m-song { text-align: left; background: var(--panel); color: var(--text); box-shadow: none; padding: 0.6rem 0.8rem; border-radius: 12px; font-size: 0.95rem; }
+.ko-m-song small { display: block; color: var(--muted); font-weight: 700; }
+.ko-m-song.busy { opacity: 0.5; }
 
 @media (max-width: 900px) {
   .ko-queue-grid, .ko-stage { grid-template-columns: 1fr; }

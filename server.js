@@ -11,12 +11,14 @@ const { TimelineGame } = require('./src/timeline');
 const { ThemeGame, loadThemes } = require('./src/tema');
 const { KaraokeGame } = require('./src/karaoke');
 const { createYouTube } = require('./src/youtube');
+const { createCatalog } = require('./src/catalog');
 const { CATEGORIES, DIFFICULTIES, MODES, ALL_CATEGORIES } = require('./src/categories');
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // utan I och O som lätt förväxlas
 const GAME_MAX_IDLE_MS = 4 * 60 * 60 * 1000;
 
-function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, timelineTiming, themeTiming, portraits = createPortraits({ log: console.warn }), youtube = createYouTube(), karaokeTiming } = {}) {
+function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, timelineTiming, themeTiming, portraits = createPortraits({ log: console.warn }), youtube = createYouTube(), catalog = null, karaokeTiming } = {}) {
+  if (!catalog) catalog = createCatalog({ youtube });
   const personById = new Map();
   for (const list of Object.values(bank)) for (const q of list) if (q.person) personById.set(q.id, q.person);
   const usable = (q) => !q.person || portraits.usable(q.person);
@@ -38,6 +40,7 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
   app.get('/karaoke/spela', (req, res) => res.sendFile(path.join(publicDir, 'karaoke-spela.html')));
   app.get('/api/karaoke/sok', async (req, res) => res.json(await youtube.search(req.query.q)));
   app.get('/api/karaoke/video', async (req, res) => res.json(await youtube.video(req.query.v)));
+  app.get('/api/karaoke/katalog', (req, res) => res.set('Cache-Control', 'public, max-age=300').json(catalog.list()));
   app.get('/api/karaoke/meta', (req, res) => res.json({ canSearch: youtube.canSearch }));
   app.get('/logo/:slug.svg', (req, res) => {
     const svg = logoSvg(req.params.slug);
@@ -246,6 +249,23 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       if (t - (lastCheer.get(socket.id) || 0) < 300) return;
       lastCheer.set(socket.id, t);
       io.to(`host:${game.code}`).emit('karaoke:cheer', { emoji, name: game.players.get(socket.data.playerId).name });
+    });
+
+    // Karaoke: välj en låt ur låtlistan. Videon letas upp först, därför asynkront.
+    socket.on('host:addCatalog', async ({ songId, singers } = {}, ack) => {
+      const game = socket.data && socket.data.role === 'host' && findGame(socket.data.code);
+      if (!game || game.kind !== 'karaoke') return reply(ack, { error: 'Ingen karaoke kopplad.' });
+      if (!Array.isArray(singers) || !singers.some((id) => game.players.has(id))) return reply(ack, { error: 'Välj vem som ska sjunga först.' });
+      const v = await catalog.resolve(songId);
+      if (v.error) return reply(ack, v);
+      reply(ack, game.addSong(null, { video: v.videoId, title: v.title, singers }));
+    });
+    socket.on('player:addCatalog', async ({ songId } = {}, ack) => {
+      const game = playerGame();
+      if (!game || game.kind !== 'karaoke') return reply(ack, { error: 'Du är inte med i någon karaoke.' });
+      const v = await catalog.resolve(songId);
+      if (v.error) return reply(ack, v);
+      reply(ack, game.addSong(socket.data.playerId, { video: v.videoId, title: v.title }));
     });
 
     socket.on('player:leave', (_, ack) => {
