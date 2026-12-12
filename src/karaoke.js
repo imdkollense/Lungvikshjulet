@@ -61,7 +61,7 @@ class KaraokeGame {
     this.timer = null;
     this.limitTimer = null;
     this.lastActivity = now();
-    this.settings = { maxSeconds: 0 };
+    this.settings = { maxSeconds: 0, voice: true }; // voice: sångarnas röst spelas i tv:ns högtalare
     this.cheers = CHEERS;
     this.notice = '';
     this.resetForNewGame();
@@ -164,8 +164,10 @@ class KaraokeGame {
 
   // ---------- Inställningar ----------
 
-  setSettings({ maxSeconds } = {}) {
-    if (this.phase === 'sing' || this.phase === 'countdown') return { error: 'Vänta tills låten är slut.' };
+  setSettings({ maxSeconds, voice } = {}) {
+    // Rösten i högtalarna kan slås av och på när som helst, t.ex. om det börjar tjuta.
+    if (voice !== undefined) this.settings.voice = !!voice;
+    if (maxSeconds !== undefined && (this.phase === 'sing' || this.phase === 'countdown')) return { error: 'Vänta tills låten är slut.' };
     if (maxSeconds !== undefined) {
       if (!MAX_SECONDS.includes(maxSeconds)) return { error: 'Ogiltig längd.' };
       this.settings.maxSeconds = maxSeconds;

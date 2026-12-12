@@ -34,6 +34,11 @@
             <div class="ko-setting">
               <div class="ll-setting-label">Låtlängd</div>
               <div class="ko-toggles" id="settings"></div>
+              <div class="ll-setting-label">Sångarnas röst</div>
+              <div class="ko-voice">
+            <button type="button" class="ko-toggle" data-voice>🔊 Röst i högtalarna</button>
+            <input type="range" min="0" max="100" step="5" data-volume aria-label="Röstvolym">
+          </div>
             </div>
           </div>
 
@@ -81,6 +86,10 @@
         <div class="ko-stage-bar">
           <div class="ko-now" id="now-title"></div>
           <div class="ko-limit hidden" id="limit"></div>
+          <div class="ko-voice">
+            <button type="button" class="ko-toggle" data-voice>🔊 Röst i högtalarna</button>
+            <input type="range" min="0" max="100" step="5" data-volume aria-label="Röstvolym">
+          </div>
           <button id="btn-end" class="secondary">⏹ Avsluta låten</button>
           <button id="btn-cancel" class="secondary">✕ Hoppa över</button>
         </div>

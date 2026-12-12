@@ -103,6 +103,8 @@
     endAt = s.msLeft ? performance.now() + s.msLeft : 0;
     if (s.phase !== 'final') fireworks.stop();
     if (!['ready', 'countdown', 'sing', 'scoring'].includes(s.phase)) stopVideo();
+    syncVoices();
+    renderVoiceControls();
     switch (s.phase) {
       case 'queue': renderQueue(); break;
       case 'ready':
@@ -397,6 +399,122 @@
     reportedPlaying = null;
   }
 
+  // ---------- Sångarnas röst i högtalarna (WebRTC) ----------
+  // Mobilen skickar mikrofonljudet direkt hit. Ljudet spelas i datorns ljudutgång, alltså anläggningen.
+  const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  const VOLUME_KEY = 'lungvikshjulet-karaoke-volym';
+  const voices = new Map(); // spelar-id -> { pc, audio, connected }
+  const asked = new Set(); // sångare vi bett koppla upp igen (t.ex. efter omladdning av tv:n)
+  let volume = Number(localStorage.getItem(VOLUME_KEY) || 80);
+  if (!Number.isFinite(volume)) volume = 80;
+
+  function closeVoice(id) {
+    const v = voices.get(id);
+    if (!v) return;
+    v.pc.close();
+    if (v.audio) {
+      v.audio.srcObject = null;
+      v.audio.remove();
+    }
+    voices.delete(id);
+    markSinger(id);
+  }
+
+  socket.on('karaoke:rtc', async ({ from, data }) => {
+    if (!data || !state) return;
+    if (data.sdp && data.sdp.type === 'offer') {
+      closeVoice(from);
+      const singing = state.performance && state.performance.singers.some((x) => x.id === from);
+      if (!state.settings.voice || !singing) return;
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      const sid = data.sid;
+      const v = { pc, sid, audio: null, connected: false };
+      voices.set(from, v);
+      pc.onicecandidate = (e) => {
+        if (e.candidate) socket.emit('host:rtc', { to: from, data: { sid, candidate: e.candidate.toJSON() } });
+      };
+      pc.onconnectionstatechange = () => {
+        v.connected = pc.connectionState === 'connected';
+        markSinger(from);
+      };
+      pc.ontrack = (e) => {
+        // Be webbläsaren spela upp så fort som möjligt i stället för att buffra.
+        try { e.receiver.jitterBufferTarget = 0; } catch (err) { /* äldre webbläsare */ }
+        try { e.receiver.playoutDelayHint = 0; } catch (err) { /* äldre webbläsare */ }
+        const audio = document.createElement('audio');
+        audio.autoplay = true;
+        audio.srcObject = e.streams[0] || new MediaStream([e.track]);
+        audio.volume = volume / 100;
+        document.body.appendChild(audio);
+        v.audio = audio;
+        audio.play().catch(() => {});
+      };
+      try {
+        await pc.setRemoteDescription(data.sdp);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit('host:rtc', { to: from, data: { sid, sdp: pc.localDescription.toJSON() } });
+      } catch (e) {
+        closeVoice(from);
+      }
+    } else if (data.candidate) {
+      const v = voices.get(from);
+      if (v && v.sid === data.sid) v.pc.addIceCandidate(data.candidate).catch(() => {});
+    }
+  });
+
+  // Stänger röster som inte ska höras längre och ber sångare som saknar uppkoppling att försöka igen.
+  function syncVoices() {
+    const perf = state.performance;
+    const onStage = perf && ['ready', 'countdown', 'sing'].includes(state.phase);
+    const singers = onStage ? perf.singers.map((x) => x.id) : [];
+    for (const id of [...voices.keys()]) if (!state.settings.voice || !singers.includes(id)) closeVoice(id);
+    if (!onStage) asked.clear();
+    if (!state.settings.voice) return;
+    for (const x of onStage ? perf.singers : []) {
+      if (x.ready && !voices.has(x.id) && !asked.has(x.id)) {
+        // Mobilen kopplar normalt upp själv. Kom ingen uppkoppling (t.ex. för att tv:n laddats om), be om en ny.
+        asked.add(x.id);
+        setTimeout(() => {
+          const still = state && state.settings.voice && state.performance && state.performance.singers.some((y) => y.id === x.id);
+          if (still && !voices.has(x.id)) socket.emit('host:rtc', { to: x.id, data: { restart: true } });
+        }, 3000);
+      }
+    }
+  }
+
+  function markSinger(id) {
+    const el = $(`singer-${id}`);
+    if (!el) return;
+    const v = voices.get(id);
+    el.querySelector('.mic-on').textContent = v && v.connected ? '🔊' : '';
+  }
+
+  function renderVoiceControls() {
+    const on = state.settings.voice;
+    for (const b of document.querySelectorAll('[data-voice]')) {
+      b.classList.toggle('on', on);
+      b.textContent = on ? '🔊 Röst i högtalarna: på' : '🔇 Röst i högtalarna: av';
+    }
+    for (const r of document.querySelectorAll('[data-volume]')) {
+      if (document.activeElement !== r) r.value = volume;
+      r.disabled = !on;
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-voice]');
+    if (b && state) socket.emit('host:settings', { voice: !state.settings.voice });
+  });
+  document.addEventListener('input', (e) => {
+    const r = e.target.closest('[data-volume]');
+    if (!r) return;
+    volume = Number(r.value);
+    try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch (err) { /* ignorera */ }
+    for (const v of voices.values()) if (v.audio) v.audio.volume = volume / 100;
+    for (const other of document.querySelectorAll('[data-volume]')) if (other !== r) other.value = volume;
+  });
+
   // ---------- Scenen ----------
   function overlay(title, text, chips = [], actions = '', isCount = false) {
     $('overlay').classList.remove('hidden');
@@ -461,8 +579,9 @@
 
   function buildSingers(perf) {
     $('singers').classList.toggle('many', perf.singers.length > 1);
+    setTimeout(() => perf.singers.forEach((x) => markSinger(x.id)));
     $('singers').innerHTML = perf.singers.map((x, i) => `<div class="ko-singer" id="singer-${x.id}" style="--c:${colorOf(i)}">
-        <div class="name">${esc(playerName(x.id))}</div>
+        <div class="name">${esc(playerName(x.id))}<span class="mic-on"></span></div>
         <div class="score">0</div>
         <div class="note">&nbsp;</div>
         <div class="ko-level"><div></div></div>

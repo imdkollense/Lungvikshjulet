@@ -123,6 +123,7 @@
       this.running = false;
       this.level = 0;
       this.midi = null;
+      voice.close();
     },
 
     frame() {
@@ -155,6 +156,74 @@
       updateLevels();
     },
   };
+
+  // ---------- Rösten till tv:ns högtalare (WebRTC) ----------
+  // Mikrofonljudet skickas direkt till tv-datorn. Servern förmedlar bara uppkopplingen.
+  const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+  const voice = {
+    pc: null,
+    sid: null, // id för uppkopplingen, så att svar på en gammal uppkoppling inte blandas ihop
+    state: 'av',
+
+    wanted() {
+      return !!(mic.running && mic.stream && state && state.singing && state.settings.voice);
+    },
+
+    async connect() {
+      this.close();
+      if (!this.wanted() || !window.RTCPeerConnection) return;
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      const sid = Math.random().toString(36).slice(2, 10);
+      this.pc = pc;
+      this.sid = sid;
+      for (const t of mic.stream.getAudioTracks()) pc.addTrack(t, mic.stream);
+      pc.onicecandidate = (e) => {
+        if (e.candidate && this.sid === sid) socket.emit('player:rtc', { sid, candidate: e.candidate.toJSON() });
+      };
+      pc.onconnectionstatechange = () => {
+        this.state = pc.connectionState;
+        updateVoiceStatus();
+      };
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      if (this.sid !== sid) return;
+      socket.emit('player:rtc', { sid, sdp: pc.localDescription.toJSON() });
+      this.state = 'connecting';
+      updateVoiceStatus();
+    },
+
+    async signal(data) {
+      if (data.restart) return this.connect();
+      if (!this.pc || data.sid !== this.sid) return;
+      try {
+        if (data.sdp) await this.pc.setRemoteDescription(data.sdp);
+        if (data.candidate) await this.pc.addIceCandidate(data.candidate);
+      } catch (e) { /* gammal uppkoppling, ignorera */ }
+    },
+
+    // Kopplar upp eller ner när inställningen eller mikrofonen ändras.
+    sync() {
+      if (this.wanted() && !this.pc) this.connect().catch(() => {});
+      else if (!this.wanted() && this.pc) this.close();
+    },
+
+    close() {
+      if (this.pc) this.pc.close();
+      this.pc = null;
+      this.sid = null;
+      this.state = 'av';
+      updateVoiceStatus();
+    },
+  };
+  socket.on('karaoke:rtc', ({ data }) => voice.signal(data || {}));
+
+  function updateVoiceStatus() {
+    const text = !state || !state.settings.voice ? ''
+      : voice.state === 'connected' ? '🔊 Din röst hörs i högtalarna'
+        : voice.state === 'failed' ? '🔇 Rösten når inte högtalarna (samma wifi som tv-datorn?)'
+          : voice.pc ? '🔊 Kopplar rösten till högtalarna…' : '';
+    for (const id of ['mic-voice', 'sing-voice']) $(id).textContent = text;
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && mic.running) mic.keepAwake();
@@ -202,6 +271,11 @@
 
   // ---------- Vyer ----------
   function render() {
+    renderView();
+    voice.sync();
+  }
+
+  function renderView() {
     const s = state;
     $('me-name').textContent = s.me.name;
     $('me-score').classList.toggle('hidden', !s.me.best);
