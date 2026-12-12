@@ -173,6 +173,11 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       'host:endSong': (g) => call(g, 'endSong'),
       'host:cancelSong': (g, { reason } = {}) => call(g, 'cancelPerformance', reason),
       'host:backToQueue': (g) => call(g, 'backToQueue'),
+      'host:micLive': (g, payload) => {
+        call(g, 'hostLive', payload || {});
+        return { ok: true };
+      },
+      'host:micFinal': (g, payload) => call(g, 'hostFinal', payload || {}),
       'host:videoError': (g, payload = {}) => {
         const res = call(g, 'videoError', payload);
         if (res.ok) youtube.markBlocked(res.videoId);

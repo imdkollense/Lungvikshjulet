@@ -501,3 +501,30 @@ test('reservvägen: ljudpaket från sångaren går via servern till tv:n, bara u
     server.close();
   }
 });
+
+// ---------- Datorns mikrofon ----------
+
+test('datorns mikrofon: tv:n räknar poängen för alla sångare, mobilens poäng gäller inte', () => {
+  const { game, ids } = setup(['Anna', 'Bo']);
+  assert.ok(game.setSettings({ micSource: 'nej' }).error);
+  assert.ok(game.setSettings({ micSource: 'dator' }).ok);
+  const e = game.addSong(ids[0], { video: VID });
+  game.joinSong(ids[1], { entryId: e.entryId });
+  game.startSong();
+  assert.match(game.setSettings({ micSource: 'mobil' }).error, /mellan låtarna/);
+  assert.ok(game.forceStart().ok);
+  game.clearTimers();
+  game.phase = 'sing';
+  assert.equal(game.live(ids[0], { score: 999 }), null); // mobilen
+  assert.equal(game.hostLive({ score: 420, parts: { tonsakerhet: 50 } }).length, 2);
+  assert.equal(game.performance.singers.get(ids[1]).live.score, 420);
+  game.endSong();
+  assert.ok(game.finalScore(ids[0], { score: 999 }).error);
+  assert.ok(game.hostFinal({ score: 610, parts: {}, key: 'A-moll' }).ok);
+  assert.equal(game.phase, 'result');
+  assert.deepEqual(game.hostView().result.scores.map((s) => s.score), [610, 610]);
+  // Tillbaka till mobilen: tv:ns poäng gäller inte längre.
+  game.backToQueue();
+  assert.ok(game.setSettings({ micSource: 'mobil' }).ok);
+  assert.ok(game.hostFinal({ score: 1 }).error);
+});

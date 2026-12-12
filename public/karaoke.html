@@ -13,7 +13,7 @@
 <body class="ko">
   <canvas id="fireworks"></canvas>
   <div id="cheers" class="ko-cheers"></div>
-  <button type="button" id="sound-unlock" class="ko-unlock hidden">🔇 Klicka här för att släppa fram sångarnas röst i högtalarna</button>
+  <button type="button" id="sound-unlock" class="ko-unlock hidden">🔇 Klicka här för att slå på ljudet och mikrofonen</button>
   <div class="host ko-host">
     <header>
       <div class="title">🎤 <span>Karaoke</span> <span class="mode-name" id="head-song"></span></div>
@@ -35,11 +35,6 @@
             <div class="ko-setting">
               <div class="ll-setting-label">Låtlängd</div>
               <div class="ko-toggles" id="settings"></div>
-              <div class="ll-setting-label">Sångarnas röst</div>
-              <div class="ko-voice">
-            <button type="button" class="ko-toggle" data-voice>🔊 Röst i högtalarna</button>
-            <input type="range" min="0" max="500" step="10" data-volume aria-label="Röstvolym"><span class="ko-vol-val" data-volume-val></span>
-          </div>
             </div>
           </div>
 
@@ -60,6 +55,23 @@
           <div class="ko-col">
             <h2>Topplistan</h2>
             <div class="standings ko-top" id="top"></div>
+            <div class="ko-setting">
+              <div class="ll-setting-label">Mikrofon</div>
+              <div class="ko-toggles" id="mic-source">
+                <button type="button" class="ko-toggle" data-mic="mobil">📱 Mobilen</button>
+                <button type="button" class="ko-toggle" data-mic="dator">🎙️ Datorns mikrofon</button>
+              </div>
+              <div class="ko-pcmic hidden" id="pcmic">
+                <select id="pcmic-device" aria-label="Mikrofon"></select>
+                <div class="ko-level" title="Mikrofonens nivå"><div id="pcmic-level"></div></div>
+                <div class="muted ko-pcmic-help" id="pcmic-help"></div>
+              </div>
+              <div class="ll-setting-label">Sångarnas röst</div>
+              <div class="ko-voice">
+            <button type="button" class="ko-toggle" data-voice>🔊 Röst i högtalarna</button>
+            <input type="range" min="0" max="500" step="10" data-volume aria-label="Röstvolym"><span class="ko-vol-val" data-volume-val></span>
+          </div>
+            </div>
           </div>
         </div>
         <div class="actions">

@@ -64,7 +64,8 @@
     prev = { phase: s.phase, perfId: s.performance ? s.performance.id : null };
   });
 
-  socket.on('karaoke:live', (d) => {
+  socket.on('karaoke:live', (d) => applyLive(d));
+  function applyLive(d) {
     let l = live.get(d.playerId);
     if (!l) {
       l = { trail: [] };
@@ -74,7 +75,7 @@
     l.trail.push({ t: performance.now(), midi: d.midi });
     if (l.trail.length > 200) l.trail.shift();
     updateSinger(d.playerId);
-  });
+  }
 
   socket.on('karaoke:cheer', ({ emoji, name }) => {
     const el = document.createElement('div');
@@ -105,6 +106,7 @@
     if (!['ready', 'countdown', 'sing', 'scoring'].includes(s.phase)) stopVideo();
     syncVoices();
     renderVoiceControls();
+    pcMic.sync();
     switch (s.phase) {
       case 'queue': renderQueue(); break;
       case 'ready':
@@ -556,6 +558,14 @@
 
   // Stänger röster som inte ska höras längre och ber sångare som saknar uppkoppling att försöka igen.
   function syncVoices() {
+    if (state.settings.micSource === 'dator') {
+      for (const id of [...voices.keys()]) closeVoice(id);
+      for (const [id, r] of [...relays]) {
+        r.analyser.disconnect();
+        relays.delete(id);
+      }
+      return;
+    }
     const perf = state.performance;
     const onStage = perf && ['ready', 'countdown', 'sing'].includes(state.phase);
     const singers = onStage ? perf.singers.map((x) => x.id) : [];
@@ -641,6 +651,12 @@
 
   // Status och nivåmätare per sångare, så att man ser om rösten kommer fram.
   function voiceStatus(id) {
+    if (state.settings.micSource === 'dator') {
+      if (!pcMic.running) return { text: '🎙️ Datorns mikrofon är inte igång', level: 0 };
+      const out = outputLatencyMs();
+      const via = state.settings.voice ? `i högtalarna${out > 15 ? ` · ljudutgång ${out} ms` : ''}` : 'bara poäng';
+      return { text: `🎙️ Datorns mikrofon, ${via}`, level: pcMic.level, ok: state.settings.voice };
+    }
     if (!state.settings.voice) return { text: '🔇 Rösten är avstängd', level: 0 };
     const r = relays.get(id);
     if (r && performance.now() - r.last < 1500) {
@@ -667,12 +683,198 @@
       el.querySelector('.voice-lv div').style.width = `${Math.round(st.level * 100)}%`;
     }
     const ctx = window.Effects.unlockAudio && master ? master.context : null;
-    const needClick = state.settings.voice && ['ready', 'countdown', 'sing'].includes(state.phase)
+    const pcMicOn = state.settings.micSource === 'dator';
+    const needClick = ((state.settings.voice && ['ready', 'countdown', 'sing'].includes(state.phase)) || pcMicOn)
       && (blocked || (ctx && ctx.state !== 'running'));
     $('sound-unlock').classList.toggle('hidden', !needClick);
   }, 120);
 
+  // ---------- Datorns mikrofon (t.ex. USB-mikrofon) ----------
+  // Tv:n räknar poängen själv, precis som mobilen gör, och kan spela rösten i högtalarna
+  // via webbläsaren med kort fördröjning.
+  const K = window.KaraokeScore;
+  const DEVICE_KEY = 'lungvikshjulet-karaoke-mikrofon';
+  const pcMic = {
+    running: false,
+    starting: false,
+    error: '',
+    stream: null,
+    source: null,
+    analyser: null,
+    monitor: null,
+    buf: null,
+    timer: null,
+    floor: null,
+    last: 0,
+    lastSend: 0,
+    level: 0,
+    midi: null,
+    scorer: null,
+    perfId: null,
+    finished: null,
+    devices: [],
+    deviceId: localStorage.getItem(DEVICE_KEY) || '',
+
+    async start() {
+      if (this.running || this.starting) return;
+      this.starting = true;
+      this.error = '';
+      try {
+        const ctx = audioCtx();
+        const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, latency: 0 };
+        if (this.deviceId) audio.deviceId = { exact: this.deviceId };
+        try {
+          this.stream = await navigator.mediaDevices.getUserMedia({ audio });
+        } catch (e) {
+          if (!this.deviceId || e.name !== 'OverconstrainedError') throw e;
+          delete audio.deviceId; // sparad mikrofon finns inte längre, ta standardmikrofonen
+          this.stream = await navigator.mediaDevices.getUserMedia({ audio });
+        }
+        this.source = ctx.createMediaStreamSource(this.stream);
+        this.analyser = ctx.createAnalyser();
+        this.analyser.fftSize = 2048;
+        this.buf = new Float32Array(this.analyser.fftSize);
+        this.monitor = ctx.createGain();
+        this.monitor.gain.value = 0;
+        this.source.connect(this.analyser);
+        this.source.connect(this.monitor);
+        this.monitor.connect(master);
+        this.floor = null;
+        this.last = performance.now();
+        this.timer = setInterval(() => this.frame(), 50);
+        this.running = true;
+        await this.listDevices();
+        const track = this.stream.getAudioTracks()[0];
+        const settings = track && track.getSettings ? track.getSettings() : {};
+        if (settings.deviceId) this.deviceId = settings.deviceId;
+      } catch (e) {
+        this.error = e && e.name === 'NotAllowedError'
+          ? 'Mikrofonen är blockerad. Klicka på låset i adressfältet och tillåt mikrofon.'
+          : 'Hittar ingen mikrofon. Kontrollera att den är inkopplad.';
+        this.stop();
+      } finally {
+        this.starting = false;
+        if (state) render();
+      }
+    },
+
+    stop() {
+      clearInterval(this.timer);
+      this.timer = null;
+      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+      if (this.source) this.source.disconnect();
+      if (this.monitor) this.monitor.disconnect();
+      this.stream = null;
+      this.source = null;
+      this.monitor = null;
+      this.running = false;
+      this.level = 0;
+      this.midi = null;
+    },
+
+    async listDevices() {
+      try {
+        const all = await navigator.mediaDevices.enumerateDevices();
+        this.devices = all.filter((d) => d.kind === 'audioinput' && d.deviceId !== 'communications');
+      } catch (e) {
+        this.devices = [];
+      }
+    },
+
+    frame() {
+      const now = performance.now();
+      const dt = now - this.last;
+      this.last = now;
+      const ctx = this.analyser.context;
+      this.analyser.getFloatTimeDomainData(this.buf);
+      const r = K.rms(this.buf);
+      if (this.floor == null) this.floor = Math.max(r, 0.0005);
+      else if (r < this.floor) this.floor = this.floor * 0.8 + r * 0.2;
+      else this.floor = this.floor * 0.997 + r * 0.003;
+      this.floor = Math.max(this.floor, 0.0005);
+      const aboveDb = 20 * Math.log10(Math.max(r, 1e-6) / this.floor);
+      let midi = null;
+      if (aboveDb > 6 && r > 0.004) {
+        const p = K.detectPitch(this.buf, ctx.sampleRate);
+        if (p && p.clarity > 0.85) midi = K.freqToMidi(p.freq);
+      }
+      this.level = Math.max(0, Math.min(1, aboveDb / 30));
+      this.midi = midi;
+      const lv = $('pcmic-level');
+      if (lv) lv.style.width = `${Math.round(this.level * 100)}%`;
+      if (!state || state.settings.micSource !== 'dator') return;
+      const perf = state.performance;
+      if (this.scorer && state.phase === 'sing' && perf && perf.playing) this.scorer.add({ dt, midi, aboveDb: midi != null ? aboveDb : 0 });
+      if (perf && ['ready', 'countdown', 'sing'].includes(state.phase) && now - this.lastSend > 200) {
+        this.lastSend = now;
+        const res = this.scorer ? this.scorer.result() : { score: 0, parts: {} };
+        const d = { score: res.score, parts: res.parts, level: this.level, midi };
+        for (const x of perf.singers) applyLive({ ...d, playerId: x.id });
+        socket.emit('host:micLive', d);
+      }
+    },
+
+    // Startar och stoppar efter inställningen, hanterar poängräkningen per låt och spelar rösten i högtalarna.
+    sync() {
+      const on = state.settings.micSource === 'dator';
+      if (!on) {
+        if (this.running) this.stop();
+        return;
+      }
+      if (!this.running && !this.starting && !this.error) this.start();
+      const perf = state.performance;
+      if (perf && perf.id !== this.perfId && perf.id !== this.finished) {
+        this.perfId = perf.id;
+        this.scorer = new K.Scorer();
+      }
+      if (state.phase === 'scoring' && this.scorer && this.perfId) {
+        const res = this.scorer.result();
+        socket.emit('host:micFinal', { score: res.score, parts: res.parts, key: res.key });
+        this.finished = this.perfId;
+        this.scorer = null;
+        this.perfId = null;
+      }
+      if (this.monitor) {
+        const onStage = perf && ['ready', 'countdown', 'sing'].includes(state.phase);
+        this.monitor.gain.value = state.settings.voice && onStage ? 1 : 0;
+      }
+    },
+  };
+
+  function renderMicControls() {
+    const src = state.settings.micSource;
+    for (const b of document.querySelectorAll('[data-mic]')) b.classList.toggle('on', b.dataset.mic === src);
+    $('pcmic').classList.toggle('hidden', src !== 'dator');
+    if (src !== 'dator') return;
+    const sel = $('pcmic-device');
+    const opts = pcMic.devices.map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === pcMic.deviceId ? 'selected' : ''}>${esc(d.label || `Mikrofon ${i + 1}`)}</option>`).join('');
+    if (document.activeElement !== sel && sel.innerHTML !== opts) sel.innerHTML = opts || '<option>Ingen mikrofon hittad</option>';
+    $('pcmic-help').textContent = pcMic.error
+      || (pcMic.starting ? 'Startar mikrofonen…'
+        : 'Använder du Windows "Lyssna på den här enheten": stäng av Röst i högtalarna nedan, annars hörs rösten dubbelt.');
+  }
+
+  $('mic-source').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-mic]');
+    if (!b) return;
+    pcMic.error = '';
+    socket.emit('host:settings', { micSource: b.dataset.mic }, (res) => {
+      if (res && res.error) $('pcmic-help').textContent = res.error;
+    });
+  });
+  $('pcmic-device').addEventListener('change', (e) => {
+    pcMic.deviceId = e.target.value;
+    try { localStorage.setItem(DEVICE_KEY, pcMic.deviceId); } catch (err) { /* ignorera */ }
+    pcMic.stop();
+    pcMic.error = '';
+    pcMic.start();
+  });
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+    navigator.mediaDevices.addEventListener('devicechange', () => pcMic.listDevices().then(() => state && renderMicControls()));
+  }
+
   function renderVoiceControls() {
+    renderMicControls();
     const on = state.settings.voice;
     for (const b of document.querySelectorAll('[data-voice]')) {
       b.classList.toggle('on', on);
@@ -726,7 +928,13 @@
     $('btn-end').classList.toggle('hidden', state.phase !== 'sing');
     $('btn-cancel').classList.toggle('hidden', state.phase === 'scoring');
 
-    if (state.phase === 'ready') {
+    if (state.phase === 'ready' && state.settings.micSource === 'dator') {
+      cueVideo(perf.videoId);
+      const skipped = state.notice ? `⚠️ ${state.notice} ` : '';
+      overlay('🎙️ Ta mikrofonen!', `${skipped}${names(perf.singers.map((x) => x.id))} sjunger. ${pcMic.running ? 'Sjung lite för att testa.' : 'Mikrofonen är inte igång, välj den i kön.'}`, [],
+        '<button id="btn-force">▶ Starta låten</button>');
+      $('btn-force').onclick = () => socket.emit('host:forceStart');
+    } else if (state.phase === 'ready') {
       cueVideo(perf.videoId);
       const chips = perf.singers.map((x) => ({ name: playerName(x.id), done: x.ready }));
       const skipped = state.notice ? `⚠️ ${state.notice} ` : '';

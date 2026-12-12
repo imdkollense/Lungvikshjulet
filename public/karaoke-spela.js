@@ -348,7 +348,8 @@
     $('me-score').textContent = `Bäst: ${s.me.best}`;
     const perf = s.performance;
 
-    if (s.singing && perf) {
+    const phoneMic = s.settings.micSource !== 'dator';
+    if (s.singing && perf && phoneMic) {
       // Ny låt: förbered poängräkningen.
       if (mic.perfId !== perf.id && finishedPerf !== perf.id) {
         mic.perfId = perf.id;
@@ -361,6 +362,7 @@
 
     if (s.phase === 'final') return renderFinal();
     if (s.phase === 'result' && s.result) return renderResult();
+    if (s.singing && perf && !phoneMic && ['ready', 'countdown', 'sing', 'scoring'].includes(s.phase)) return renderPcMic();
     if (s.singing && perf && ['ready', 'countdown', 'sing'].includes(s.phase)) {
       if (!mic.running || s.phase === 'ready') return renderMic();
       return renderSing();
@@ -437,6 +439,20 @@
     $('mic-status').textContent = mic.running
       ? (waiting.length ? `Redo! Sjung lite för att testa. Väntar på ${names(waiting)}…` : 'Redo! Låten startar strax.')
       : state.phase === 'ready' ? 'Tryck för att slå på mikrofonen. Tillåt mikrofon om mobilen frågar.' : 'Låten har börjat! Tryck för att sjunga med poäng.';
+  }
+
+  // Mikrofonen sitter i tv-datorn: mobilen behövs inte som mikrofon.
+  function renderPcMic() {
+    show('s-mic');
+    const perf = state.performance;
+    const others = perf.singers.filter((x) => x.id !== state.me.id).map((x) => x.id);
+    $('mic-title').textContent = others.length ? `Duett med ${names(others)}! 🎙️` : 'Din tur! 🎙️';
+    $('mic-song').textContent = perf.title;
+    $('btn-mic').classList.add('hidden');
+    $('mic-level').classList.add('hidden');
+    $('mic-voice').textContent = '';
+    $('mic-status').textContent = state.phase === 'ready' ? 'Ta mikrofonen vid tv:n. Låten startar när värden trycker på start.'
+      : state.phase === 'scoring' ? '🎶 Räknar poäng…' : 'Sjung i mikrofonen vid tv:n. Poängen räknas där.';
   }
 
   function renderSing() {
