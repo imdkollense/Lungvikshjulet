@@ -55,9 +55,10 @@
                 <li>På din tur spelas en okänd låt. Lägg den på rätt plats i din tidslinje på mobilen, före, mellan eller efter dina kort.</li>
                 <li>Skriv gärna artist och låttitel. Har du båda rätt får du en polett.</li>
                 <li>De andra kan utmana för en polett genom att välja en annan plats i din tidslinje. Har du fel och utmanaren rätt, tar utmanaren kortet.</li>
-                <li>Rätt placering: kortet stannar i din tidslinje. Fel: kortet slängs.</li>
+                <li>Varje låt spelas i högst <b id="r-listen">45</b> sekunder.</li>
+                <li>Våga eller vinn: placerar du rätt väljer du själv om du vill fortsätta med en ny låt eller stanna och spara korten. Placerar du fel ryker alla kort du lagt under omgången. Tidigare sparade kort behåller du.</li>
                 <li>Poletter: 1 för att byta låt, <b id="r-buy">3</b> för att köpa ett kort som läggs in automatiskt. Max <b id="r-max">5</b>.</li>
-                <li>Först till <b id="r-target">10</b> kort vinner!</li>
+                <li>Först till <b id="r-target">10</b> kort vinner! Nås målet mitt i en omgång sparas korten direkt.</li>
               </ol>
             </details>
           </div>
@@ -77,6 +78,7 @@
             <div>
               <div class="ll-now-title" id="now-title">Lyssna…</div>
               <div class="muted" id="now-sub"></div>
+              <div class="ll-listen hidden" id="listen-left"></div>
             </div>
           </div>
         </div>
@@ -88,6 +90,7 @@
           <button id="btn-new-song" class="secondary">🎲 Byt låt</button>
           <button id="btn-approve" class="secondary hidden">👍 Godkänn gissningen</button>
           <button id="btn-skip-turn" class="secondary">⏭️ Hoppa över</button>
+          <button id="btn-continue" class="secondary hidden">🎲 Våga en låt till</button>
           <button id="btn-next" class="hidden">Nästa spelare</button>
         </div>
         <div class="ll-others" id="others"></div>

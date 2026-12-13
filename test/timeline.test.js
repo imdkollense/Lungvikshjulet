@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TimelineGame, fitsAt, guessMatches, similar, START_TOKENS } = require('../src/timeline');
+const { TimelineGame, fitsAt, guessMatches, similar, START_TOKENS, LISTEN_SECONDS } = require('../src/timeline');
 
 const song = (i, year) => ({ id: `s${i}`, difficulty: 'latt', song: `Låt ${i}`, artist: `Artist ${i}`, year, spotifyId: null });
 
@@ -193,6 +193,91 @@ test('låtar dyker inte upp två gånger och inställningar valideras', () => {
     assert.ok(!seen.has(c.song), 'samma låt två gånger');
     seen.add(c.song);
   }
+});
+
+test('våga eller vinn: rätt ger val att fortsätta, fel tar bort omgångens kort men inte sparade', () => {
+  const { game, ids } = setup(['Peter', 'Lisa']);
+  game.start();
+  const [peter, lisa] = ids;
+  assert.equal(game.current.activeId, peter);
+  const p = game.players.get(peter);
+  rig(game, peter, [1970, 1990], 1980);
+  game.place(peter, { gap: 1 });
+  game.pass(lisa);
+  assert.ok(game.result.activeCorrect);
+  assert.ok(game.result.canContinue);
+  assert.equal(game.result.streak, 1);
+  assert.equal(game.playerView(lisa).players.find((x) => x.id === peter).saved, 2);
+  assert.ok(game.continueTurn(lisa).error); // bara den aktiva får välja
+  assert.ok(game.continueTurn(peter).ok);
+  assert.equal(game.phase, 'turn');
+  assert.equal(game.current.activeId, peter);
+  assert.equal(game.current.songNo, 2);
+
+  // Andra låten rätt också, fortsätt igen.
+  game.current.card = { id: 'c2', song: 'X', artist: 'Y', year: 2000, spotifyId: null };
+  game.place(peter, { gap: 3 });
+  game.pass(lisa);
+  assert.equal(game.result.streak, 2);
+  assert.deepEqual(p.timeline.map((c) => [c.year, !!c.risk]), [[1970, false], [1980, true], [1990, false], [2000, true]]);
+  game.continueTurn(peter);
+
+  // Tredje fel: båda osparade korten ryker, de sparade blir kvar.
+  game.current.card = { id: 'c3', song: 'Z', artist: 'Y', year: 1960, spotifyId: null };
+  game.place(peter, { gap: 4 });
+  game.pass(lisa);
+  assert.ok(!game.result.activeCorrect);
+  assert.ok(!game.result.canContinue);
+  assert.equal(game.result.lost.length, 2);
+  assert.equal(game.result.line.length, 4); // facit visas mot tidslinjen som den såg ut
+  assert.deepEqual(p.timeline.map((c) => c.year), [1970, 1990]);
+  game.next();
+  assert.equal(game.current.activeId, lisa);
+});
+
+test('våga eller vinn: stanna sparar korten, och värden kan välja åt spelaren', () => {
+  const { game, ids } = setup(['Peter', 'Lisa']);
+  game.start();
+  const [peter, lisa] = ids;
+  rig(game, peter, [1970], 1980);
+  game.place(peter, { gap: 1 });
+  game.pass(lisa);
+  assert.ok(game.stopTurn(peter).ok);
+  assert.equal(game.current.activeId, lisa);
+  assert.ok(game.players.get(peter).timeline.every((c) => !c.risk));
+  assert.ok(game.stopTurn(lisa).error); // inget att spara innan placering
+
+  // Värden (tv:n) väljer fortsätt, och "Nästa" sparar.
+  rig(game, lisa, [1970], 1980);
+  game.place(lisa, { gap: 1 });
+  game.pass(peter);
+  assert.ok(game.continueTurn(null).ok);
+  assert.equal(game.current.activeId, lisa);
+  game.current.card = { id: 'c2', song: 'X', artist: 'Y', year: 1990, spotifyId: null };
+  game.place(lisa, { gap: 2 });
+  game.pass(peter);
+  assert.ok(game.next().ok);
+  assert.deepEqual(game.players.get(lisa).timeline.map((c) => [c.year, !!c.risk]), [[1970, false], [1980, false], [1990, false]]);
+});
+
+test('våga eller vinn: ingen väljer -> korten sparas automatiskt, och målet nås mitt i en omgång', async () => {
+  const { game, ids } = setup(['Peter'], { timing: { challengeMs: 60000, revealMs: 60000, decideMs: 10 } });
+  game.start();
+  rig(game, ids[0], [1970], 1980);
+  game.place(ids[0], { gap: 1 });
+  assert.ok(game.result.canContinue);
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(game.phase, 'turn');
+  assert.equal(game.turnNo, 2);
+  assert.ok(game.players.get(ids[0]).timeline.every((c) => !c.risk));
+
+  game.settings.target = 3;
+  rig(game, ids[0], [1970, 1990], 2000);
+  game.place(ids[0], { gap: 2 });
+  assert.ok(game.result.gameOver);
+  assert.ok(!game.result.canContinue);
+  assert.equal(game.winnerId, ids[0]);
+  assert.equal(game.hostView().rules.listenSeconds, LISTEN_SECONDS);
 });
 
 test('Låtlinjen via websockets: värd skapar spel, mobiler placerar och utmanar', async () => {

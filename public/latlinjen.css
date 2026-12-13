@@ -194,3 +194,22 @@
   .ll-final-line { grid-template-columns: 1fr auto; }
   .ll-final-line .ll-minis { grid-column: 1 / -1; }
 }
+
+/* Våga eller vinn: kort från omgången som inte sparats än */
+.tl-card.risk { outline: 0.16em dashed #fff; outline-offset: -0.35em; }
+.tl-card.risk::after {
+  content: '🎲';
+  position: absolute;
+  top: 0.2em;
+  right: 0.25em;
+  font-size: 0.8em;
+}
+.tl-card.v.risk::after { top: 50%; transform: translateY(-50%); right: 0.5rem; }
+.tl-card.lost { filter: grayscale(1); opacity: 0.4; animation: shake 0.5s 0.7s; }
+.tl-card.lost::after { content: '✖'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 3em; color: var(--bad); opacity: 0.9; }
+.ll-mini.risk { outline: 2px dashed #fff; outline-offset: -2px; }
+.ll-pot { font-size: 0.6em; font-weight: 800; color: var(--accent); margin-top: 0.3em; }
+.ll-listen { font-size: 0.8em; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ll-listen.low { color: var(--bad); }
+.ll-decide { display: grid; gap: 0.6rem; margin-top: 1rem; }
+.ll-decide .big-go { font-size: 1.2rem; }

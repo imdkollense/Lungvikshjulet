@@ -158,6 +158,8 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       'host:newSong': (g) => call(g, 'newSong'),
       'host:skipTurn': (g) => call(g, 'skipTurn'),
       'host:approveGuess': (g) => call(g, 'approveGuess'),
+      'host:continueTurn': (g) => call(g, 'continueTurn', null),
+      'host:stopTurn': (g) => call(g, 'stopTurn', null),
       // Röda tråden
       'host:pickTheme': (g, { themeId } = {}) => call(g, 'pickTheme', themeId),
       'host:newTheme': (g) => call(g, 'newTheme'),
@@ -229,6 +231,8 @@ function createServer({ bank = loadQuestions(), themes = loadThemes(), timing, t
       'player:pass': (g, id) => call(g, 'pass', id),
       'player:skipSong': (g, id) => call(g, 'skipSong', id),
       'player:buy': (g, id) => call(g, 'buy', id),
+      'player:continueTurn': (g, id) => call(g, 'continueTurn', id),
+      'player:stopTurn': (g, id) => call(g, 'stopTurn', id),
       // Karaoke
       'player:addSong': (g, id, payload = {}) => call(g, 'addSong', id, { video: payload.video, title: payload.title }),
       'player:joinSong': (g, id, payload) => call(g, 'joinSong', id, payload || {}),
