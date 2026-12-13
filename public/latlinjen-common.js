@@ -9,7 +9,8 @@
   }
 
   function cardHtml(card, extra = '') {
-    return `<div class="tl-card ${extra}" style="--hue:${hue(card.year)}">
+    const risk = card.risk && !/\b(placed|lost)\b/.test(extra) ? 'risk' : '';
+    return `<div class="tl-card ${extra} ${risk}" style="--hue:${hue(card.year)}">
       <div class="tl-year">${card.year}</div>
       <div class="tl-artist">${esc(card.artist)}</div>
       <div class="tl-song">${esc(card.song)}</div>
@@ -20,6 +21,8 @@
 
   // Tidslinjen som den såg ut när låten placerades (utan det nya kortet).
   function timelineBefore(state, playerId) {
+    const r0 = state.result;
+    if (r0 && r0.activeId === playerId && Array.isArray(r0.line)) return r0.line;
     const p = state.players.find((x) => x.id === playerId);
     const line = p ? [...p.timeline] : [];
     const r = state.result;

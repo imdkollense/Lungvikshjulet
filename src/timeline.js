@@ -1,5 +1,7 @@
 // Låtlinjen: varje spelare bygger en egen tidslinje av låtar i rätt årtalsordning.
 // En låt spelas, den aktiva spelaren placerar den i sin tidslinje och de andra kan utmana med poletter.
+// Våga eller vinn: vid rätt placering väljer spelaren att fortsätta med en ny låt eller stanna och spara.
+// Placerar man fel ryker alla kort som lagts under omgången (sparade kort behålls).
 const crypto = require('crypto');
 const { cleanName } = require('./game');
 const { CATEGORIES, MUSIC_CATEGORIES } = require('./categories');
@@ -7,6 +9,7 @@ const { CATEGORIES, MUSIC_CATEGORIES } = require('./categories');
 const DEFAULT_TIMING = {
   challengeMs: 15000, // hur länge de andra kan utmana efter att låten placerats
   revealMs: 20000, // hur länge facit visas innan nästa spelare får sin tur
+  decideMs: 30000, // hur länge den som placerat rätt får fundera på fortsätt/stanna (sedan sparas korten)
   gameOverMs: 7000, // facit för det vinnande kortet, sedan finalen
 };
 
@@ -18,6 +21,7 @@ const BUY_COST = 3;
 const TARGET_OPTIONS = [5, 8, 10, 12, 15];
 const DEFAULT_TARGET = 10;
 const MAX_GUESS_LENGTH = 60;
+const LISTEN_SECONDS = 45; // max lyssningstid per uppspelning på värdskärmen
 
 // Låtkällor som kan väljas i lobbyn. "musik" är frågesportens musikkategori.
 const musikCat = CATEGORIES.find((c) => c.key === 'musik');
@@ -322,11 +326,56 @@ class TimelineGame {
       challenges: [],
       passed: new Set(),
       endsAt: 0,
+      streak: 0, // kort som lagts under omgången och ännu inte sparats
     };
     this.current.card = this.draw();
     this.current.songNo = 1;
     this.phase = 'turn';
     this.changed();
+  }
+
+  // Sparar omgångens kort så att de inte längre kan förloras.
+  saveRisk(player) {
+    if (!player) return 0;
+    let n = 0;
+    for (const c of player.timeline) {
+      if (c.risk) {
+        delete c.risk;
+        n += 1;
+      }
+    }
+    return n;
+  }
+
+  // Fel placering: alla osparade kort från omgången ryker.
+  loseRisk(player) {
+    if (!player) return [];
+    const lost = player.timeline.filter((c) => c.risk);
+    player.timeline = player.timeline.filter((c) => !c.risk);
+    return lost;
+  }
+
+  // Den aktiva spelaren vågar en låt till i samma omgång.
+  continueTurn(playerId) {
+    if (this.phase !== 'reveal' || !this.result.canContinue) return { error: 'Det går inte att fortsätta nu.' };
+    if (playerId && !this.isActive(playerId)) return { error: 'Det är inte din tur.' };
+    if (!this.activePlayer()) return { error: 'Spelaren är inte kvar.' };
+    this.clearTimer();
+    Object.assign(this.current, { placement: null, guess: null, challenges: [], passed: new Set(), endsAt: 0 });
+    this.current.card = this.draw();
+    this.current.songNo += 1;
+    this.result = null;
+    this.lastBuy = null;
+    this.phase = 'turn';
+    this.changed();
+    return { ok: true };
+  }
+
+  // Den aktiva spelaren stannar: korten sparas och turen går vidare.
+  stopTurn(playerId) {
+    if (this.phase !== 'reveal' || !this.result.canContinue) return { error: 'Det finns inget att spara nu.' };
+    if (playerId && !this.isActive(playerId)) return { error: 'Det är inte din tur.' };
+    return this.next();
   }
 
   activePlayer() {
@@ -364,6 +413,7 @@ class TimelineGame {
     this.lastBuy = { playerId, card };
     if (p.timeline.length >= this.settings.target) {
       this.winnerId = p.id;
+      this.saveRisk(p);
       this.phase = 'final';
       this.clearTimer();
     }
@@ -462,14 +512,32 @@ class TimelineGame {
       active.tokens += 1;
       tokenGained = true;
     }
-    if (takenBy) insertSorted(this.players.get(takenBy).timeline, card);
+    // Tidslinjen som den såg ut vid placeringen, så att facit kan visas på rätt plats.
+    const line = timeline.map(({ song, artist, year, risk }) => ({ song, artist, year, risk: !!risk }));
+    let lost = [];
+    if (activeCorrect) {
+      insertSorted(active.timeline, { ...card, risk: true });
+      this.current.streak += 1;
+    } else {
+      lost = this.loseRisk(active);
+      this.current.streak = 0;
+      if (takenBy) insertSorted(this.players.get(takenBy).timeline, { ...card });
+    }
     const taker = takenBy && this.players.get(takenBy);
     const gameOver = !!taker && taker.timeline.length >= this.settings.target;
-    if (gameOver) this.winnerId = taker.id;
-    this.result = { card, activeId: active ? active.id : null, placement, activeCorrect, challenges, takenBy, guess, guessOk, tokenGained, approved: false, gameOver };
+    if (gameOver) {
+      this.winnerId = taker.id;
+      this.saveRisk(taker);
+    }
+    const canContinue = activeCorrect && !gameOver;
+    this.result = {
+      card, activeId: active ? active.id : null, placement, activeCorrect, challenges, takenBy, guess, guessOk, tokenGained, approved: false, gameOver,
+      line, lost: lost.map(({ song, artist, year }) => ({ song, artist, year })), streak: this.current.streak, canContinue,
+    };
     this.phase = 'reveal';
-    const ms = gameOver ? this.timing.gameOverMs : this.timing.revealMs;
+    const ms = gameOver ? this.timing.gameOverMs : canContinue ? this.timing.decideMs : this.timing.revealMs;
     this.revealEndsAt = this.now() + ms;
+    // Om ingen bestämmer sig sparas korten (stanna är det säkra valet).
     this.schedule(ms, () => this.next());
     this.changed();
   }
@@ -495,6 +563,7 @@ class TimelineGame {
       return { ok: true };
     }
     if (this.phase !== 'turn') return { error: 'Ingen tur att hoppa över.' };
+    this.saveRisk(this.activePlayer()); // redan vunna kort i omgången sparas
     this.turnIndex = (this.turnIndex + 1) % this.order.length;
     this.startTurn();
     return { ok: true };
@@ -508,6 +577,7 @@ class TimelineGame {
       this.changed();
       return { ok: true };
     }
+    this.saveRisk(this.activePlayer());
     this.turnIndex = (this.turnIndex + 1) % this.order.length;
     this.startTurn();
     return { ok: true };
@@ -539,7 +609,8 @@ class TimelineGame {
       connected: p.connected,
       tokens: p.tokens,
       cards: p.timeline.length,
-      timeline: p.timeline.map(({ song, artist, year }) => ({ song, artist, year })),
+      saved: p.timeline.filter((c) => !c.risk).length,
+      timeline: p.timeline.map(({ song, artist, year, risk }) => ({ song, artist, year, risk: !!risk })),
     };
   }
 
@@ -566,7 +637,7 @@ class TimelineGame {
       settings: { ...this.settings },
       sources: SONG_SOURCES.map((s) => ({ ...s, count: (this.bank[s.key] || []).length })),
       targetOptions: TARGET_OPTIONS,
-      rules: { startTokens: START_TOKENS, maxTokens: MAX_TOKENS, skipCost: SKIP_COST, challengeCost: CHALLENGE_COST, buyCost: BUY_COST },
+      rules: { startTokens: START_TOKENS, maxTokens: MAX_TOKENS, skipCost: SKIP_COST, challengeCost: CHALLENGE_COST, buyCost: BUY_COST, listenSeconds: LISTEN_SECONDS },
       players: this.orderedPlayers().map((p) => this.publicPlayer(p)),
       turnNo: this.turnNo,
       winnerId: this.winnerId,
@@ -584,6 +655,7 @@ class TimelineGame {
         msLeft: this.phase === 'challenge' ? Math.max(0, this.current.endsAt - this.now()) : 0,
         challengeMs: this.timing.challengeMs,
         hasGuess: !!this.current.guess,
+        streak: this.current.streak,
       };
     }
     if (this.phase === 'reveal') {
@@ -600,6 +672,10 @@ class TimelineGame {
         tokenGained: r.tokenGained,
         approved: r.approved,
         gameOver: r.gameOver,
+        line: r.line,
+        lost: r.lost,
+        streak: r.streak,
+        canContinue: r.canContinue,
         msLeft: Math.max(0, this.revealEndsAt - this.now()),
       };
     }
@@ -633,6 +709,7 @@ module.exports = {
   START_TOKENS,
   MAX_TOKENS,
   BUY_COST,
+  LISTEN_SECONDS,
   fitsAt,
   insertSorted,
   guessMatches,

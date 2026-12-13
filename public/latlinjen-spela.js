@@ -71,7 +71,8 @@
 
   function myLineHtml(title = 'Din tidslinje') {
     const p = me();
-    return `<div class="ll-section-title">${title} · ${p.cards}/${state.settings.target} kort</div>
+    const atRisk = p.cards - (p.saved == null ? p.cards : p.saved);
+    return `<div class="ll-section-title">${title} · ${p.cards - atRisk}/${state.settings.target} kort${atRisk ? ` + ${atRisk} 🎲 osparade` : ''}</div>
       <div class="ll-vline static">${p.timeline.map((c) => cardHtml(c, 'v')).join('')}</div>`;
   }
 
@@ -120,6 +121,9 @@
   function renderPlace() {
     show('s-place');
     const line = me().timeline;
+    const streak = state.turn.streak || 0;
+    $('place-risk').classList.toggle('hidden', !streak);
+    $('place-risk').textContent = streak ? `🎲 ${streak} ${streak === 1 ? 'osparat kort' : 'osparade kort'} står på spel. Fel nu och ${streak === 1 ? 'det ryker' : 'de ryker'}!` : '';
     $('place-line').innerHTML = vline(line, (gap) =>
       gap === pickedGap
         ? `<button type="button" class="tl-card mystery v picked" data-gap="${gap}"><div class="tl-q">🎵 Här?</div></button>`
@@ -207,16 +211,18 @@
     let emoji;
     let title;
     let text = '';
+    const lost = (r.lost || []).length;
     if (r.takenBy === state.me.id) {
       box.className = 'result right';
       emoji = '🎉';
-      title = iAmActive ? 'Rätt! Kortet är ditt' : 'Utmaningen lyckades!';
-      text = iAmActive ? '' : `Du snodde kortet från ${esc(player(r.activeId).name)}.`;
+      title = iAmActive ? (r.canContinue ? `Rätt! ${r.streak} kort i potten` : 'Rätt! Kortet är ditt') : 'Utmaningen lyckades!';
+      text = iAmActive ? (r.canContinue ? 'Våga en låt till, eller stanna och spara korten? Fel nästa gång och potten ryker.' : '') : `Du snodde kortet från ${esc(player(r.activeId).name)}.`;
     } else if (iAmActive) {
       box.className = 'result wrong';
       emoji = '😬';
       title = 'Fel plats';
       text = r.takenBy ? `${esc(player(r.takenBy).name)} tog kortet.` : 'Kortet åker ut.';
+      if (lost) text += ` Du förlorade ${lost === 1 ? 'omgångens kort' : `alla ${lost} kort från omgången`}.`;
     } else if (myChallenge) {
       box.className = 'result wrong';
       emoji = '🙈';
@@ -226,7 +232,12 @@
       emoji = r.activeCorrect ? '👏' : '👀';
       title = r.activeCorrect ? `${player(r.activeId).name} hade rätt` : `${player(r.activeId).name} hade fel`;
       if (r.takenBy) text = `${esc(player(r.takenBy).name)} tog kortet.`;
+      if (lost) text += ` ${esc(player(r.activeId).name)} förlorade ${lost} kort från omgången.`;
+      if (r.canContinue) text += ` ${esc(player(r.activeId).name)} väljer om hen vågar en låt till.`;
     }
+    const decide = iAmActive && r.canContinue;
+    $('r-decide').classList.toggle('hidden', !decide);
+    if (decide) $('btn-stop').textContent = `💾 Stanna och spara ${r.streak} kort`;
     if (iAmActive && r.guess) text += r.guessOk ? (r.tokenGained ? ' Rätt artist och titel: +1 🪙' : ' Rätt artist och titel!') : ' Gissningen räckte inte för en polett.';
     $('r-emoji').textContent = emoji;
     $('r-title').textContent = title;
@@ -237,6 +248,18 @@
       nextAt = performance.now() + r.msLeft;
     }
   }
+
+  const decideAct = (event) => () => {
+    $('btn-continue').disabled = true;
+    $('btn-stop').disabled = true;
+    socket.emit(event, null, (res) => {
+      $('btn-continue').disabled = false;
+      $('btn-stop').disabled = false;
+      if (res && res.error) $('r-text').textContent = res.error;
+    });
+  };
+  $('btn-continue').addEventListener('click', decideAct('player:continueTurn'));
+  $('btn-stop').addEventListener('click', decideAct('player:stopTurn'));
 
   function renderFinal() {
     const winner = player(state.winnerId);
@@ -252,7 +275,8 @@
     }
     if (state && state.phase === 'reveal') {
       const secs = Math.ceil(Math.max(0, nextAt - performance.now()) / 1000);
-      const text = state.result.gameOver ? `Vinnaren visas om ${secs} s` : `Nästa tur om ${secs} s`;
+      const r = state.result;
+      const text = r.gameOver ? `Vinnaren visas om ${secs} s` : r.canContinue ? (r.activeId === state.me.id ? `Korten sparas automatiskt om ${secs} s` : `Väntar på beslut (${secs} s)`) : `Nästa tur om ${secs} s`;
       if ($('r-next').textContent !== text) $('r-next').textContent = text;
     }
     requestAnimationFrame(tick);

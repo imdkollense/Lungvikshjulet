@@ -14,6 +14,8 @@
   let timerTotal = 1;
   let nextAt = 0;
   let playing = { key: null, ok: null };
+  // Max lyssningstid per uppspelning: låten pausas när tiden är ute.
+  let listen = { id: 0, end: 0 };
 
   function saveSession(data) {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { /* privat läge */ }
@@ -95,6 +97,7 @@
     $('r-buy').textContent = r.buyCost;
     $('r-max').textContent = r.maxTokens;
     $('r-target').textContent = state.settings.target;
+    $('r-listen').textContent = r.listenSeconds;
     $('btn-start').disabled = state.players.length === 0;
   }
 
@@ -139,7 +142,7 @@
         const should = r && !r.activeCorrect && fits(line, r.card.year, gap);
         parts.push(`<div class="tl-slot ${tags ? 'has-tag' : ''} ${should ? 'should' : ''}">${tags}${should ? '<span class="tl-should">✓ här</span>' : ''}</div>`);
       }
-      if (gap < line.length) parts.push(cardHtml(line[gap]));
+      if (gap < line.length) parts.push(cardHtml(line[gap], r && !r.activeCorrect && line[gap].risk ? 'lost' : ''));
     }
     if (t.placement == null) parts.push('<div class="tl-card mystery waiting"><div class="tl-q">?</div></div>');
     return `<div class="tl-row" style="--n:${line.length + 1}">${parts.join('')}</div>`;
@@ -149,10 +152,11 @@
     const activeId = state.turn && state.turn.activeId;
     return state.players
       .map((p) => {
-        const years = p.timeline.map((c) => `<span class="ll-mini" style="--hue:${window.Latlinjen.hue(c.year)}">${c.year}</span>`).join('');
+        const years = p.timeline.map((c) => `<span class="ll-mini ${c.risk ? 'risk' : ''}" style="--hue:${window.Latlinjen.hue(c.year)}">${c.year}</span>`).join('');
         const waiting = state.turn && state.turn.waitingFor.includes(p.id);
+        const atRisk = p.cards - p.saved;
         return `<div class="ll-other ${p.id === activeId ? 'active' : ''} ${p.connected ? '' : 'off'} ${waiting ? 'waiting' : ''}">
-          <div class="ll-other-head"><b>${esc(p.name)}</b><span>${p.cards}/${state.settings.target}</span></div>
+          <div class="ll-other-head"><b>${esc(p.name)}</b><span>${p.saved}${atRisk ? ` +${atRisk}🎲` : ''}/${state.settings.target}</span></div>
           <div class="ll-other-tokens">${tokens(p.tokens)}</div>
           <div class="ll-minis">${years}</div>
         </div>`;
@@ -164,9 +168,11 @@
     const r = state.result;
     const name = player(r.activeId).name;
     let main;
-    if (r.activeCorrect) main = `✅ Rätt! ${esc(name)} behåller kortet.`;
-    else if (r.takenBy) main = `❌ Fel! ${esc(player(r.takenBy).name)} utmanade rätt och tar kortet.`;
-    else main = '❌ Fel! Kortet åker ut.';
+    const lost = r.lost && r.lost.length;
+    const lostText = lost ? ` ${esc(name)} förlorar ${lost === 1 ? 'omgångens kort' : `alla ${lost} kort från omgången`}.` : '';
+    if (r.activeCorrect) main = `✅ Rätt! ${r.streak} kort i potten.`;
+    else if (r.takenBy) main = `❌ Fel! ${esc(player(r.takenBy).name)} utmanade rätt och tar kortet.${lostText}`;
+    else main = `❌ Fel! Kortet åker ut.${lostText}`;
     let guess = '';
     if (r.guess) {
       const what = [r.guess.artist, r.guess.song].filter(Boolean).map(esc).join(' – ');
@@ -175,7 +181,8 @@
         : `<div class="ll-guess">🎤 ”${what}” räckte inte för en polett</div>`;
     }
     const over = r.gameOver ? `<div class="ll-win">🏆 ${esc(player(r.takenBy).name)} har ${state.settings.target} kort!</div>` : '';
-    return `<div>${main}</div>${guess}${over}`;
+    const pot = r.canContinue ? `<div class="ll-pot">🎲 ${esc(name)} väljer: våga en låt till eller stanna och spara? Fel nästa gång och potten ryker.</div>` : '';
+    return `<div>${main}</div>${pot}${guess}${over}`;
   }
 
   function renderGame() {
@@ -189,6 +196,7 @@
     let status = '';
     if (state.phase === 'turn') {
       status = `${esc(active.name)} lyssnar och lägger låten i sin tidslinje på mobilen.`;
+      if (t.streak > 0) status = `🎲 Låt ${t.streak + 1} i omgången. ${t.streak} ${t.streak === 1 ? 'osparat kort' : 'osparade kort'} står på spel! ` + status;
       if (state.lastBuy && state.lastBuy.playerId === t.activeId) status = `${esc(active.name)} köpte ett kort (${state.lastBuy.card.year}). ` + status;
     } else if (state.phase === 'challenge') {
       const waiting = t.waitingFor.map((id) => esc(player(id).name)).join(', ');
@@ -223,9 +231,11 @@
     $('btn-skip-turn').textContent = state.phase === 'challenge' ? '⏭️ Visa facit' : `⏭️ Hoppa över ${active.name}`;
     $('btn-approve').classList.toggle('hidden', !(revealed && state.result.guess && !state.result.guessOk));
     $('btn-next').classList.toggle('hidden', !revealed);
+    $('btn-continue').classList.toggle('hidden', !(revealed && state.result.canContinue));
 
     if (phaseChanged) {
       if (state.phase === 'turn' && turnChanged) playTrack();
+      if (state.phase === 'turn' && turnChanged && !spotify.isReady()) listen = { id: listen.id + 1, end: 0 };
       if (state.phase === 'challenge') {
         timerEnd = performance.now() + t.msLeft;
         timerTotal = t.challengeMs;
@@ -242,21 +252,54 @@
     if (!state.track) return;
     const key = `${state.turnNo}/${state.turn.songNo}`;
     playing = { key, ok: null };
-    const ok = await spotify.playSong(state.track, { fromStart: true });
+    const ok = await startListening(state.track);
     if (playing.key === key) {
       playing.ok = spotify.isReady() ? ok : null;
       if (state && state.phase !== 'lobby' && state.phase !== 'final') renderGame();
     }
   }
 
+  // Spelar låten från början i högst LISTEN_SECONDS sekunder.
+  async function startListening(track) {
+    const id = listen.id + 1;
+    listen = { id, end: 0 };
+    const ok = await spotify.playSong(track, { fromStart: true });
+    if (listen.id === id && ok) listen.end = performance.now() + listenSeconds() * 1000;
+    return ok;
+  }
+  const listenSeconds = () => (state && state.rules && state.rules.listenSeconds) || 45;
+
+  function tickListen() {
+    const el = $('listen-left');
+    if (!listen.end) {
+      if (!el.classList.contains('hidden')) el.classList.add('hidden');
+      return;
+    }
+    const left = Math.max(0, listen.end - performance.now());
+    if (left <= 0) {
+      listen.end = 0;
+      spotify.pause();
+      el.classList.remove('hidden', 'low');
+      el.textContent = '⏹ Tiden är ute';
+      return;
+    }
+    const secs = Math.ceil(left / 1000);
+    el.classList.remove('hidden');
+    el.classList.toggle('low', secs <= 10);
+    const text = `⏱ ${secs} s kvar att lyssna`;
+    if (el.textContent !== text) el.textContent = text;
+  }
+
   function tick() {
+    tickListen();
     if (state && state.phase === 'challenge') {
       const left = Math.max(0, timerEnd - performance.now());
       $('challenge-timer').style.width = `${(left / timerTotal) * 100}%`;
     }
     if (state && state.phase === 'reveal') {
       const secs = Math.ceil(Math.max(0, nextAt - performance.now()) / 1000);
-      const text = `${state.result.gameOver ? 'Visa vinnaren 🏆' : 'Nästa spelare'} (${secs})`;
+      const label = state.result.gameOver ? 'Visa vinnaren 🏆' : state.result.canContinue ? '💾 Stanna och spara' : 'Nästa spelare';
+      const text = `${label} (${secs})`;
       if ($('btn-next').textContent !== text) $('btn-next').textContent = text;
     }
     requestAnimationFrame(tick);
@@ -289,8 +332,9 @@
   $('btn-new-song').onclick = act('host:newSong');
   $('btn-skip-turn').onclick = act('host:skipTurn');
   $('btn-approve').onclick = act('host:approveGuess');
+  $('btn-continue').onclick = act('host:continueTurn');
   $('btn-replay').onclick = () => {
-    if (state && state.track) spotify.playSong(state.track, { fromStart: true });
+    if (state && state.track) startListening(state.track);
   };
   $('btn-again').onclick = () => {
     fireworks.stop();

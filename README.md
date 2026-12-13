@@ -28,13 +28,13 @@ Ett eget musikspel (`/latlinjen`) där var och en bygger en tidslinje av låtar 
 2. På din tur spelas en okänd låt på tv:n via Spotify. Du trycker på mobilen där låten passar i din tidslinje: före, mellan eller efter dina kort. Lika årtal räknas som rätt på båda sidor.
 3. Skriv gärna artist och låttitel. Båda rätt ger en polett (stavfel, accenter och "The" förlåts). Värden kan godkänna en gissning som datorn inte förstod.
 4. Sedan kan de andra **utmana** i 15 sekunder: välj en annan ledig plats i din tidslinje för en polett. Har du fel och en utmanare rätt, tar utmanaren kortet till sin egen tidslinje.
-5. Rätt placering: kortet stannar. Fel: kortet åker ut.
+5. **Våga eller vinn:** placerar du rätt väljer du på mobilen om du vill **våga en låt till** eller **stanna och spara** korten. Placerar du fel ryker alla kort du lagt under omgången (markerade med 🎲), men tidigare sparade kort behåller du. Väljer du inget inom 30 sekunder sparas korten automatiskt. Värdskärmen har också knappar för båda valen.
 6. Poletter (max 5): 1 för att byta låt, 3 för att köpa ett kort som läggs in automatiskt.
-7. Först till 10 kort vinner (5–15 kan väljas i lobbyn). Fanfar och fyrverkerier.
+7. Först till 10 kort vinner (5–15 kan väljas i lobbyn). Når du målet mitt i en omgång sparas korten direkt. Fanfar och fyrverkerier.
 
 I lobbyn väljer värden vilka låtlistor som ska ingå (samma låtar som i musikfrågorna, utan dubbletter). Värdskärmen har knappar för att spela låten igen, byta låt om den inte går att spela och hoppa över en spelare som inte är vid mobilen.
 
-Låtlinjen behöver Spotify på värdskärmen. Inloggningen fungerar som i frågesporten och man kommer tillbaka till Låtlinjen efteråt. Låtarna spelas från början.
+Låtlinjen behöver Spotify på värdskärmen. Inloggningen fungerar som i frågesporten och man kommer tillbaka till Låtlinjen efteråt. Låtarna spelas från början, högst 45 sekunder per lyssning ("Spela låten igen" ger 45 nya sekunder). En nedräkning syns på tv:n.
 
 ## Röda tråden
 
