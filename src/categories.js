@@ -12,11 +12,11 @@ const CATEGORIES = [
 
 const CATEGORY_KEYS = CATEGORIES.map((c) => c.key);
 
-// Kategorierna i spelläget Musikquiz. Alla frågor är "vilket år släpptes låten?".
+// Kategorierna i spelläget Musikquiz. Frågorna gäller artist, låttitel, andra låtar och land (aldrig årtal).
 const MUSIC_CATEGORIES = [
   { key: 'musik-pop', name: 'Pop', emoji: '🎤', color: '#e84393' },
   { key: 'musik-hardrock', name: 'Hårdrock', emoji: '🤘', color: '#57606f' },
-  // years: alla svarsalternativ (och det rätta året) ligger inom dessa år.
+  // years: låtarna i kategorin är släppta inom dessa år (frågebanken testas mot det).
   { key: 'musik-70', name: '70-tal', emoji: '🕺', color: '#e17055', years: [1970, 1979] },
   { key: 'musik-80', name: '80-tal', emoji: '📼', color: '#6c5ce7', years: [1980, 1989] },
   { key: 'musik-90', name: '90-tal', emoji: '💿', color: '#0984e3', years: [1990, 1999] },
