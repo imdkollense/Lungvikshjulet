@@ -16,7 +16,7 @@ Värden styr med knapparna på skärmen eller med **mellanslag**.
 ## Spellägen
 
 - **Frågesport** (`/vard`): blandade kategorier, se nedan.
-- **Musikquiz** (`/vard?lage=musik`): bara musikfrågor där man gissar året låten släpptes. Kategorierna är Pop, Hårdrock, 70-tal, 80-tal, 90-tal, 2000-tal, Nya superhits (2010 och framåt) och Gamla superhits (före 2010). Samma låt kommer aldrig två gånger i ett spel, även om den finns i flera kategorier.
+- **Musikquiz** (`/vard?lage=musik`): bara musikfrågor där en låt spelas och man svarar på vem artisten är, vad låten heter, vilka andra låtar artisten har gjort eller vilket land artisten kommer från. Kategorierna är Pop, Hårdrock, 70-tal, 80-tal, 90-tal, 2000-tal, Nya superhits (2010 och framåt) och Gamla superhits (före 2010). Samma låt kommer aldrig två gånger i ett spel, även om den finns i flera kategorier.
 
 Läget kan också bytas i lobbyn innan omröstningen.
 
@@ -74,7 +74,7 @@ Frågorna ligger som JSON i [`questions/`](questions/), en fil per kategori. Mus
 - Kända personer har `person` (artikelns titel på engelska Wikipedia, t.ex. `"Greta_Thunberg"`) i stället för `question`. Tv:n visar artikelns huvudbild och frågar "Vem är det här?". Servern hämtar bilderna från Wikipedia när den startar och hoppar över personer som saknar bild. Se vilka som saknas på `/api/bilder`.
 - `difficulty` är `latt`, `medel` eller `svar`.
 - `answer` är index (0–3) för rätt alternativ. Alternativen blandas när frågan visas.
-- Musikfrågor har i stället `song`, `artist`, `year` och `spotifyId`. Spelet frågar slumpvis om årtalet, artisten eller låttiteln. Vid årtal räknar spelet själv fram fyra årtal (ju svårare fråga, desto närmare varandra). Vid artist och låttitel hämtas de felaktiga alternativen från andra låtar i samma kategori, helst från ungefär samma tid.
+- Musikfrågor har i stället `song`, `artist`, `year` och `spotifyId`. Medan låten spelas frågar spelet slumpvis vem artisten är, vad låten heter, vilken annan låt artisten har gjort, vilken av fyra låtar artisten inte har gjort, eller vilket land artisten kommer från. Det frågar aldrig om årtal (`year` används av Låtlinjen och för att välja felaktiga alternativ från ungefär samma tid). De felaktiga alternativen hämtas från andra låtar i samma kategori. Landsfrågan ställs bara för artister som finns i `questions/artistland.json` (huvudartist med små bokstäver → land); artister där landet går att diskutera är utelämnade med flit.
 
 I årtiondeskategorierna (70-tal, 80-tal osv.) ligger alla fyra svarsalternativ inom årtiondet, och låtens år måste ligga där. Frågor som redan visats kommer inte igen när man trycker **Spela igen**.
 

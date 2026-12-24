@@ -128,19 +128,6 @@ test('frånkopplad spelare håller inte uppe frågan', () => {
   game.destroy();
 });
 
-test('musikfrågor får fyra olika årtal varav ett rätt och inga i framtiden', () => {
-  const { game } = makeGame();
-  for (let i = 0; i < 200; i += 1) {
-    const year = 2020 + (i % 7);
-    const diff = ['latt', 'medel', 'svar'][i % 3];
-    const { options, correct } = game.yearOptions(year, diff);
-    assert.equal(new Set(options).size, 4);
-    assert.equal(options[correct], String(year));
-    const max = new Date(game.now()).getFullYear();
-    assert.ok(options.every((y) => Number(y) <= Math.max(max, year)));
-  }
-});
-
 test('tiden tar slut och facit visas automatiskt', async () => {
   const game = new Game({ code: 'TIME', bank, timing: { spinMs: 5, questionMs: 30 } });
   game.join('A');
@@ -207,7 +194,8 @@ test('musikquiz: egna kategorier, musikfrågor och ingen låt två gånger', () 
     game.startQuestion();
     const q = game.current;
     assert.ok(q.music, 'alla frågor är musikfrågor');
-    assert.ok(['Vilket år släpptes låten?', 'Vem är artisten?', 'Vad heter låten?'].includes(q.text), q.text);
+    assert.ok(!q.text.includes('år släpptes'), `inga årtalsfrågor: ${q.text}`);
+    assert.equal(new Set(q.options).size, 4);
     const key = `${q.music.artist}/${q.music.song}`;
     assert.ok(!songs.has(key), `${key} kom två gånger`);
     songs.add(key);
@@ -226,25 +214,13 @@ test('frågesport är förvalt läge', () => {
   game.destroy();
 });
 
-test('årtiondeskategorier: alla svarsalternativ ligger inom årtiondet', () => {
-  const { game } = makeGame();
+test('årtiondeskategorier: alla låtar är släppta inom årtiondet', () => {
   const { yearRangeFor, MUSIC_CATEGORIES } = require('../src/categories');
   for (const c of MUSIC_CATEGORIES) {
     const [lo, hi] = yearRangeFor(c.key);
     for (const q of bank[c.key]) {
       if (lo != null) assert.ok(q.year >= lo, `${c.key}/${q.id} ${q.song} ${q.year} är före ${lo}`);
       if (hi != null) assert.ok(q.year <= hi, `${c.key}/${q.id} ${q.song} ${q.year} är efter ${hi}`);
-      for (const diff of ['latt', 'medel', 'svar']) {
-        for (let i = 0; i < 20; i += 1) {
-          const { options, correct } = game.yearOptions(q.year, diff, [lo, hi]);
-          assert.equal(new Set(options).size, 4);
-          assert.equal(options[correct], String(q.year));
-          for (const y of options.map(Number)) {
-            if (lo != null) assert.ok(y >= lo, `${c.key}: ${y} < ${lo}`);
-            if (hi != null) assert.ok(y <= hi, `${c.key}: ${y} > ${hi}`);
-          }
-        }
-      }
     }
   }
 });
@@ -296,30 +272,50 @@ test('kända personer visas som bild, och personer utan bild hoppas över', () =
   game.destroy();
 });
 
-test('musikfrågor varierar mellan årtal, artist och låttitel utan att avslöja svaret för mobilerna', () => {
+test('musikfrågor varierar mellan flera sorter, aldrig årtal, och alla svar stämmer', () => {
   const { game } = makeGame();
   const a = game.join('A').player;
-  const seen = { year: 0, artist: 0, song: 0 };
-  for (const cat of ['musik-70', 'musik-80', 'musik-nya', 'musik-hardrock']) {
+  const { loadArtistCountries } = require('../src/artists');
+  const countries = loadArtistCountries();
+  const byArtist = game.songsByArtist();
+  const madeBy = (artist, song) => byArtist.get(Game.mainArtist(artist)).has(song.toLocaleLowerCase('sv'));
+  const seen = { artist: 0, song: 0, other: 0, notBy: 0, country: 0 };
+  const texts = {
+    artist: 'Vem är artisten?',
+    song: 'Vad heter låten?',
+    other: 'Vilken annan låt har samma artist gjort?',
+    notBy: 'Vilken av låtarna har artisten inte gjort?',
+    country: 'Vilket land kommer artisten från?',
+  };
+  for (const cat of ['musik', 'musik-pop', 'musik-70', 'musik-80', 'musik-90', 'musik-00', 'musik-nya', 'musik-gamla', 'musik-hardrock']) {
     for (let i = 0; i < 60; i += 1) {
       const q = game.buildQuestion(cat);
       const src = bank[cat].find((x) => x.id === q.id);
-      seen[q.music.ask] += 1;
-      assert.equal(new Set(q.options).size, 4);
-      if (q.music.ask === 'artist') {
-        assert.equal(q.text, 'Vem är artisten?');
-        assert.equal(q.options[q.correct], src.artist);
-        const mains = q.options.map((o) => Game.mainArtist(o));
-        assert.equal(new Set(mains).size, 4, `samma artist två gånger: ${q.options}`);
-      } else if (q.music.ask === 'song') {
-        assert.equal(q.text, 'Vad heter låten?');
-        assert.equal(q.options[q.correct], src.song);
+      const kind = q.music.ask;
+      seen[kind] += 1;
+      assert.equal(q.text, texts[kind]);
+      assert.equal(q.options.length, 4);
+      assert.equal(new Set(q.options).size, 4, `${kind}: ${q.options}`);
+      const right = q.options[q.correct];
+      const wrong = q.options.filter((_, j) => j !== q.correct);
+      if (kind === 'artist') {
+        assert.equal(right, src.artist);
+        assert.equal(new Set(q.options.map((o) => Game.mainArtist(o))).size, 4, `samma artist två gånger: ${q.options}`);
+      } else if (kind === 'song') {
+        assert.equal(right, src.song);
+        for (const w of wrong) assert.ok(!madeBy(src.artist, w), `${src.artist} har också gjort ${w}`);
+      } else if (kind === 'other') {
+        assert.ok(madeBy(src.artist, right) && right !== src.song, `${right} av ${src.artist}`);
+        for (const w of wrong) assert.ok(!madeBy(src.artist, w), `${src.artist} har också gjort ${w}`);
+      } else if (kind === 'notBy') {
+        assert.ok(!madeBy(src.artist, right), `${src.artist} har gjort ${right}`);
+        for (const w of wrong) assert.ok(madeBy(src.artist, w) && w !== src.song, w);
       } else {
-        assert.equal(q.options[q.correct], String(src.year));
+        assert.equal(right, countries[Game.mainArtist(src.artist)]);
       }
     }
   }
-  for (const k of Object.keys(seen)) assert.ok(seen[k] > 20, `för få ${k}-frågor: ${JSON.stringify(seen)}`);
+  for (const k of Object.keys(seen)) assert.ok(seen[k] > 5, `för få ${k}-frågor: ${JSON.stringify(seen)}`);
 
   game.startVoting();
   game.vote(a.id, { categories: ['musik'], difficulty: 'latt' });

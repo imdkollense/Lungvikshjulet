@@ -1,5 +1,6 @@
 const crypto = require('crypto');
-const { CATEGORIES, MODES, DIFFICULTY_KEYS, categoryKeysFor, isMusicCategory, yearRangeFor } = require('./categories');
+const { CATEGORIES, MODES, DIFFICULTY_KEYS, categoryKeysFor, isMusicCategory } = require('./categories');
+const { loadArtistCountries, COMMON_COUNTRIES } = require('./artists');
 
 const DEFAULT_TIMING = {
   totalRounds: 10,
@@ -13,9 +14,6 @@ const MIN_POINTS = 500; // rätt svar precis innan tiden tar slut
 const MAX_NAME_LENGTH = 16;
 const ANSWER_COLORS = ['red', 'blue', 'yellow', 'green'];
 
-// Hur långt ifrån varandra årtalen ligger i musikfrågorna.
-const YEAR_STEP = { latt: 6, medel: 3, svar: 1 };
-
 function cleanName(raw) {
   if (typeof raw !== 'string') return '';
   return raw
@@ -26,7 +24,8 @@ function cleanName(raw) {
 }
 
 class Game {
-  constructor({ code, bank, onChange = () => {}, timing = {}, random = Math.random, now = Date.now, usable = () => true }) {
+  constructor({ code, bank, onChange = () => {}, timing = {}, random = Math.random, now = Date.now, usable = () => true, countries = loadArtistCountries() }) {
+    this.countries = countries; // huvudartist -> land, för landsfrågor
     this.usable = usable; // false för frågor vars bild inte går att visa
     this.code = code;
     this.bank = bank;
@@ -257,82 +256,144 @@ class Game {
     return a;
   }
 
-  // Fyra årtal varav ett rätt. range = [första, sista] år som alternativen får ligga inom (t.ex. ett årtionde).
-  yearOptions(year, difficulty, range = [null, null]) {
-    const thisYear = new Date(this.now()).getFullYear();
-    const min = range[0] != null ? range[0] : 1900;
-    // Det rätta året ska alltid rymmas, även om frågefilen skulle ha ett år utanför intervallet.
-    const max = Math.max(Math.min(range[1] != null ? range[1] : thisYear, thisYear), year);
-    const lo = Math.min(min, year);
-    let step = YEAR_STEP[difficulty] || YEAR_STEP.medel;
-    // I ett årtionde får fyra alternativ med 6 års mellanrum inte plats, så krymp steget vid behov.
-    step = Math.max(1, Math.min(step, Math.floor((max - lo) / 3)));
-    const fits = (pos) => year - pos * step >= lo && year + (3 - pos) * step <= max;
-    let positions = [0, 1, 2, 3].filter(fits);
-    if (!positions.length) {
-      // Året ligger nära kanten av ett smalt intervall: använd ettårssteg.
-      step = 1;
-      positions = [0, 1, 2, 3].filter(fits);
-    }
-    if (!positions.length) positions = [0]; // nödfall, ska inte hända med giltiga frågor
-    const pos = positions[Math.floor(this.random() * positions.length)];
-    const years = [0, 1, 2, 3].map((i) => year + (i - pos) * step);
-    return { options: years.map(String), correct: pos };
-  }
-
   // Huvudartisten, så att "Avicii" och "Avicii feat. Aloe Blacc" räknas som samma.
   static mainArtist(artist) {
     return artist.toLocaleLowerCase('sv').split(/\s+(?:feat\.|&|med|och|vs\.|x)\s+|,\s*/)[0].trim();
   }
 
-  // Tre felaktiga alternativ ur samma kategori, helst låtar från ungefär samma tid.
-  musicDistractors(category, q, field) {
-    const key = (v) => (field === 'artist' ? Game.mainArtist(v) : v.toLocaleLowerCase('sv'));
-    const taken = new Set([key(q[field])]);
-    if (field === 'song') taken.add('låt:' + Game.mainArtist(q.artist)); // inte en annan låt av samma artist
+  // Alla låtar i musikkategorierna, grupperade per huvudartist (samma låt i flera kategorier räknas en gång).
+  songsByArtist() {
+    if (this._songsByArtist) return this._songsByArtist;
+    const map = new Map();
+    for (const [category, list] of Object.entries(this.bank)) {
+      if (!isMusicCategory(category)) continue;
+      for (const q of list) {
+        const main = Game.mainArtist(q.artist);
+        if (!map.has(main)) map.set(main, new Map());
+        const songs = map.get(main);
+        const key = q.song.toLocaleLowerCase('sv');
+        if (!songs.has(key)) songs.set(key, q);
+      }
+    }
+    this._songsByArtist = map;
+    return map;
+  }
+
+  // Har huvudartisten gjort en låt med den här titeln (i någon musikkategori)?
+  artistHasSong(main, song) {
+    const songs = this.songsByArtist().get(main);
+    return Boolean(songs && songs.has(song.toLocaleLowerCase('sv')));
+  }
+
+  // Låtar ur kategorin, de från ungefär samma tid som q först.
+  nearbySongs(category, q) {
     const near = { latt: 25, medel: 10, svar: 5 }[q.difficulty] || 10;
-    const candidates = this.shuffle(this.bank[category] || []).sort(
+    return this.shuffle(this.bank[category] || []).sort(
       (a, b) => (Math.abs(a.year - q.year) <= near ? 0 : 1) - (Math.abs(b.year - q.year) <= near ? 0 : 1),
     );
+  }
+
+  // Tre felaktiga alternativ ur samma kategori, helst låtar från ungefär samma tid.
+  // field 'artist': andra artister. field 'song': låttitlar av andra artister än q:s.
+  musicDistractors(category, q, field, exclude = []) {
+    const main = Game.mainArtist(q.artist);
+    const key = (v) => (field === 'artist' ? Game.mainArtist(v) : v.toLocaleLowerCase('sv'));
+    const taken = new Set([key(q[field]), ...exclude.map(key)]);
+    const artistsUsed = new Set([main]);
     const out = [];
-    for (const c of candidates) {
+    // Räcker inte kategorin till fyll på från alla musikkategorier.
+    const everywhere = () => [...this.songsByArtist().values()].flatMap((m) => [...m.values()]);
+    for (const c of [...this.nearbySongs(category, q), ...this.shuffle(everywhere())]) {
       const k = key(c[field]);
-      if (taken.has(k)) continue;
-      if (field === 'song' && taken.has('låt:' + Game.mainArtist(c.artist))) continue;
-      if (field === 'artist' && k === Game.mainArtist(q.artist)) continue;
+      const cMain = Game.mainArtist(c.artist);
+      if (taken.has(k) || artistsUsed.has(cMain)) continue;
+      // En titel som q:s artist också har gjort vore ett rätt svar, inte ett fel.
+      if (field === 'song' && this.artistHasSong(main, c.song)) continue;
       taken.add(k);
+      artistsUsed.add(cMain);
       out.push(c[field]);
       if (out.length === 3) break;
     }
     return out.length === 3 ? out : null;
   }
 
+  // De olika sorternas musikfrågor. Varje byggare ger { text, options, correct } eller null om
+  // låten inte passar (t.ex. artisten har inga andra låtar i frågebanken).
+  musicKinds() {
+    return {
+      artist: { weight: 3, build: (category, q) => this.pickOption('Vem är artisten?', q.artist, this.musicDistractors(category, q, 'artist')) },
+      song: { weight: 3, build: (category, q) => this.pickOption('Vad heter låten?', q.song, this.musicDistractors(category, q, 'song')) },
+      other: { weight: 2, build: (category, q) => this.otherSongQuestion(category, q) },
+      notBy: { weight: 1, build: (category, q) => this.notBySongQuestion(category, q) },
+      country: { weight: 2, build: (category, q) => this.countryQuestion(q) },
+    };
+  }
+
+  pickOption(text, right, wrong) {
+    if (!wrong) return null;
+    const options = this.shuffle([right, ...wrong]);
+    return { text, options, correct: options.indexOf(right) };
+  }
+
+  // "Vilken annan låt har artisten gjort?" Rätt svar är en annan låt av samma huvudartist.
+  otherSongQuestion(category, q) {
+    const songs = this.songsByArtist().get(Game.mainArtist(q.artist));
+    if (!songs) return null;
+    const others = [...songs.values()].filter((s) => s.song.toLocaleLowerCase('sv') !== q.song.toLocaleLowerCase('sv'));
+    if (!others.length) return null;
+    const right = others[Math.floor(this.random() * others.length)].song;
+    return this.pickOption('Vilken annan låt har samma artist gjort?', right, this.musicDistractors(category, q, 'song', [right]));
+  }
+
+  // "Vilken av låtarna har artisten inte gjort?" Tre låtar av artisten (inte den som spelas) och en av någon annan.
+  notBySongQuestion(category, q) {
+    const songs = this.songsByArtist().get(Game.mainArtist(q.artist));
+    if (!songs) return null;
+    const others = this.shuffle([...songs.values()].filter((s) => s.song.toLocaleLowerCase('sv') !== q.song.toLocaleLowerCase('sv')));
+    if (others.length < 3) return null;
+    const by = others.slice(0, 3).map((s) => s.song);
+    const wrong = this.musicDistractors(category, q, 'song', by);
+    if (!wrong) return null;
+    const options = this.shuffle([wrong[0], ...by]);
+    return { text: 'Vilken av låtarna har artisten inte gjort?', options, correct: options.indexOf(wrong[0]) };
+  }
+
+  // "Vilket land kommer artisten från?" Bara för artister med säkert land i artistland.json.
+  countryQuestion(q) {
+    const right = this.countries[Game.mainArtist(q.artist)];
+    if (!right) return null;
+    const wrong = this.shuffle(COMMON_COUNTRIES.filter((c) => c !== right)).slice(0, 3);
+    return this.pickOption('Vilket land kommer artisten från?', right, wrong);
+  }
+
   buildMusicQuestion(category, q) {
-    const kinds = this.shuffle(['year', 'artist', 'song']);
-    let kind = 'year';
-    let options;
-    let correct;
-    for (const k of kinds) {
-      if (k === 'year') {
-        ({ options, correct } = this.yearOptions(q.year, q.difficulty, yearRangeFor(category)));
+    const kinds = this.musicKinds();
+    // Slumpa ordningen efter vikt, och gör samma sort som förra frågan mindre trolig.
+    const pool = Object.entries(kinds).map(([k, v]) => ({ k, w: v.weight * (k === this.lastMusicKind ? 0.3 : 1) }));
+    const order = [];
+    while (pool.length) {
+      let r = this.random() * pool.reduce((s, x) => s + x.w, 0);
+      const i = Math.max(0, pool.findIndex((x) => (r -= x.w) < 0));
+      order.push(pool.splice(i, 1)[0].k);
+    }
+    let kind;
+    let built;
+    for (const k of order) {
+      built = kinds[k].build(category, q);
+      if (built) {
         kind = k;
         break;
       }
-      const wrong = this.musicDistractors(category, q, k);
-      if (!wrong) continue;
-      options = this.shuffle([q[k], ...wrong]);
-      correct = options.indexOf(q[k]);
-      kind = k;
-      break;
     }
-    const text = { year: 'Vilket år släpptes låten?', artist: 'Vem är artisten?', song: 'Vad heter låten?' }[kind];
+    if (!built) throw new Error(`Kunde inte bygga en musikfråga av ${q.id}: för få låtar i frågebanken.`);
+    this.lastMusicKind = kind;
     return {
       id: q.id,
       category,
       difficulty: q.difficulty,
-      text,
-      options,
-      correct,
+      text: built.text,
+      options: built.options,
+      correct: built.correct,
       music: { ask: kind, song: q.song, artist: q.artist, year: q.year, spotifyId: q.spotifyId || null },
     };
   }
